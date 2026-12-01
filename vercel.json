@@ -1,0 +1,4 @@
+{
+  "buildCommand": "npm run seed",
+  "functions": { "server.js": { "includeFiles": "{data,views}/**" } }
+}

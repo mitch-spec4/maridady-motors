@@ -9,9 +9,15 @@ const bcrypt = require('bcryptjs');
 const nodemailer = require('nodemailer');
 
 // ---------- Database ----------
-fs.mkdirSync('data', { recursive: true });
-fs.mkdirSync('public/uploads', { recursive: true });
-const db = new DatabaseSync(process.env.DB_PATH || 'data/maridady.db');
+// On Vercel the disk is read-only except /tmp: copy the database built at deploy time there.
+// Data and uploads on Vercel are temporary – use it for previews; production needs a persistent host.
+const SEED_DB = path.join(__dirname, 'data/maridady.db');
+const DB_PATH = process.env.DB_PATH || (process.env.VERCEL ? '/tmp/maridady.db' : SEED_DB);
+const UPLOADS = process.env.VERCEL ? '/tmp/uploads' : 'public/uploads';
+fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
+fs.mkdirSync(UPLOADS, { recursive: true });
+if (DB_PATH !== SEED_DB && !fs.existsSync(DB_PATH) && fs.existsSync(SEED_DB)) fs.copyFileSync(SEED_DB, DB_PATH);
+const db = new DatabaseSync(DB_PATH);
 db.exec(fs.readFileSync(path.join(__dirname, 'schema.sql'), 'utf8'));
 const all = (sql, p = {}) => db.prepare(sql).all(p);
 const one = (sql, p = {}) => db.prepare(sql).get(p);
@@ -35,8 +41,10 @@ function notify(subject, data) {
 // ---------- App ----------
 const app = express();
 app.set('view engine', 'ejs');
+app.set('views', path.join(__dirname, 'views'));
 app.set('trust proxy', 1);
-app.use(express.static('public', { maxAge: '7d' }));
+app.use(express.static(path.join(__dirname, 'public'), { maxAge: '7d' }));
+app.use('/uploads', express.static(UPLOADS));
 app.use(express.urlencoded({ extended: true }));
 app.use(session({ secret: process.env.SESSION_SECRET || 'change-me', maxAge: 30 * 864e5, sameSite: 'lax', httpOnly: true }));
 app.use((req, res, next) => {
@@ -48,7 +56,7 @@ app.use((req, res, next) => {
 });
 const upload = multer({
   storage: multer.diskStorage({
-    destination: 'public/uploads',
+    destination: UPLOADS,
     filename: (req, f, cb) => cb(null, crypto.randomUUID() + path.extname(f.originalname).toLowerCase()),
   }),
   limits: { fileSize: 8e6, files: 20 },
@@ -210,4 +218,5 @@ app.get('/:slug', (req, res, next) => {
 });
 app.use((req, res) => res.status(404).render('message', { title: 'Page not found', text: "Sorry, the page you're looking for doesn't exist." }));
 
-app.listen(process.env.PORT || 3000, () => console.log(`Maridady Motors on http://localhost:${process.env.PORT || 3000}`));
+if (require.main === module) app.listen(process.env.PORT || 3000, () => console.log(`Maridady Motors on http://localhost:${process.env.PORT || 3000}`));
+module.exports = app;
