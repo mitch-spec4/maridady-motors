@@ -3,6 +3,8 @@
 const fs = require('fs');
 const { DatabaseSync } = require('node:sqlite');
 const OLD = 'https://www.maridadymotors.com/';
+fs.mkdirSync('data', { recursive: true });
+fs.mkdirSync('public/uploads', { recursive: true });
 const db = new DatabaseSync(process.env.DB_PATH || 'data/maridady.db');
 db.exec(fs.readFileSync(__dirname + '/../schema.sql', 'utf8'));
 const run = (sql, p) => db.prepare(sql).run(p);
@@ -40,8 +42,6 @@ const cut = html => html.split(/<h3>\s*Customer Testimonials|Our Vision\.|<h5>/)
 const between = (html, a, b) => { const i = html.indexOf(a); const j = html.indexOf(b, i + 1); return i < 0 ? '' : html.slice(i, j < 0 ? undefined : j); };
 
 (async () => {
-  fs.mkdirSync('public/uploads', { recursive: true });
-
   for (const kind of ['years', 'price_range', 'colors', 'mileage', 'engine', 'fuel_type', 'drive_type', 'condition_type', 'body_type']) {
     run('INSERT OR REPLACE INTO lookups (kind, json) VALUES (:kind, :json)', { kind, json: JSON.stringify((await api('get_' + kind)).data) });
   }
