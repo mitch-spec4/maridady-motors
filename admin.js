@@ -6,7 +6,7 @@ const RES = {
     title: 'Cars', table: 'cars', cols: ['id', 'stock_id', 'title', 'price', 'status', 'featured'],
     fields: [['stock_id'], ['title'], ['make_id', 'make'], ['model_id', 'model'], ['year', 'number'], ['price', 'number'], ['mileage', 'number'],
       ['engine', 'number'], ['transmission', 'select:Automatic,Manual'], ['color_id', 'lookup:colors'], ['fuel_id', 'lookup:fuel_type'], ['drive_id', 'lookup:drive_type'],
-      ['body_id', 'lookup:body_type'], ['condition', 'lookup:condition_type'], ['category', 'select:5=Cars In Kenya,7=Cars To Import,6=Cars On Ship'],
+      ['body_id', 'lookup:body_type'], ['condition', 'lookup:condition_type'], ['category', 'select:5=Cars In Kenya,7=Cars To Import,6=Cars On Ship,its=Import To Sell (investment)'],
       ['status', 'select:available,pending,reserved,sold'], ['featured', 'checkbox'], ['description', 'textarea'], ['seller_name'], ['seller_phone'], ['photos', 'files']],
   },
   makes: { title: 'Makes', table: 'makes', cols: ['id', 'name', 'slug', 'popular'], fields: [['name'], ['slug'], ['logo', 'file'], ['popular', 'checkbox']] },
@@ -53,7 +53,7 @@ module.exports = (app, { all, one, run, lookup, upload, auth }) => {
     const key = R.key || 'id', data = {};
     for (const [col, type = 'text'] of R.fields) {
       if (!ok(col)) continue;
-      const files = req.files.filter(f => f.fieldname === col).map(f => '/uploads/' + f.filename);
+      const files = (req.files || []).filter(f => f.fieldname === col).map(f => '/uploads/' + f.filename);
       if (type === 'checkbox') data[col] = req.body[col] ? 1 : 0;
       else if (type === 'file') { if (files[0]) data[col] = files[0]; }
       else if (type === 'files') {

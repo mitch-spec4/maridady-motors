@@ -5,7 +5,7 @@
     <div class="thumbs"><% photos.forEach(p => { %><img src="<%= p %>" alt="" loading="lazy" onclick="document.getElementById('main-photo').src=this.src"><% }) %></div>
   </div>
   <div>
-    <p class="eyebrow"><%= car.status === 'available' ? ({ 5: 'In Kenya', 7: 'To Import', 6: 'On Ship' }[car.category] || 'Available') : car.status %></p>
+    <p class="eyebrow"><%= car.status === 'available' ? ({ 5: 'In Kenya', 7: 'To Import', 6: 'On Ship', its: 'Import To Sell' }[car.category] || 'Available') : car.status %></p>
     <h1><%= title %></h1>
     <p class="price"><%= money(car.price) %></p>
     <table class="specs">
@@ -25,7 +25,7 @@
     </form>
   </div>
 </div>
-<% if (car.description) { %><div class="wrap prose"><h2>Description</h2><p><%= car.description %></p></div><% } %>
+<% if (car.description) { %><div class="wrap prose"><h2>Description</h2><p style="white-space: pre-line"><%= car.description %></p></div><% } %>
 <% if (similar.length) { %><div class="wrap"><h2>Similar Cars</h2><div class="grid-cars"><% similar.forEach(c => { %><%- include('partials/card', { c }) %><% }) %></div></div><% } %>
 </section>
 <%- include('partials/bottom') %>

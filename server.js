@@ -85,6 +85,7 @@ function findCars(f, page = 1, per = 12) {
   const add = (cond, key, val) => { if (val !== undefined && val !== '') { where.push(cond); p[key] = val; } };
   const cat = f.type === 'import-cars' ? '7' : f.category_name;
   if (cat === 'locally') add('c.condition = :lc', 'lc', 'locally_used'); else add('c.category = :cat', 'cat', cat);
+  if (cat !== 'its') where.push("c.category != 'its'"); // investment vehicles only show on the Importers Club page
   add('c.make_id = :make', 'make', f.make);
   add('c.model_id = :model', 'model', f.model);
   add('c.year >= :yf', 'yf', num(f.year_from));
@@ -112,7 +113,7 @@ function findCars(f, page = 1, per = 12) {
 }
 
 app.get('/', (req, res) => res.render('home', {
-  featured: all(`${CAR_SQL} WHERE c.status = 'available' ORDER BY c.featured DESC, c.id DESC LIMIT 8`),
+  featured: all(`${CAR_SQL} WHERE c.status = 'available' AND c.category != 'its' ORDER BY c.featured DESC, c.id DESC LIMIT 8`),
   posts: all('SELECT * FROM posts ORDER BY created_at DESC LIMIT 3'),
 }));
 
@@ -140,11 +141,17 @@ app.post('/sell-car', upload.array('photos', 20), (req, res) => {
        VALUES (:title, :make, :model, :year, :price, :mileage, :engine, :tr, :color, :fuel, :body, :cond, '5', 'pending', :desc, :photos, :name, :phone, :uid)`, {
     title: b.title || '', make: b.make_id || null, model: b.model_id || null, year: num(b.year) || null, price: num(b.price) || null,
     mileage: num(b.mileage) || null, engine: num(b.engine) || null, tr: b.transmission || '', color: b.color || '', fuel: b.fuel_type || '',
-    body: b.body_type || '', cond: b.condition || 'locally_used', desc: b.description || '', photos: JSON.stringify(req.files.map(f => '/uploads/' + f.filename)),
+    body: b.body_type || '', cond: b.condition || 'locally_used', desc: b.description || '', photos: JSON.stringify((req.files || []).map(f => '/uploads/' + f.filename)),
     name: b.name || req.session.user?.name || '', phone: b.phone || req.session.user?.phone || '', uid: req.session.user?.id || null,
   });
   notify('New car submitted for sale', b);
   msg(res, 'Thank you!', 'Your car has been submitted. Our team will review it and contact you shortly.');
+});
+
+// Old Importers Club vehicle links
+app.get('/importers-club/detail/:id', (req, res) => {
+  const car = one('SELECT id FROM cars WHERE stock_id = :s', { s: 'ITS-' + req.params.id });
+  res.redirect(301, car ? `/car-detail/${car.id}` : '/importers-club');
 });
 
 // ---------- Forms that become leads ----------
@@ -162,6 +169,7 @@ const FORMS = {
     'kin_name:Next of Kin Name', `kin_phone:Next of Kin Mobile:${T}`, 'kin_relationship:Relationship', `copy_of_id_doc:Copy of ID:${F}`]]],
   'importers-club': [['Importers Club Enquiry', '/importers-club-inquiry', 'Importers Club enquiry', ['inquiry_info_name:Name', `inquiry_info_phone:Mobile:${T}`, `inquiry_info_email:Email:${E}`, 'inquiry_info_message:Message:textarea']],
     ['Book An Appointment', '/importers-book-appointment', 'Appointment', ['appointment_name:Name', `appointment_phone:Mobile:${T}`, `appointment_email:Email:${E}`, `appointment_date:Date:${D}`, 'appointment_start_time:Time:time', 'appointment_type:Meeting:Physical,Online', 'venue:Venue']]],
+  'add-alert': [['Get Car Alerts', '/add-alert', 'Car alert', ['email:Email:email', `phone:Mobile:${T}`, 'make:Make', 'model:Model', 'body_type:Body Type', 'min_price:Min Price (KSh):number', 'max_price:Max Price (KSh):number', 'location:Location']]],
   'smart-cab': [['Smart Cab Enquiry', '/smart-cab-send-inquiry', 'Smart Cab enquiry', ['inquiery_name:Name', `inquiery_phone:Mobile:${T}`, `inquiery_email:Email:${E}`, 'payment_cycle:Payment Cycle:Monthly,Quarterly,Annually', 'inquiery_question:Question:textarea']]],
   'driving-school': [['Book Driving Training', '/book-training', 'Driving training booking', ['name:Name', `phone:Mobile:${T}`, `email:Email:${E}`, 'city:City', 'topic_name:Class:Class B (Light Vehicle),Class A (Motorcycle),Class C (PSV),Refresher', `date:Preferred Start Date:${D}`]]],
   'get-financing': [['Get A Bank Finance Quote', '/bank-finanace-quote', 'Bank finance quote', ['finance_name:Name', `finance_phone:Mobile:${T}`, `finance_email:Email:${E}`, 'finance_make:Make', 'finance_model:Model', 'vehicle_year:Year:number', 'engine_size:Engine Size']],
@@ -169,7 +177,7 @@ const FORMS = {
 };
 Object.values(FORMS).flat().forEach(([, url, type]) => (LEADS[url] = type));
 Object.entries(LEADS).forEach(([url, type]) => app.post(url, upload.any(), (req, res) => {
-  req.files.forEach(f => (req.body[f.fieldname] = '/uploads/' + f.filename));
+  (req.files || []).forEach(f => (req.body[f.fieldname] = '/uploads/' + f.filename));
   run('INSERT INTO leads (type, data) VALUES (:type, :data)', { type, data: JSON.stringify(req.body) });
   notify(`New ${type}`, req.body);
   msg(res, 'Thank you!', type.startsWith('Password') ? 'We have received your request. Our team will contact you to reset your password.' : 'We have received your request and will get back to you shortly.');
@@ -214,7 +222,8 @@ require('./admin')(app, { all, one, run, lookup, upload, auth });
 // Content pages (about-us, sacco, smart-cab ...) – edited in admin
 app.get('/:slug', (req, res, next) => {
   const p = one('SELECT * FROM pages WHERE slug = :s', { s: req.params.slug });
-  p ? res.render('page', { p, title: p.title, forms: FORMS[p.slug] || [] }) : next();
+  p ? res.render('page', { p, title: p.title, forms: FORMS[p.slug] || FORMS[p.slug === 'import_to_lease' ? 'smart-cab' : ''] || [],
+    cars: p.slug === 'importers-club' ? findCars({ category_name: 'its' }, 1, 50).cars : [] }) : next();
 });
 app.use((req, res) => res.status(404).render('message', { title: 'Page not found', text: "Sorry, the page you're looking for doesn't exist." }));
 

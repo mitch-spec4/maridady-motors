@@ -60,7 +60,7 @@ const between = (html, a, b) => { const i = html.indexOf(a); const j = html.inde
   console.log(`${alphabetical.length} makes + models ✓`);
 
   const pages = { 'about-us': 'About Us', sacco: 'Maridady SACCO', 'smart-cab': 'Smart Cab – Import To Lease', 'importers-club': 'Importers Club – Import To Sell',
-    'driving-school': 'Driving Academy', 'get-financing': 'Financing', 'privacy-policy': 'Privacy Policy', 'my-team': 'Our Team', shop: 'Shop' };
+    'driving-school': 'Driving Academy', 'get-financing': 'Financing', 'privacy-policy': 'Privacy Policy', 'my-team': 'Our Team', shop: 'Shop', import_to_lease: 'Import To Lease', 'add-alert': 'Car Alerts' };
   for (const [slug, title] of Object.entries(pages)) {
     const html = await get(slug);
     const body = cut(clean(between(html, '</header>', '<footer')));
@@ -86,4 +86,34 @@ const between = (html, a, b) => { const i = html.indexOf(a); const j = html.inde
     });
   }
   console.log(`${ids.size} blog posts ✓`);
+
+  // Import-To-Sell investment vehicles (Importers Club) -> cars with category 'its'
+  const its = [...new Set([...(await get('sitemap.xml')).matchAll(/importers-club\/detail\/(\d+)/g)].map(m => m[1]))];
+  const makes = db.prepare('SELECT id, name FROM makes').all();
+  // Each car's photo is the card image just before its link on the Importers Club page
+  const club = await get('importers-club'), cover = {};
+  for (const m of club.matchAll(/importers-club\/detail\/(\d+)/g)) {
+    cover[m[1]] ||= (club.slice(Math.max(0, m.index - 3000), m.index).match(/https:\/\/www\.maridadymotors\.com\/admin-assets\/images\/car_images\/[a-f0-9]+\.jpe?g/g) || []).pop();
+  }
+  for (const id of its) {
+    const html = await get('importers-club/detail/' + id);
+    const main = between(html, '</header>', '<footer');
+    const text = main.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+    const val = k => (text.match(new RegExp(k + ' : (?:Ksh )?([^:]+?) (?=[A-Z][a-zA-Z ]+ :|Click|-->)')) || [])[1]?.trim();
+    const name = val('Vehicle Name') || '';
+    const flat = s => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+    const make = makes.find(m => flat(name).startsWith(flat(m.name)));
+    const model = make && db.prepare('SELECT id FROM models WHERE make_id = ? AND lower(name) = lower(?)').get(make.id, val('Car Model') || '');
+    const photos = [await image(cover[id])];
+    const terms = ['Import Price', 'Selling Price', 'Full Contract Profit', 'ROI Per Cycle', 'Annual ROI', 'Import Sale Cycle', 'Minimum Cycles', 'Minimum Tenure']
+      .map(k => val(k) && `${k}: ${val(k)}`).filter(Boolean).join('\n');
+    db.prepare('DELETE FROM cars WHERE stock_id = ?').run('ITS-' + id);
+    run(`INSERT INTO cars (stock_id, title, make_id, model_id, year, price, category, status, description, photos)
+         VALUES (:sid, :title, :make, :model, :year, :price, 'its', 'available', :desc, :photos)`, {
+      sid: 'ITS-' + id, title: name, make: make?.id ?? null, model: model?.id ?? null, year: parseInt(val('Year Of Manufacture')) || null,
+      price: Number((val('Selling Price') || '').replace(/\D/g, '')) || null, desc: 'Import To Sell investment opportunity.\n' + terms,
+      photos: JSON.stringify(photos.filter(Boolean)),
+    });
+  }
+  console.log(`${its.length} Import-To-Sell vehicles ✓`);
 })();

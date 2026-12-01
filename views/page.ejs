@@ -2,6 +2,7 @@
 <section class="section"><div class="wrap narrow prose">
   <h1><%= p.title %></h1>
   <%- p.body %>
+  <% if (cars.length) { %><h2>Current Import-To-Sell Opportunities</h2><div class="grid-cars"><% cars.forEach(c => { %><%- include('partials/card', { c }) %><% }) %></div><% } %>
   <% forms.forEach(([heading, url, , fields]) => { %>
   <form method="POST" action="<%= url %>" enctype="multipart/form-data" class="grid2 panel">
     <h2 class="span2"><%= heading %></h2>
