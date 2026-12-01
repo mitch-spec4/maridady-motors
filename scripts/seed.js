@@ -4,6 +4,7 @@ const fs = require('fs');
 const OLD = 'https://www.maridadymotors.com/';
 fs.mkdirSync('data', { recursive: true });
 fs.mkdirSync('public/uploads', { recursive: true });
+process.env.SEEDING = '1';
 const { all, one, run, ready } = require('../lib/db');
 const headers = { Referer: OLD, 'User-Agent': 'Mozilla/5.0' };
 const get = async (url, opts) => (await fetch(url.startsWith('http') ? url : OLD + url, { headers, ...opts })).text();
