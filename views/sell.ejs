@@ -1,0 +1,23 @@
+<%- include('partials/top') %>
+<section class="section"><div class="wrap narrow">
+  <h1>Sell Your Car</h1>
+  <p>Whether you are a one-time seller or a frequent motor dealer, list your car and our sales team will help turn it into cash. Want to trade in? Tell us in the description.</p>
+  <form method="POST" action="/sell-car" enctype="multipart/form-data" class="grid2 panel">
+    <input name="name" placeholder="Your Name" value="<%= user ? user.name : '' %>" required>
+    <input type="tel" name="phone" placeholder="Mobile" value="<%= user ? user.phone : '' %>" required>
+    <select name="make_id" data-models="model_id" required aria-label="Make"><option value="">Make</option><% makes.forEach(m => { %><option value="<%= m.id %>"><%= m.name %></option><% }) %></select>
+    <select name="model_id" disabled aria-label="Model"><option value="">Model</option></select>
+    <input type="number" name="year" placeholder="Year" required>
+    <input type="number" name="price" placeholder="Asking Price (KSh)" required>
+    <input type="number" name="mileage" placeholder="Mileage (km)">
+    <input type="number" name="engine" placeholder="Engine (cc)">
+    <select name="transmission" aria-label="Transmission"><option value="">Transmission</option><option>Automatic</option><option>Manual</option></select>
+    <select name="fuel_type" data-src="get_fuel_type" aria-label="Fuel"><option value="">Fuel Type</option></select>
+    <select name="body_type" data-src="get_body_type" aria-label="Body"><option value="">Body Type</option></select>
+    <select name="color" data-src="get_colors" aria-label="Colour"><option value="">Colour</option></select>
+    <textarea name="description" rows="4" class="span2" placeholder="Description, condition, trade-in details..."></textarea>
+    <label class="span2">Photos (up to 20)<input type="file" name="photos" accept="image/*" multiple></label>
+    <button class="btn span2" type="submit">Submit My Car</button>
+  </form>
+</div></section>
+<%- include('partials/bottom') %>

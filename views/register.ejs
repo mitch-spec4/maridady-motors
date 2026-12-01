@@ -1,0 +1,19 @@
+<%- include('partials/top') %>
+<section class="section"><div class="wrap narrow">
+  <h1>Create An Account</h1>
+  <form method="POST" action="/signup" class="grid2 panel">
+    <input name="name" placeholder="Full Name" required class="span2">
+    <input type="email" name="email" placeholder="Email" required>
+    <input type="tel" name="phone" placeholder="Mobile" required>
+    <input type="password" name="password" placeholder="Password (min 6)" minlength="6" required>
+    <input type="password" name="confirm_password" placeholder="Confirm Password" required>
+    <div class="radios span2">I am a:
+      <label><input type="radio" name="role" value="1" checked> Buyer</label>
+      <label><input type="radio" name="role" value="2"> Private Seller</label>
+      <label><input type="radio" name="role" value="3"> Dealer</label>
+    </div>
+    <button class="btn span2" type="submit">Register</button>
+  </form>
+  <p class="small">Already registered? <button class="link" data-open="login">Login</button></p>
+</div></section>
+<%- include('partials/bottom') %>

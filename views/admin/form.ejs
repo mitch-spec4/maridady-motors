@@ -1,0 +1,23 @@
+<%- include('../partials/top') %>
+<section class="section"><div class="wrap narrow">
+  <%- include('nav') %>
+  <h1><%= isNew ? 'Add' : 'Edit' %> – <%= R.title %></h1>
+  <form method="POST" enctype="multipart/form-data" class="panel admin-form">
+    <% R.fields.forEach(([col, type = 'text']) => { const v = row[col] ?? ''; %>
+      <label><%= col.replace(/_id$/, '').replace(/_/g, ' ') %>
+      <% if (type === 'textarea') { %><textarea name="<%= col %>" rows="<%= col === 'json' || col === 'body' || col === 'data' ? 14 : 5 %>"><%= v %></textarea>
+      <% } else if (type === 'checkbox') { %><input type="checkbox" name="<%= col %>" value="1" <%= v ? 'checked' : '' %>>
+      <% } else if (type === 'make') { %><select name="<%= col %>" data-models="model_id"><option value="">–</option><% makes.forEach(m => { %><option value="<%= m.id %>" <%= m.id == v ? 'selected' : '' %>><%= m.name %></option><% }) %></select>
+      <% } else if (type === 'model') { %><select name="<%= col %>"><option value="">–</option><% models.forEach(m => { %><option value="<%= m.id %>" <%= m.id == v ? 'selected' : '' %>><%= m.name %></option><% }) %></select>
+      <% } else if (type.startsWith('lookup:')) { %><select name="<%= col %>"><option value="">–</option><% lookup(type.slice(7)).forEach(o => { const id = o.id ?? o.name; %><option value="<%= id %>" <%= id == v ? 'selected' : '' %>><%= o.label || o.name %></option><% }) %></select>
+      <% } else if (type.startsWith('select:')) { %><select name="<%= col %>"><% type.slice(7).split(',').forEach(o => { const [val, lab = val] = o.split('='); %><option value="<%= val %>" <%= val == v ? 'selected' : '' %>><%= lab %></option><% }) %></select>
+      <% } else if (type === 'file') { %><% if (v) { %><img src="<%= v %>" class="thumb" alt=""><% } %><input type="file" name="<%= col %>" accept="image/*">
+      <% } else if (type === 'files') { %><span class="thumbs"><% JSON.parse(v || '[]').forEach(p => { %><label class="thumb-pick"><input type="checkbox" name="<%= col %>" value="<%= p %>" checked><img src="<%= p %>" alt=""></label><% }) %></span><input type="file" name="<%= col %>" accept="image/*" multiple>
+      <% } else { %><input type="<%= type === 'number' ? 'number' : 'text' %>" name="<%= col %>" value="<%= v %>">
+      <% } %></label>
+    <% }) %>
+    <button class="btn" type="submit">Save</button>
+  </form>
+  <% if (!isNew) { %><form method="POST" action="/admin/<%= r %>/<%= row[R.key || 'id'] %>/delete" onsubmit="return confirm('Delete this record?')"><button class="btn btn-outline">Delete</button></form><% } %>
+</div></section>
+<%- include('../partials/bottom') %>

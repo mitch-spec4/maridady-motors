@@ -1,0 +1,8 @@
+<%- include('partials/top') %>
+<section class="section"><div class="wrap">
+  <div class="head"><h1>Hi <%= user.name || 'there' %></h1><a class="btn" href="/sell-car">+ Sell A Car</a></div>
+  <h2>My Listings</h2>
+  <% if (!cars.length) { %><p>You haven't listed any cars yet.</p><% } %>
+  <table class="table"><% cars.forEach(c => { %><tr><td><%= c.year %> <%= c.make %> <%= c.model || c.title %></td><td><%= money(c.price) %></td><td><%= c.status === 'pending' ? 'Awaiting approval' : c.status %></td></tr><% }) %></table>
+</div></section>
+<%- include('partials/bottom') %>

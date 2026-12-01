@@ -1,5 +1,4 @@
-// Filter data and all forms use the existing Maridady backend.
-const API = 'https://www.maridadymotors.com/website/HomeController/';
+const API = '/website/HomeController/';
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const root = document.documentElement;
@@ -66,6 +65,7 @@ $$('select[data-src]').forEach(async sel => {
   try {
     const res = await load(sel.dataset.src);
     if (res.is_success) sel.append(...options(sel, res));
+    if (sel.dataset.selected) { sel.value = sel.dataset.selected; sel.dispatchEvent(new Event('change', { bubbles: true })); }
   } catch { /* backend unreachable (e.g. local preview) – select stays empty */ }
 });
 
@@ -78,11 +78,13 @@ $$('select[data-models]').forEach(make => make.addEventListener('change', async 
   try {
     const res = await (await fetch(API + 'get_model', { method: 'POST', body: new URLSearchParams({ value: make.value }) })).json();
     model.append(...(res.data || []).map(m => opt(m.id, m.name)));
+    if (model.dataset.selected) model.value = model.dataset.selected;
   } catch { /* leave model empty */ }
 }));
 
 // ---- Search form ----
 const form = $('#search');
+if (form) {
 const adv = $('.advanced', form);
 $('#toggle-adv').addEventListener('click', e => {
   adv.hidden = !adv.hidden;
@@ -101,12 +103,14 @@ form.addEventListener('change', e => {
     form[fields[0]].value = min; form[fields[1]].value = max;
   }
 });
+}
 
 // ---- Import form towns ----
 $('#towns').append(...'Baragoi,Bungoma,Busia,Butere,Dadaab,Diani Beach,Eldoret,Emali,Embu,Garissa,Gede,Hola,Homa Bay,Isiolo,Kitui,Kibwezi,Kajiado,Kakamega,Kakuma,Kapenguria,Kericho,Keroka,Kiambu,Kilifi,Kisii,Kisumu,Kitale,Lamu,Langata,Litein,Lodwar,Lokichoggio,Londiani,Loyangalani,Machakos,Makindu,Malindi,Mandera,Maralal,Marsabit,Meru,Mombasa,Moyale,Mumias,Muranga,Mutomo,Nairobi,Naivasha,Nakuru,Namanga,Nanyuki,Naro Moru,Narok,Nyahururu,Nyeri,Ruiru,Shimoni,Takaungu,Thika,Vihiga,Voi,Wajir,Watamu,Webuye,Wote,Wundanyi'.split(',').map(t => opt(t, t)));
 
 // ---- Loan calculator ----
 const loan = $('#loan');
+if (loan) {
 const ksh = n => 'KSh ' + Math.round(n).toLocaleString('en-KE');
 function calc() {
   const p = Math.max(0, loan.price.value - loan.deposit.value), r = loan.rate.value / 1200, n = +loan.months.value;
@@ -124,5 +128,7 @@ $$('[data-open="finance"]').forEach(b => b.addEventListener('click', () => {
   f.deposit_amount.value ||= loan.deposit.value;
   if (f.sacco_month.querySelector(`[value="${loan.months.value}"]`)) f.sacco_month.value ||= loan.months.value;
 }));
+}
 
 $('#year').textContent = new Date().getFullYear();
+if (location.search.includes('login=1')) $('#login').showModal();

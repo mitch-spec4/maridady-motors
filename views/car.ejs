@@ -1,0 +1,31 @@
+<%- include('partials/top') %>
+<section class="section"><div class="wrap detail">
+  <div class="gallery">
+    <img id="main-photo" src="<%= photos[0] || photo(car) %>" alt="<%= title %>">
+    <div class="thumbs"><% photos.forEach(p => { %><img src="<%= p %>" alt="" loading="lazy" onclick="document.getElementById('main-photo').src=this.src"><% }) %></div>
+  </div>
+  <div>
+    <p class="eyebrow"><%= car.status === 'available' ? ({ 5: 'In Kenya', 7: 'To Import', 6: 'On Ship' }[car.category] || 'Available') : car.status %></p>
+    <h1><%= title %></h1>
+    <p class="price"><%= money(car.price) %></p>
+    <table class="specs">
+      <% [['Stock ID', car.stock_id], ['Year', car.year], ['Mileage', car.mileage && Number(car.mileage).toLocaleString() + ' km'], ['Engine', car.engine && car.engine + ' cc'], ['Transmission', car.transmission], ['Fuel', label('fuel_type', car.fuel_id)], ['Drive', label('drive_type', car.drive_id)], ['Body', label('body_type', car.body_id)], ['Colour', label('colors', car.color_id)], ['Condition', label('condition_type', car.condition)]].filter(r => r[1]).forEach(([k, v]) => { %><tr><th><%= k %></th><td><%= v %></td></tr><% }) %>
+    </table>
+    <div class="hero-cta">
+      <a class="btn" href="https://wa.me/254709888777?text=<%= encodeURIComponent('Hi, I am interested in ' + title + ' (Stock ' + (car.stock_id || car.id) + ')') %>">Enquire on WhatsApp</a>
+      <a class="btn btn-outline" href="tel:0709888777">Call 0709-888-777</a>
+      <button class="btn btn-outline" data-open="finance">Get Financing</button>
+    </div>
+    <form method="POST" action="/car-enquiry" class="enquiry">
+      <h3>Send an enquiry</h3>
+      <input type="hidden" name="car" value="<%= car.id %> – <%= title %>">
+      <input name="name" placeholder="Name" required><input type="tel" name="phone" placeholder="Mobile" required>
+      <textarea name="message" rows="3" placeholder="Message">I'm interested in this car.</textarea>
+      <button class="btn" type="submit">Send</button>
+    </form>
+  </div>
+</div>
+<% if (car.description) { %><div class="wrap prose"><h2>Description</h2><p><%= car.description %></p></div><% } %>
+<% if (similar.length) { %><div class="wrap"><h2>Similar Cars</h2><div class="grid-cars"><% similar.forEach(c => { %><%- include('partials/card', { c }) %><% }) %></div></div><% } %>
+</section>
+<%- include('partials/bottom') %>

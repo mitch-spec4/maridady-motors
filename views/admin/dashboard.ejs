@@ -1,0 +1,10 @@
+<%- include('../partials/top') %>
+<section class="section"><div class="wrap">
+  <%- include('nav') %>
+  <h1>Dashboard</h1>
+  <div class="stats"><% Object.entries(counts).forEach(([k, n]) => { %><a href="/admin/<%= k %>"><strong><%= n %></strong><span><%= RES[k].title %></span></a><% }) %></div>
+  <% if (pending) { %><p><a class="btn" href="/admin/cars?status=pending"><%= pending %> car(s) awaiting approval</a></p><% } %>
+  <h2>New leads</h2>
+  <table class="table"><% leads.forEach(l => { %><tr><td><%= l.created_at %></td><td><%= l.type %></td><td><%= Object.values(JSON.parse(l.data)).filter(Boolean).slice(0, 4).join(' · ') %></td><td><a class="link" href="/admin/leads/<%= l.id %>">Open</a></td></tr><% }) %></table>
+</div></section>
+<%- include('../partials/bottom') %>

@@ -1,0 +1,19 @@
+<%- include('partials/top') %>
+<section class="section"><div class="wrap narrow prose">
+  <h1><%= p.title %></h1>
+  <%- p.body %>
+  <% forms.forEach(([heading, url, , fields]) => { %>
+  <form method="POST" action="<%= url %>" enctype="multipart/form-data" class="grid2 panel">
+    <h2 class="span2"><%= heading %></h2>
+    <% fields.forEach(spec => { const [name, lab = name, type = 'text'] = spec.split(':'); %>
+      <% if (type.includes(',')) { %><select name="<%= name %>" aria-label="<%= lab %>"><option value=""><%= lab %></option><% type.split(',').forEach(o => { %><option><%= o %></option><% }) %></select>
+      <% } else if (type === 'textarea') { %><textarea name="<%= name %>" rows="3" class="span2" placeholder="<%= lab %>"></textarea>
+      <% } else if (['file', 'date', 'time'].includes(type)) { %><label><%= lab %><input type="<%= type %>" name="<%= name %>"></label>
+      <% } else { %><input type="<%= type %>" name="<%= name %>" placeholder="<%= lab %>" <%= /name|phone/i.test(name) ? 'required' : '' %>><% } %>
+    <% }) %>
+    <button class="btn span2" type="submit">Submit</button>
+  </form>
+  <% }) %>
+  <div class="hero-cta"><a class="btn" href="https://wa.me/message/REOQ2KB3FWBYF1">Talk To Us On WhatsApp</a><a class="btn btn-outline" href="tel:0709888777">Call 0709-888-777</a></div>
+</div></section>
+<%- include('partials/bottom') %>

@@ -1,0 +1,89 @@
+// Copies makes, models, filter lists, content pages and blog posts from the current live site.
+// Run once: npm run seed   (re-running updates existing rows)
+const fs = require('fs');
+const { DatabaseSync } = require('node:sqlite');
+const OLD = 'https://www.maridadymotors.com/';
+const db = new DatabaseSync(process.env.DB_PATH || 'data/maridady.db');
+db.exec(fs.readFileSync(__dirname + '/../schema.sql', 'utf8'));
+const run = (sql, p) => db.prepare(sql).run(p);
+const headers = { Referer: OLD, 'User-Agent': 'Mozilla/5.0' };
+const get = async (url, opts) => (await fetch(url.startsWith('http') ? url : OLD + url, { headers, ...opts })).text();
+const api = async (fn, body) => JSON.parse(await get('website/HomeController/' + fn, body && { method: 'POST', body: new URLSearchParams(body) }));
+
+// Download an image from the old site into public/uploads, returning its new path
+async function image(url) {
+  if (!url) return null;
+  const name = 'old-' + url.split('/').pop().split('?')[0];
+  const file = 'public/uploads/' + name;
+  if (!fs.existsSync(file)) {
+    const r = await fetch(url, { headers });
+    if (!r.ok) return null;
+    fs.writeFileSync(file, Buffer.from(await r.arrayBuffer()));
+  }
+  return '/uploads/' + name;
+}
+
+// Keep only simple content tags from an old page
+function clean(html) {
+  return html
+    .replace(/<(script|style|form|svg|select|button|noscript|iframe)[\s\S]*?<\/\1>/gi, '')
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/<(\/?)(h[1-4]|p|ul|ol|li|strong|b|em|br|table|tr|td|th)\b[^>]*>/gi, '\u0001$1$2\u0002')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/\u0001/g, '<').replace(/\u0002/g, '>')
+    .replace(/[ \t\r\n]+/g, ' ')
+    .replace(/<(\w+)>\s*<\/\1>/g, '')
+    .replace(/>\s+</g, '>\n<')
+    .trim();
+}
+const cut = html => html.split(/<h3>\s*Customer Testimonials|Our Vision\.|<h5>/)[0].trim();
+const between = (html, a, b) => { const i = html.indexOf(a); const j = html.indexOf(b, i + 1); return i < 0 ? '' : html.slice(i, j < 0 ? undefined : j); };
+
+(async () => {
+  fs.mkdirSync('public/uploads', { recursive: true });
+
+  for (const kind of ['years', 'price_range', 'colors', 'mileage', 'engine', 'fuel_type', 'drive_type', 'condition_type', 'body_type']) {
+    run('INSERT OR REPLACE INTO lookups (kind, json) VALUES (:kind, :json)', { kind, json: JSON.stringify((await api('get_' + kind)).data) });
+  }
+  console.log('filter lists ✓');
+
+  const { popular, alphabetical } = await api('get_make');
+  const pop = new Set(popular.map(m => m.id));
+  for (const m of alphabetical) {
+    const logo = m.logo ? await image(OLD + 'admin-assets/images/car_images/' + m.logo) : null;
+    run('INSERT OR REPLACE INTO makes (id, name, slug, logo, popular) VALUES (:id, :name, :slug, :logo, :pop)',
+      { id: +m.id, name: m.name, slug: m.name.toLowerCase().replace(/\s+/g, '-'), logo, pop: pop.has(m.id) ? 1 : 0 });
+    for (const md of (await api('get_model', { value: m.id })).data || []) {
+      run('INSERT OR REPLACE INTO models (id, make_id, name) VALUES (:id, :make, :name)', { id: +md.id, make: +m.id, name: md.name });
+    }
+  }
+  console.log(`${alphabetical.length} makes + models ✓`);
+
+  const pages = { 'about-us': 'About Us', sacco: 'Maridady SACCO', 'smart-cab': 'Smart Cab – Import To Lease', 'importers-club': 'Importers Club – Import To Sell',
+    'driving-school': 'Driving Academy', 'get-financing': 'Financing', 'privacy-policy': 'Privacy Policy', 'my-team': 'Our Team', shop: 'Shop' };
+  for (const [slug, title] of Object.entries(pages)) {
+    const html = await get(slug);
+    const body = cut(clean(between(html, '</header>', '<footer')));
+    run('INSERT OR REPLACE INTO pages (slug, title, body) VALUES (:slug, :title, :body)', { slug, title, body });
+  }
+  console.log('pages ✓');
+
+  const ids = new Set();
+  for (let p = 1; p < 30; p++) {
+    const found = [...(await get('blog/' + p)).matchAll(/blog-detail\/(\d+)/g)].map(m => m[1]).filter(id => !ids.has(id));
+    if (!found.length) break;
+    found.forEach(id => ids.add(id));
+  }
+  for (const id of ids) {
+    const html = await get('blog-detail/' + id);
+    const main = between(html, '</header>', '<footer');
+    const title = clean((main.match(/<h4[^>]*>([\s\S]*?)<\/h4>/) || [])[1] || '').replace(/<[^>]+>/g, '');
+    const img = main.match(/https:\/\/www\.maridadymotors\.com\/admin-assets\/images\/blog\/[^"']+/);
+    const date = main.match(/\d{1,2} (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\w* \d{4}/);
+    run('INSERT OR REPLACE INTO posts (id, title, image, body, created_at) VALUES (:id, :title, :image, :body, :date)', {
+      id: +id, title, image: img ? await image(img[0]) : null, body: cut(clean(main).replace(/^[\s\S]*?<\/h4>/, '')),
+      date: new Date(date ? date[0] + ' UTC' : Date.now()).toISOString().slice(0, 10),
+    });
+  }
+  console.log(`${ids.size} blog posts ✓`);
+})();

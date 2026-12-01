@@ -1,0 +1,280 @@
+<%- include('partials/top') %>
+<!-- Hero + search -->
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div class="hero-text">
+      <p class="eyebrow">The Home of Great SUVs</p>
+      <h1>You Deserve <span>The Best!</span></h1>
+      <p class="lead">Find your best car, at the best price. Quality Japanese imports, transparent pricing and flexible financing across Kenya.</p>
+      <div class="hero-cta">
+        <a href="/car-listing/1" class="btn btn-lg">Browse Stock</a>
+        <button type="button" data-open="import" class="btn btn-lg btn-light">Get An Import Quote</button>
+      </div>
+    </div>
+
+    <div class="search-card">
+      <%- include('partials/search', { f: {} }) %>
+    </div>
+  </div>
+</section>
+
+<!-- Quick links -->
+<section class="wrap quick">
+  <a href="/car-listing/1"><b>🚗</b><strong>Import To Drive</strong><small>Pick your car from stock or abroad</small></a>
+  <a href="/importers-club"><b>💼</b><strong>Import To Sell</strong><small>Earn by importing for resale</small></a>
+  <a href="/smart-cab"><b>🔑</b><strong>Import To Lease</strong><small>Put your car to work</small></a>
+  <a href="/smart-cab"><b>🚕</b><strong>Smart Cab</strong><small>Own a ride-hailing car</small></a>
+</section>
+
+<% if (featured.length) { %>
+<section class="section">
+  <div class="wrap">
+    <div class="head reveal"><h2>Latest Arrivals</h2><a href="/car-listing/1">View all stock →</a></div>
+    <div class="grid-cars reveal"><% featured.forEach(c => { %><%- include('partials/card', { c }) %><% }) %></div>
+  </div>
+</section>
+<% } %>
+
+<!-- Browse by make -->
+<section class="section">
+  <div class="wrap">
+    <div class="head reveal"><h2>Browse By Make</h2><a href="/car-listing/1">View all stock →</a></div>
+    <div class="makes reveal">
+      <a href="/car-listing/1/toyota"><img src="/assets/img/makes/toyota.jpg" alt="" loading="lazy">Toyota</a>
+      <a href="/car-listing/1/mazda"><img src="/assets/img/makes/mazda.jpg" alt="" loading="lazy">Mazda</a>
+      <a href="/car-listing/1/nissan"><img src="/assets/img/makes/nissan.jpg" alt="" loading="lazy">Nissan</a>
+      <a href="/car-listing/1/honda"><img src="/assets/img/makes/honda.jpg" alt="" loading="lazy">Honda</a>
+      <a href="/car-listing/1/subaru"><img src="/assets/img/makes/subaru.jpg" alt="" loading="lazy">Subaru</a>
+      <a href="/car-listing/1/mercedes-benz"><img src="/assets/img/makes/mercedes-benz.jpg" alt="" loading="lazy">Mercedes-Benz</a>
+      <a href="/car-listing/1/lexus"><img src="/assets/img/makes/lexus.jpg" alt="" loading="lazy">Lexus</a>
+      <a href="/car-listing/1/mitsubishi"><img src="/assets/img/makes/mitsubishi.jpg" alt="" loading="lazy">Mitsubishi</a>
+      <a href="/car-listing/1/suzuki"><img src="/assets/img/makes/suzuki.jpg" alt="" loading="lazy">Suzuki</a>
+      <a href="/car-listing/1/peugeot"><img src="/assets/img/makes/peugeot.jpg" alt="" loading="lazy">Peugeot</a>
+      <a href="/car-listing/1/land-rover"><img src="/assets/img/makes/land-rover.jpg" alt="" loading="lazy">Land Rover</a>
+      <a href="/car-listing/1/volkswagen"><img src="/assets/img/makes/volkswagen.jpg" alt="" loading="lazy">Volkswagen</a>
+    </div>
+    <div class="popular reveal">
+      <div>
+        <h3>Budget Cars</h3>
+        <div class="chips">
+          <a href="/car-listing/1?make=7&amp;model=250">Mazda Demio</a>
+          <a href="/car-listing/1?make=1&amp;model=920">Toyota Passo</a>
+          <a href="/car-listing/1?make=3&amp;model=546">Honda Fit</a>
+          <a href="/car-listing/1?make=1&amp;model=988">Toyota Vitz</a>
+          <a href="/car-listing/1?make=10&amp;model=750">Suzuki Swift</a>
+          <a href="/car-listing/1?make=1&amp;model=829">Toyota Corolla Axio</a>
+        </div>
+      </div>
+      <div>
+        <h3>4WD &amp; SUVs</h3>
+        <div class="chips">
+          <a href="/car-listing/1?make=1&amp;model=895">Toyota Land Cruiser</a>
+          <a href="/car-listing/1?make=1&amp;model=930">Land Cruiser Prado</a>
+          <a href="/car-listing/1?make=1&amp;model=945">Toyota RAV4</a>
+          <a href="/car-listing/1?make=1&amp;model=875">Toyota Harrier</a>
+          <a href="/car-listing/1?make=8&amp;model=665">Subaru Forester</a>
+          <a href="/car-listing/1?make=4&amp;model=1089">Mitsubishi Outlander</a>
+          <a href="/car-listing/1?make=86&amp;model=1048">Volvo XC60</a>
+          <a href="/car-listing/1?make=5&amp;model=334">Mercedes-Benz SL</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Browse by body type -->
+<section class="section soft">
+  <div class="wrap">
+    <div class="head reveal"><h2>Find Your Body Style</h2></div>
+    <svg width="0" height="0" class="sr"><symbol id="car" viewBox="0 0 64 32"><path d="M6 22v-5l6-2 8-7h20l10 7 8 2v5h-5a6 6 0 0 0-12 0H23a6 6 0 0 0-12 0H6z" fill="currentColor"/><circle cx="17" cy="23" r="4.5" fill="currentColor"/><circle cx="47" cy="23" r="4.5" fill="currentColor"/></symbol></svg>
+    <div class="bodies reveal">
+      <a href="/car-listing/1?body_type=10"><svg><use href="#car"/></svg>SUVs</a>
+      <a href="/car-listing/1?body_type=5"><svg><use href="#car"/></svg>Sedans</a>
+      <a href="/car-listing/1?body_type=15"><svg><use href="#car"/></svg>Hatchbacks</a>
+      <a href="/car-listing/1?body_type=3"><svg><use href="#car"/></svg>Station Wagons</a>
+      <a href="/car-listing/1?body_type=6"><svg><use href="#car"/></svg>Double Cabs</a>
+      <a href="/car-listing/1?body_type=13"><svg><use href="#car"/></svg>Pick Ups</a>
+      <a href="/car-listing/1?body_type=14"><svg><use href="#car"/></svg>Mini Vans</a>
+      <a href="/car-listing/1?body_type=12"><svg><use href="#car"/></svg>Trucks</a>
+    </div>
+  </div>
+</section>
+
+<!-- Import process -->
+<section class="section" id="importing">
+  <div class="wrap">
+    <div class="head reveal"><h2>How Importing Works</h2><button type="button" class="btn" data-open="import">Get An Import Quote</button></div>
+    <ol class="steps reveal">
+      <li><strong>Tell us your car</strong><p>Make, model, year, mileage, colour and the town you want it delivered to.</p></li>
+      <li><strong>We source &amp; inspect</strong><p>Our imports team (15+ years) finds the best car at the best price and inspects it before purchase.</p></li>
+      <li><strong>Shipping &amp; clearing</strong><p>Pay cash or with financing. Track your car while it's on the ship to Kenya.</p></li>
+      <li><strong>Drive away</strong><p>Collect at our showroom or have it delivered with our Car Carrier service.</p></li>
+    </ol>
+  </div>
+</section>
+
+<!-- Sell / Trade / Value -->
+<section class="section dark">
+  <div class="wrap">
+    <div class="head reveal"><h2>Got A Car? Let's Talk.</h2></div>
+    <div class="cards three reveal">
+      <a class="card" href="/sell-car">
+        <h3>Sell My Car</h3>
+        <p>One-time seller or frequent motor dealer – our sales team works around the clock to turn your vehicle into cash.</p>
+        <span>Sell now →</span>
+      </a>
+      <a class="card" href="/sell-car">
+        <h3>Trade In My Car</h3>
+        <p>Your old car should never stop you getting a new one. We buy it at best value – top up and drive away.</p>
+        <span>Trade in →</span>
+      </a>
+      <a class="card" href="https://wa.me/message/REOQ2KB3FWBYF1">
+        <h3>Value My Car</h3>
+        <p>Years of experience let us tell you exactly what a vehicle is worth – before you sell or buy.</p>
+        <span>Ask for a valuation →</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- Financing + calculator -->
+<section class="section" id="financing">
+  <div class="wrap">
+    <div class="head reveal"><h2>Finance Your Dream Car</h2><a href="/get-financing">Full details →</a></div>
+    <div class="cards four reveal">
+      <div class="card"><h3>Bank Finance</h3><p>10–30% deposit, repay the balance in up to 60 months. For salaried, business and self-employed clients.</p></div>
+      <div class="card"><h3>SACCO Purchase</h3><p>Save with Maridady SACCO and get up to 50% of the car's value financed, repaid over up to 24 months.</p></div>
+      <div class="card"><h3>Hire Purchase</h3><p>Pay a minimum 50% deposit, drive out your choice car and upgrade easily later via trade-in.</p></div>
+      <div class="card"><h3>Flexi-Pay</h3><p>None of the above fits? We sit down with you and tailor-make a flexible plan.</p></div>
+    </div>
+
+    <div class="calc reveal" id="calculator">
+      <form id="loan">
+        <h3>Car Finance Calculator</h3>
+        <label>Car selling price (KSh)<input type="number" name="price" value="2000000" min="0" step="10000"></label>
+        <label>Deposit (KSh)<input type="number" name="deposit" value="600000" min="0" step="10000"></label>
+        <label>Interest rate per annum
+          <select name="rate"><option>10</option><option>11</option><option>12</option><option>13</option><option selected>14</option><option>15</option><option>16</option><option>17</option><option>18</option><option>19</option><option>20</option><option>21</option><option>22</option><option>23</option><option>24</option><option>25</option></select>
+        </label>
+        <label>Loan period
+          <select name="months"><option value="3">3 Months</option><option value="6">6 Months</option><option value="9">9 Months</option><option value="12">12 Months</option><option value="24">24 Months</option><option value="36" selected>36 Months</option><option value="48">48 Months</option><option value="60">60 Months</option></select>
+        </label>
+      </form>
+      <div class="calc-out">
+        <p>Estimated monthly payment</p>
+        <strong id="monthly">KSh 0</strong>
+        <p id="loan-summary"></p>
+        <ol class="mini-steps"><li>Complete the loan enquiry</li><li>Credential check &amp; approval</li><li>Buy your new vehicle</li></ol>
+        <button type="button" class="btn btn-light" data-open="finance">Apply For Finance</button>
+        <small>Estimate only. Final terms depend on the financier.</small>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Why Maridady + services -->
+<section class="section soft">
+  <div class="wrap">
+    <div class="stats reveal">
+      <div><strong>10+</strong><span>Years in business</span></div>
+      <div><strong>15+</strong><span>Years import experience</span></div>
+      <div><strong>100%</strong><span>Inspected before import</span></div>
+      <div><strong>SACCO</strong><span>Save &amp; finance your car</span></div>
+    </div>
+    <div class="head reveal"><h2>More From Maridady</h2></div>
+    <div class="cards services reveal">
+      <button class="card" type="button" data-open="import"><h3>Import A Car</h3><p>Over 15 years of importing. Every vehicle inspected so you get the best car at the best price.</p></button>
+      <a class="card" href="/importers-club"><h3>Importers Club</h3><p>Import to sell with enough capital to pay the full price of a car – and earn on every resale.</p></a>
+      <a class="card" href="/sacco"><h3>Maridady SACCO</h3><p>Save up for your car and get favourable financing along the way.</p></a>
+      <a class="card" href="/smart-cab"><h3>Smart Cab</h3><p>Import to lease – own a car that works for you on ride-hailing.</p></a>
+      <button class="card" type="button" data-open="carrier"><h3>Car Carrier</h3><p>Safe vehicle transport anywhere in Kenya – book a pickup and handover.</p></button>
+      <a class="card" href="/driving-school"><h3>Driving Academy</h3><p>Certified, friendly instructors and small classes so you hit the road safely.</p></a>
+    </div>
+  </div>
+</section>
+
+<!-- Testimonials -->
+<section class="section">
+  <div class="wrap">
+    <div class="head reveal"><h2>#NewestOwners</h2><button type="button" class="link" data-open="referral">Refer a friend &amp; win a gift →</button></div>
+    <div class="slider">
+      <figure><img src="/assets/img/customers/1.jpg" alt="Electric bike release" loading="lazy"><figcaption><strong>Electric Bike Release</strong>A new electric bike, a new journey and another happy rider.</figcaption></figure>
+      <figure><img src="/assets/img/customers/2.jpg" alt="Mazda CX-5 import release" loading="lazy"><figcaption><strong>An Import Special</strong>From sourcing to arrival, this CX-5 finally meets its new owner.</figcaption></figure>
+      <figure><img src="/assets/img/customers/3.jpg" alt="Honda Vezel release" loading="lazy"><figcaption><strong>Honda Vezel Release</strong>A special moment, a happy client and a beautiful Vezel.</figcaption></figure>
+      <figure><img src="/assets/img/customers/4.jpg" alt="Nissan Note release" loading="lazy"><figcaption><strong>Nissan Note Release</strong>Another happy milestone as this Nissan finds its new home.</figcaption></figure>
+      <figure><img src="/assets/img/customers/5.jpg" alt="Toyota Vitz release" loading="lazy"><figcaption><strong>Toyota Vitz Release</strong>Trusted the process. Stayed consistent. The keys changed hands.</figcaption></figure>
+      <figure><img src="/assets/img/customers/6.jpg" alt="Subaru Forester release" loading="lazy"><figcaption><strong>Forester Release</strong>This Subaru Forester is officially released to its new owner.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- Awards -->
+<section class="section soft">
+  <div class="wrap">
+    <div class="head reveal"><h2>Awards &amp; Recognition</h2></div>
+    <div class="awards reveal">
+      <img src="/assets/img/awards/1.jpg" alt="Rafiki Microfinance Bank – 1st runners up, outstanding auto-dealer of the year 2014" loading="lazy">
+      <img src="/assets/img/awards/2.jpg" alt="Top 100 award 2019" loading="lazy">
+      <img src="/assets/img/awards/3.jpg" alt="Brand of the year award" loading="lazy">
+      <img src="/assets/img/awards/4.jpg" alt="Eagle trophy award" loading="lazy">
+      <img src="/assets/img/awards/5.jpg" alt="Rafiki Microfinance Bank appreciation plaque 2013" loading="lazy">
+      <img src="/assets/img/awards/6.jpg" alt="Diaspora award for professional excellence in imports and car dealership" loading="lazy">
+    </div>
+  </div>
+</section>
+
+<!-- Vision, mission, values -->
+<section class="section">
+  <div class="wrap">
+    <div class="vm reveal">
+      <div><p class="eyebrow">Our Vision</p><h3>To be the most trusted car dealer in Kenya.</h3></div>
+      <div><p class="eyebrow">Our Mission</p><p>To deliver high quality cars and auto solutions for our customers, at the lowest prices possible, while creating a win-for-all sustainable business that positively impacts society and improves people's lives.</p></div>
+    </div>
+    <div class="head reveal"><h2>Our Values</h2></div>
+    <ol class="values reveal">
+      <li><strong>Honesty &amp; Integrity</strong>Truthful, doing the right thing even when it's hard.</li>
+      <li><strong>Excellence In Service</strong>Good is not enough where better is possible.</li>
+      <li><strong>Continuous Learning</strong>Improving every day and learning from our mistakes.</li>
+      <li><strong>Team Work</strong>Harnessing everyone's potential.</li>
+      <li><strong>Innovation &amp; Problem Solving</strong>We exist to solve problems in the auto industry.</li>
+      <li><strong>Hope &amp; Optimism</strong>A beacon of positive energy to the world around us.</li>
+      <li><strong>Love &amp; Empathy</strong>Treating people the way we'd like to be treated.</li>
+      <li><strong>Respect &amp; Dignity</strong>Upholding the dignity of every human being.</li>
+    </ol>
+  </div>
+</section>
+
+<!-- Blog -->
+<section class="section soft">
+  <div class="wrap">
+    <div class="head reveal"><h2>Maridady Blog</h2><a href="/blog/1">View all →</a></div>
+    <div class="cards three reveal">
+      <% posts.forEach(p => { %><a class="card post" href="/blog-detail/<%= p.id %>"><img src="<%= p.image %>" alt="" loading="lazy"><h3><%= p.title %></h3></a><% }) %>
+    </div>
+  </div>
+</section>
+
+<!-- Contact -->
+<section class="section" id="contact">
+  <div class="wrap contact reveal">
+    <div>
+      <h2>Visit Our Showroom</h2>
+      <p class="addr">Maridady Motors Limited<br>Head Office, Kiambu Road, Ridgeways<br>Nairobi, Kenya</p>
+      <div class="hero-cta">
+        <a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=Maridady+Motors+Kiambu+Road+Ridgeways+Nairobi">Get Directions</a>
+        <a class="btn btn-outline" href="tel:0709888777">Call 0709-888-777</a>
+      </div>
+    </div>
+    <div class="contact-links">
+      <a href="https://wa.me/message/REOQ2KB3FWBYF1"><strong>WhatsApp</strong>Chat with sales</a>
+      <a href="mailto:info@maridadymotors.com"><strong>Email</strong>info@maridadymotors.com</a>
+      <button type="button" data-open="carrier"><strong>Car Carrier</strong>Book vehicle transport</button>
+      <button type="button" data-open="complaints"><strong>Feedback</strong>Comments &amp; complaints</button>
+    </div>
+  </div>
+  <div class="wrap about reveal">
+    <h2>Find Your Perfect Ride with the Leading Car Dealer in Kenya</h2>
+    <p>At Maridady Motors we offer a wide selection of new and used cars at budget-friendly prices – from luxury sedans to rugged SUVs. Our used cars are carefully inspected and sourced only from trusted suppliers in Japan, renowned for durability and performance. Whether you're in Nairobi or any other city in Kenya, our team will help you find the vehicle that suits your lifestyle with friendly service and transparent pricing.</p>
+  </div>
+</section>
+<%- include('partials/bottom') %>
