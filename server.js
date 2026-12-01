@@ -103,25 +103,35 @@ async function findCars(f, page = 1, per = 12) {
   return { cars, total, pages: Math.max(1, Math.ceil(total / per)) };
 }
 
-app.get('/', h(async (req, res) => res.render('home', {
-  featured: await all(`${CAR_SQL} WHERE c.status = 'available' AND c.category != 'its' ORDER BY c.featured DESC, c.id DESC LIMIT 8`),
-  posts: await all('SELECT * FROM posts ORDER BY created_at DESC LIMIT 3'),
-})));
+app.get('/', h(async (req, res) => {
+  const live = "status = 'available' AND category != 'its'";
+  const count = async col => Object.fromEntries((await all(`SELECT ${col} k, COUNT(*) n FROM cars WHERE ${live} GROUP BY ${col}`)).map(r => [String(r.k), r.n]));
+  const [byMake, byBody] = [await count('make_id'), await count('body_id')];
+  const rank = (a, b) => b.n - a.n || (b.popular || 0) - (a.popular || 0) || a.name.localeCompare(b.name); // most stock first
+  res.render('home', {
+    featured: await all(`${CAR_SQL} WHERE c.${live.replace(' AND ', ' AND c.')} ORDER BY c.featured DESC, c.id DESC LIMIT 8`),
+    posts: await all('SELECT * FROM posts ORDER BY created_at DESC LIMIT 3'),
+    makes: (await all('SELECT id, name, slug, logo, popular FROM makes')).map(m => ({ ...m, n: byMake[m.id] || 0 })).sort(rank).slice(0, 12),
+    bodies: db.lookup('body_type').map(b => ({ ...b, n: byBody[b.id] || 0 })).sort(rank).slice(0, 8),
+  });
+}));
 
 app.get(['/car-listing', '/car-listing/:page', '/car-listing/:page/:make'], h(async (req, res) => {
   const f = { ...req.query };
-  const make = req.params.make && (await one('SELECT id, name FROM makes WHERE slug = :s', { s: req.params.make }));
+  const make = req.params.make ? await one('SELECT id, name FROM makes WHERE slug = :s', { s: req.params.make })
+    : f.make && (await one('SELECT id, name FROM makes WHERE id = :id', { id: Number(f.make) || 0 }));
   if (make) f.make = make.id;
+  const body = f.body_type && db.label('body_type', f.body_type);
   const page = Math.max(1, parseInt(req.params.page) || 1);
   const qs = new URLSearchParams(req.query).toString();
-  res.render('listing', { ...(await findCars(f, page)), page, f, qs, title: make ? `${make.name} Cars for Sale` : 'Cars for Sale in Kenya', base: req.params.make ? `/${req.params.make}` : '' });
+  res.render('listing', { ...(await findCars(f, page)), page, f, qs, title: make ? `${make.name} Cars for Sale` : body ? `${body} for Sale` : 'Cars for Sale in Kenya', base: req.params.make ? `/${req.params.make}` : '' });
 }));
 
 app.get('/car-detail/:id', h(async (req, res) => {
   const car = await one(`${CAR_SQL} WHERE c.id = :id AND c.status != 'pending'`, { id: Number(req.params.id) || 0 });
   if (!car) return msg(res, 'Car not found', 'This car may have been sold.', 404);
   const similar = await all(`${CAR_SQL} WHERE c.status = 'available' AND c.category != 'its' AND c.id != :id AND (c.make_id = :mk OR c.body_id = :b) LIMIT 4`, { id: car.id, mk: car.make_id, b: car.body_id });
-  res.render('car', { car, photos: JSON.parse(car.photos || '[]'), similar, title: `${car.year || ''} ${car.make || ''} ${car.model || car.title || ''}` });
+  res.render('car', { car, photos: JSON.parse(car.photos || '[]'), similar, title: `${car.year || ''} ${car.model ? `${car.make} ${car.model}` : car.title || car.make || ''}` });
 }));
 
 app.get('/importers-club/detail/:id', h(async (req, res) => {

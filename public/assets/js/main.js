@@ -96,14 +96,15 @@ form.addEventListener('change', e => {
   if (e.target.name === 'category_name' && form.condition.querySelector('[value="locally_used"]')) {
     form.condition.value = e.target.value === 'locally' ? 'locally_used' : '';
   }
-  // Range selects fill the hidden from/to fields the backend expects
-  const fields = { year: ['year_from', 'year_to'], price: ['min_price', 'max_price'], mileage: ['mileage_from', 'mileage_to'], engine: ['engine_from', 'engine_to'] }[e.target.dataset.range];
-  if (fields) {
-    const [min = '', max = ''] = e.target.value.split('-');
-    form[fields[0]].value = min; form[fields[1]].value = max;
-  }
 });
 }
+// Range selects (any search form) fill the hidden from/to fields the backend expects
+document.addEventListener('change', e => {
+  const fields = { year: ['year_from', 'year_to'], price: ['min_price', 'max_price'], mileage: ['mileage_from', 'mileage_to'], engine: ['engine_from', 'engine_to'] }[e.target.dataset?.range];
+  if (!fields) return;
+  const [min = '', max = ''] = e.target.value.split('-');
+  e.target.form[fields[0]].value = min; e.target.form[fields[1]].value = max;
+});
 
 // ---- Import form towns ----
 $('#towns').append(...'Baragoi,Bungoma,Busia,Butere,Dadaab,Diani Beach,Eldoret,Emali,Embu,Garissa,Gede,Hola,Homa Bay,Isiolo,Kitui,Kibwezi,Kajiado,Kakamega,Kakuma,Kapenguria,Kericho,Keroka,Kiambu,Kilifi,Kisii,Kisumu,Kitale,Lamu,Langata,Litein,Lodwar,Lokichoggio,Londiani,Loyangalani,Machakos,Makindu,Malindi,Mandera,Maralal,Marsabit,Meru,Mombasa,Moyale,Mumias,Muranga,Mutomo,Nairobi,Naivasha,Nakuru,Namanga,Nanyuki,Naro Moru,Narok,Nyahururu,Nyeri,Ruiru,Shimoni,Takaungu,Thika,Vihiga,Voi,Wajir,Watamu,Webuye,Wote,Wundanyi'.split(',').map(t => opt(t, t)));
