@@ -14,11 +14,15 @@ async function image(url) {
   if (!url) return null;
   const name = 'old-' + url.split('/').pop().split('?')[0];
   const file = 'public/uploads/' + name;
-  if (!fs.existsSync(file)) {
-    const r = await fetch(url, { headers });
-    if (!r.ok) return null;
-    fs.writeFileSync(file, Buffer.from(await r.arrayBuffer()));
+  if (!process.env.BLOB_READ_WRITE_TOKEN && fs.existsSync(file)) return '/uploads/' + name;
+  const r = await fetch(url, { headers });
+  if (!r.ok) return null;
+  const buf = Buffer.from(await r.arrayBuffer());
+  if (process.env.BLOB_READ_WRITE_TOKEN) { // persistent storage in production
+    const { put } = require('@vercel/blob');
+    return (await put('uploads/' + name, buf, { access: 'public', addRandomSuffix: false })).url;
   }
+  fs.writeFileSync(file, buf);
   return '/uploads/' + name;
 }
 
