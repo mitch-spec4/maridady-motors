@@ -364,3 +364,5 @@ dialog h3 { margin: 0 40px 4px 0; font-size: 1.8rem; }
 .search-card select:disabled { background: rgba(255, 255, 255, .04); }
 [data-theme="dark"] .makes img { filter: grayscale(1) invert(1); mix-blend-mode: screen; border-radius: 0; }
 [data-theme="dark"] .makes a:hover img { filter: invert(1) hue-rotate(180deg); }
+.row-actions { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+.row-actions form { display: inline; }

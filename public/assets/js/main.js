@@ -131,4 +131,5 @@ $$('[data-open="finance"]').forEach(b => b.addEventListener('click', () => {
 }
 
 $('#year').textContent = new Date().getFullYear();
-if (location.search.includes('login=1')) $('#login').showModal();
+const qp = new URLSearchParams(location.search);
+if (qp.get('login')) { $('#login form').redirect_to.value = qp.get('next') || ''; $('#login').showModal(); }

@@ -1,23 +1,24 @@
 <%- include('partials/top') %>
 <%- include('partials/banner') %>
 <section class="section"><div class="wrap narrow">
-  <p>Whether you are a one-time seller or a frequent motor dealer, list your car and our sales team will help turn it into cash. Want to trade in? Tell us in the description.</p>
-  <form method="POST" action="/sell-car" enctype="multipart/form-data" class="grid2 panel">
-    <input name="name" placeholder="Your Name" value="<%= user ? user.name : '' %>" required>
-    <input type="tel" name="phone" placeholder="Mobile" value="<%= user ? user.phone : '' %>" required>
-    <select name="make_id" data-models="model_id" required aria-label="Make"><option value="">Make</option><% makes.forEach(m => { %><option value="<%= m.id %>"><%= m.name %></option><% }) %></select>
-    <select name="model_id" disabled aria-label="Model"><option value="">Model</option></select>
-    <input type="number" name="year" placeholder="Year" required>
-    <input type="number" name="price" placeholder="Asking Price (KSh)" required>
-    <input type="number" name="mileage" placeholder="Mileage (km)">
-    <input type="number" name="engine" placeholder="Engine (cc)">
-    <select name="transmission" aria-label="Transmission"><option value="">Transmission</option><option>Automatic</option><option>Manual</option></select>
-    <select name="fuel_type" data-src="get_fuel_type" aria-label="Fuel"><option value="">Fuel Type</option></select>
-    <select name="body_type" data-src="get_body_type" aria-label="Body"><option value="">Body Type</option></select>
-    <select name="color" data-src="get_colors" aria-label="Colour"><option value="">Colour</option></select>
-    <textarea name="description" rows="4" class="span2" placeholder="Description, condition, trade-in details..."></textarea>
+  <% if (car.id) { %><p>Saving changes sends your listing back for a quick review before it goes live again.</p><% } else { %><p>Whether you are a one-time seller or a frequent motor dealer, list your car and our sales team will help turn it into cash. Want to trade in? Tell us in the description.</p><% } %>
+  <form method="POST" action="<%= car.id ? '/account/cars/' + car.id : '/sell-car' %>" enctype="multipart/form-data" class="grid2 panel">
+    <input name="name" placeholder="Your Name" value="<%= car.seller_name || user.name %>" required>
+    <input type="tel" name="phone" placeholder="Mobile" value="<%= car.seller_phone || user.phone %>" required>
+    <select name="make_id" data-models="model_id" required aria-label="Make"><option value="">Make</option><% makes.forEach(m => { %><option value="<%= m.id %>" <%= m.id == car.make_id ? "selected" : "" %>><%= m.name %></option><% }) %></select>
+    <select name="model_id" data-selected="<%= car.model_id || '' %>" <%= car.make_id ? "" : "disabled" %> aria-label="Model"><option value="">Model</option></select>
+    <input type="number" name="year" value="<%= car.year || '' %>" min="0" placeholder="Year" required>
+    <input type="number" name="price" value="<%= car.price || '' %>" min="0" placeholder="Your Asking Price (KSh)" required min="1">
+    <input type="number" name="mileage" value="<%= car.mileage || '' %>" min="0" placeholder="Mileage (km)">
+    <input type="number" name="engine" value="<%= car.engine || '' %>" min="0" placeholder="Engine (cc)">
+    <select name="transmission" aria-label="Transmission"><option value="">Transmission</option><option <%= car.transmission === "Automatic" ? "selected" : "" %>>Automatic</option><option <%= car.transmission === "Manual" ? "selected" : "" %>>Manual</option></select>
+    <select name="fuel_type" data-selected="<%= car.fuel_id || '' %>" data-src="get_fuel_type" aria-label="Fuel"><option value="">Fuel Type</option></select>
+    <select name="body_type" data-selected="<%= car.body_id || '' %>" data-src="get_body_type" aria-label="Body"><option value="">Body Type</option></select>
+    <select name="color" data-selected="<%= car.color_id || '' %>" data-src="get_colors" aria-label="Colour"><option value="">Colour</option></select>
+    <textarea name="description" rows="4" class="span2" placeholder="Description, condition, trade-in details..."><%= car.description || '' %></textarea>
+    <% if (car.id) { %><span class="thumbs span2"><% JSON.parse(car.photos || "[]").forEach(p => { %><label class="thumb-pick"><input type="checkbox" name="keep" value="<%= p %>" checked><img src="<%= p %>" alt=""></label><% }) %></span><% } %>
     <label class="span2">Photos (up to 20)<input type="file" name="photos" accept="image/*" multiple></label>
-    <button class="btn span2" type="submit">Submit My Car</button>
+    <button class="btn span2" type="submit"><%= car.id ? "Save Changes" : "Submit My Car" %></button>
   </form>
 </div></section>
 <%- include('partials/bottom') %>

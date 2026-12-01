@@ -15,3 +15,4 @@ CREATE TABLE IF NOT EXISTS posts (id INTEGER PRIMARY KEY, title TEXT, image TEXT
 CREATE TABLE IF NOT EXISTS pages (slug TEXT PRIMARY KEY, title TEXT, body TEXT);
 -- Every form submission (import quote, finance, carrier, referral, complaints, enquiries, reviews...)
 CREATE TABLE IF NOT EXISTS leads (id INTEGER PRIMARY KEY, type TEXT, data TEXT, status TEXT DEFAULT 'new', created_at TEXT DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE IF NOT EXISTS reset_tokens (token_hash TEXT PRIMARY KEY, user_id INTEGER, expires INTEGER);

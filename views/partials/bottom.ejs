@@ -62,7 +62,17 @@
     <input type="password" name="login_password" placeholder="Password" autocomplete="current-password" required>
     <input type="hidden" name="user_type" value="1"><input type="hidden" name="redirect_to" value="">
     <button class="btn" type="submit">Login</button>
-    <p class="small">No account? <a href="/register">Register now</a></p>
+    <p class="small">No account? <a href="/register">Register now</a> · <button type="button" class="link" data-open="forgot">Forgot password?</button></p>
+    <button type="button" class="close" aria-label="Close">×</button>
+  </form>
+</dialog>
+
+<dialog id="forgot">
+  <form method="POST" action="/forgot-password">
+    <h3>Reset Password</h3>
+    <p class="small">Enter your account email and we'll send you a reset link.</p>
+    <input type="email" name="forgot_email" placeholder="Email" required>
+    <button class="btn" type="submit">Send Reset Link</button>
     <button type="button" class="close" aria-label="Close">×</button>
   </form>
 </dialog>

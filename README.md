@@ -1,6 +1,6 @@
 # Maridady Motors – website
 
-Node.js (22.13+) + Express + SQLite (built into Node) + EJS. No separate database server.
+Node.js 22 + Express + libSQL/SQLite (local file in development, Turso in production) + EJS.
 
 ```bash
 npm install
@@ -16,6 +16,13 @@ npm start                 # http://localhost:3000 – admin at /admin
 - Data lives in `data/maridady.db`, photos in `public/uploads/` – **back up both**.
 
 Old URLs (`/car-listing/1/toyota`, `/car-detail/:id`, `/blog-detail/:id`, `/sacco`…) and form addresses are kept, so links and search rankings survive.
+
+## Security
+- Logins: signed JWT (HS256) in an `HttpOnly`, `SameSite=Lax`, `Secure` cookie; re-checked against the database on protected pages, so a password change or deleted user signs out everywhere.
+- Passwords: bcrypt (cost 12), minimum 8 characters; reset links are single-use, hashed in the database and expire after 1 hour.
+- Cross-site form posts are rejected; login/sign-up and forms are rate limited; strict security headers (CSP, HSTS, no framing).
+- Uploads: images (and PDF for documents) only, 8 MB max, random file names.
+- **Secrets live only in environment variables** (see `.env.example`). `.env`, the database and uploads are git-ignored. The app refuses to start in production without `SESSION_SECRET`.
 
 ## Needed from the owners
 1. **Hosting / server access** (any host that runs Node 22) and **DNS** for maridadymotors.com.
