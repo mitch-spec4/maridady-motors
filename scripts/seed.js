@@ -51,7 +51,7 @@ function clean(html) {
     .replace(/^(<br>\s*)+/, '')
     .trim();
 }
-const cut = html => html.split(/<h3>\s*Customer Testimonials|Our Vision\.|<h5>/)[0].trim();
+const cut = html => html.replace(/(Import To Sell\s*)?<p>Click To View<\/p>[\s\S]*?<\/table>/g, '').split(/<h3>\s*Customer Testimonials|Our Vision\.|<h5>/)[0].trim();
 const between = (html, a, b) => { const i = html.indexOf(a); const j = html.indexOf(b, i + 1); return i < 0 ? '' : html.slice(i, j < 0 ? undefined : j); };
 
 (async () => {
