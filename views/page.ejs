@@ -1,6 +1,6 @@
 <%- include('partials/top') %>
+<%- include('partials/banner') %>
 <section class="section"><div class="wrap narrow prose">
-  <h1><%= p.title %></h1>
   <%- p.body %>
   <% if (cars.length) { %><h2>Current Import-To-Sell Opportunities</h2><div class="grid-cars"><% cars.forEach(c => { %><%- include('partials/card', { c }) %><% }) %></div><% } %>
   <% forms.forEach(([heading, url, , fields]) => { %>

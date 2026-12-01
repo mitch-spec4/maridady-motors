@@ -1,7 +1,7 @@
 <%- include('partials/top') %>
+<%- include('partials/banner') %>
 <article class="section"><div class="wrap narrow prose">
   <p class="small"><a href="/blog/1">← Blog</a> · <%= String(post.created_at).slice(0, 10) %></p>
-  <h1><%= post.title %></h1>
   <% if (post.image) { %><img src="<%= post.image %>" alt=""><% } %>
   <%- post.body %>
 </div></article>

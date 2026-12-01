@@ -1,6 +1,6 @@
 <%- include('partials/top') %>
+<%- include('partials/banner') %>
 <section class="section"><div class="wrap narrow">
-  <h1>Sell Your Car</h1>
   <p>Whether you are a one-time seller or a frequent motor dealer, list your car and our sales team will help turn it into cash. Want to trade in? Tell us in the description.</p>
   <form method="POST" action="/sell-car" enctype="multipart/form-data" class="grid2 panel">
     <input name="name" placeholder="Your Name" value="<%= user ? user.name : '' %>" required>

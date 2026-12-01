@@ -25,9 +25,20 @@ async function image(url) {
   return '/uploads/' + name;
 }
 
+// Remove whole <div class="modal ..."> blocks (pop-ups) by matching nested divs
+function dropModals(html) {
+  let i;
+  while ((i = html.search(/<div[^>]*class="[^"]*\bmodal\b/)) >= 0) {
+    const re = /<\/?div\b/g; re.lastIndex = i; let depth = 0, m;
+    while ((m = re.exec(html))) { depth += m[0] === '<div' ? 1 : -1; if (!depth) break; }
+    html = html.slice(0, i) + html.slice(m ? html.indexOf('>', m.index) + 1 : html.length);
+  }
+  return html;
+}
+
 // Keep only simple content tags from an old page
 function clean(html) {
-  return html
+  return dropModals(html)
     .replace(/<(script|style|form|svg|select|button|noscript|iframe)[\s\S]*?<\/\1>/gi, '')
     .replace(/<!--[\s\S]*?-->/g, '')
     .replace(/<(\/?)(h[1-4]|p|ul|ol|li|strong|b|em|br|table|tr|td|th)\b[^>]*>/gi, '\u0001$1$2\u0002')
@@ -36,6 +47,8 @@ function clean(html) {
     .replace(/[ \t\r\n]+/g, ' ')
     .replace(/<(\w+)>\s*<\/\1>/g, '')
     .replace(/>\s+</g, '>\n<')
+    .replace(/(<br>\s*)+/g, '<br>')
+    .replace(/^(<br>\s*)+/, '')
     .trim();
 }
 const cut = html => html.split(/<h3>\s*Customer Testimonials|Our Vision\.|<h5>/)[0].trim();

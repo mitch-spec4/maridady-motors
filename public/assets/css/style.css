@@ -326,3 +326,43 @@ dialog h3 { margin: 0 40px 4px 0; }
 .thumb-pick input { position: absolute; top: 4px; left: 4px; }
 .stats > a { padding: 24px 12px; border-radius: var(--radius); background: var(--card); box-shadow: var(--shadow); }
 @media (max-width: 1080px) { .listing, .detail { grid-template-columns: 1fr; } .listing aside { position: static; } }
+
+/* ---------- Brand motif: slanted red/navy blocks from the logo ---------- */
+.ic { width: 1.15em; height: 1.15em; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; vertical-align: -.2em; margin-right: .35em; }
+.quick b { background: linear-gradient(135deg, var(--red) 0 55%, var(--navy) 55%); color: #fff; clip-path: polygon(14% 0, 100% 0, 86% 100%, 0 100%); border-radius: 0; width: 58px; }
+.quick b .ic { width: 26px; height: 26px; margin: 0; }
+.quick a:hover b { background: linear-gradient(135deg, var(--navy) 0 55%, var(--red) 55%); }
+
+.hero { position: relative; overflow: hidden; }
+.hero::after { content: ""; position: absolute; right: -6%; bottom: 0; width: 46%; height: 120px; background: linear-gradient(90deg, var(--red) 0 62%, var(--navy) 62%); clip-path: polygon(12% 0, 100% 0, 100% 100%, 0 100%); opacity: .9; z-index: 0; }
+.hero .wrap { position: relative; z-index: 1; }
+.hero h1 em { font-style: normal; position: relative; display: inline-block; padding: 0 .15em; }
+.hero h1 em::before { content: ""; position: absolute; inset: 58% -.1em 4% -.1em; background: var(--red); transform: skewX(-18deg); z-index: -1; }
+.eyebrow { border-radius: 0; clip-path: polygon(6% 0, 100% 0, 94% 100%, 0 100%); padding-inline: 1.3em; }
+
+.head h2, .section > .wrap > h2, .detail + .wrap h2, .prose h2 { position: relative; padding-left: 26px; }
+.head h2::before, .section > .wrap > h2::before, .prose h2::before { content: ""; position: absolute; left: 0; top: .12em; bottom: .12em; width: 16px; background: linear-gradient(180deg, var(--red) 0 60%, var(--navy) 60%); clip-path: polygon(40% 0, 100% 0, 60% 100%, 0 100%); }
+.dark .head h2::before { background: linear-gradient(180deg, var(--red) 0 60%, var(--amber) 60%); }
+
+.car-card { position: relative; border-bottom: 3px solid transparent; }
+.car-card:hover { border-color: var(--red); }
+.car-card strong { position: absolute; top: 12px; left: 0; background: var(--red); color: #fff; font-size: .95rem; padding: .3em 1.1em .3em .8em; clip-path: polygon(0 0, 100% 0, 92% 100%, 0 100%); box-shadow: var(--shadow); }
+.car-card h3 { font-size: 1.02rem; }
+
+.banner { background: linear-gradient(100deg, var(--ink) 0%, var(--navy) 70%); color: #cfd3e0; padding: 46px 0 40px; position: relative; overflow: hidden; }
+.banner::after { content: ""; position: absolute; right: -40px; top: 0; bottom: 0; width: 34%; background: linear-gradient(90deg, var(--red) 0 70%, var(--amber) 70% 74%, transparent 74%); clip-path: polygon(30% 0, 100% 0, 70% 100%, 0 100%); opacity: .85; }
+.banner .wrap { position: relative; z-index: 1; }
+.banner h1 { color: #fff; font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 900; margin: 0; max-width: 70%; }
+.crumbs { margin: 0 0 6px; font-size: .85rem; }
+.crumbs a { color: var(--amber); }
+
+.stats strong { font-size: 2.6rem; }
+.stats div, .stats > a { border-top: 4px solid var(--red); border-radius: 4px var(--radius) var(--radius) var(--radius); }
+.steps li::before { border-radius: 0; clip-path: polygon(18% 0, 100% 0, 82% 100%, 0 100%); width: 52px; }
+
+.footer { position: relative; margin-top: 40px; }
+.footer::before { content: ""; position: absolute; left: 0; right: 0; top: -40px; height: 41px; background: linear-gradient(90deg, var(--red) 0 30%, var(--navy) 30%); clip-path: polygon(0 100%, 100% 0, 100% 100%); }
+@media (max-width: 680px) { .hero::after { width: 70%; height: 70px; } .banner::after { width: 45%; opacity: .5; } .banner h1 { max-width: 100%; } }
+.prose table { width: 100%; border-collapse: collapse; margin: 16px 0; display: block; overflow-x: auto; font-size: .92rem; }
+.prose th, .prose td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; }
+.prose th { background: var(--soft); color: var(--head); }
