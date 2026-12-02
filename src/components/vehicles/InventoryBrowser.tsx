@@ -101,7 +101,8 @@ export function applyFilters(list: VehicleCardData[], f: Filters) {
       sorted.sort((a, b) => (a.mileage ?? Infinity) - (b.mileage ?? Infinity));
       break;
     default:
-      sorted.sort((a, b) => b.listedAt.localeCompare(a.listedAt));
+      // Featured listings stay at the top of the default order, as promised to sellers who pay to feature.
+      sorted.sort((a, b) => Number(b.featured) - Number(a.featured) || b.listedAt.localeCompare(a.listedAt));
   }
   return sorted;
 }

@@ -145,6 +145,7 @@ async function api(kind, fields, extra = {}) {
     await main.locator('input[type=file]').setInputFiles([path.join(IMG, 'p0.jpg'), path.join(IMG, 'p1.jpg')]);
     await main.locator('img[alt=""]').nth(0).waitFor({ timeout: 20000 });
     await p.waitForFunction(() => document.querySelectorAll('main form img').length >= 2, null, { timeout: 20000 });
+    await p.waitForTimeout(1600); // the server rejects forms submitted faster than a person could fill them
     await main.getByRole('button', { name: 'Submit vehicle details' }).click();
     await main.getByText(/Received/).first().waitFor();
     const link = main.getByRole('link', { name: 'Track this request' });

@@ -51,7 +51,7 @@ function StaticFallback({ cards }: { cards: VehicleCardData[] }) {
     <div className="lg:pl-[calc(18rem+3.5rem)]">
       <div className="h-13 rounded-full border border-white/10 bg-charcoal" />
       <ul className="mt-16 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
-        {cards.slice(0, PAGE_SIZE).map((v, i) => (
+        {[...cards].sort((a, b) => Number(b.featured) - Number(a.featured)).slice(0, PAGE_SIZE).map((v, i) => (
           <li key={v.slug}>
             <VehicleCard vehicle={v} priority={i < 3} />
           </li>
