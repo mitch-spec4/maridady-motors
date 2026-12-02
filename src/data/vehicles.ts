@@ -10,12 +10,17 @@ export { SNAPSHOT_DATE } from "@/lib/stock/seed";
 const car = (name: string) => `/images/cars/${name}.jpg`;
 const site = (name: string) => `/images/site/${name}.jpg`;
 
-export const bodyTypes: { value: BodyType; label: string; image: string; blurb: string }[] = [
-  { value: "SUV", label: "SUVs & 4x4", image: car("toyota-rav4"), blurb: "RAV4, CX-5, CR-V, Forester and more" },
+/**
+ * Body styles shown on the home page and in filters. `image` is a fallback photo of that body style; the home page
+ * prefers a photo from current stock, and tiles without either are drawn as a typographic panel.
+ */
+export const bodyTypes: { value: BodyType; label: string; image?: string; blurb: string }[] = [
+  { value: "SUV", label: "SUVs & 4x4s", image: car("toyota-rav4"), blurb: "Land Cruiser, Prado, Fortuner, Harrier, RAV4" },
+  { value: "Van", label: "MPVs & vans", blurb: "Seven and eight seaters for family and business" },
   { value: "Hatchback", label: "Hatchbacks", image: car("mitsubishi-mirage"), blurb: "Efficient city companions" },
   { value: "Saloon", label: "Saloons", image: car("mercedes-c-class"), blurb: "Comfortable everyday saloons" },
-  { value: "Wagon", label: "Wagons", image: car("subaru-forester"), blurb: "Space for family and business" },
-  { value: "Pickup", label: "Pickups", image: site("hero"), blurb: "Built for work" },
+  { value: "Wagon", label: "Wagons", blurb: "Space for family and business" },
+  { value: "Pickup", label: "Pickups", blurb: "Built for work" },
 ];
 
 export const priceRanges = [

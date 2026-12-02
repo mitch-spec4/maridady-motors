@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { getDeliveryMode, getRetentionDays } from "@/lib/forms/config";
 import { business } from "@/lib/site";
@@ -122,7 +123,7 @@ export default function PrivacyPage() {
               enquiry reference.
             </>
           ) : (
-            <>Send a request through the <a className="underline underline-offset-4" href="/contact">contact form</a> (choose “Privacy / data request”) and quote your enquiry reference; it goes straight to the site operator. You may also complain to the Office of the Data Protection Commissioner.</>
+            <>Send a request through the <Link className="underline underline-offset-4" href="/contact">contact form</Link> (choose “Privacy / data request”) and quote your enquiry reference; it goes straight to the site operator. You may also complain to the Office of the Data Protection Commissioner.</>
           )}
         </p>
       ),
@@ -140,7 +141,7 @@ export default function PrivacyPage() {
         }
         intro="How this concept website handles the details you enter into its forms."
         image={scenes.dashboard}
-        imageAlt="Toyota Land Cruiser Prado dashboard from a Maridady Motors listing"
+        imageAlt="Maridady Motors clients at the showroom"
         crumbs={[{ label: "Home", href: "/" }, { label: "Privacy" }]}
       />
       <section className="py-20 sm:py-28">

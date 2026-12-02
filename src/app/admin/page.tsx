@@ -116,7 +116,7 @@ async function AdminContent({ searchParams }: { searchParams: PageProps<"/admin"
           </p>
         </div>
         <div className="flex flex-wrap gap-3">
-          <a href="/admin/export" className={ghostBtn}>
+          <a href="/admin/export" download className={ghostBtn}>
             <Download aria-hidden className="size-4" /> Export CSV
           </a>
           <form action={logoutAction}>
@@ -241,7 +241,7 @@ async function AdminContent({ searchParams }: { searchParams: PageProps<"/admin"
                     </div>
                   </form>
 
-                  {["import", "sale", "vehicle"].includes(e.kind) && (
+                  {["import", "sale", "vehicle", "tradein", "finance"].includes(e.kind) && (
                     <form action={leadAction} className="mt-3 grid gap-3 sm:grid-cols-[12rem_1fr_auto]">
                       <input type="hidden" name="id" value={e.id} />
                       <input type="hidden" name="intent" value="quote" />

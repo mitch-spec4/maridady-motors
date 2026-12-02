@@ -27,7 +27,7 @@ const text = async (url) => (await fetch(base + url)).text();
   const O = await mk(); O.p.on('pageerror', (e) => errs.push('owner: ' + e.message));
   await signIn(O, '', OWNER);
   await O.p.goto(base + '/admin/stock', { waitUntil: 'networkidle' });
-  if (await O.p.getByRole('button', { name: /^Import 28 listings/ }).count()) { await O.p.getByRole('button', { name: /^Import 28 listings/ }).click(); await O.p.getByText('The listing snapshot was imported').waitFor(); }
+  if (await O.p.getByRole('button', { name: /^Import \d+ listings/ }).count()) { await O.p.getByRole('button', { name: /^Import \d+ listings/ }).click(); await O.p.getByText('The listing snapshot was imported').waitFor(); }
   await O.p.goto(base + '/admin/staff', { waitUntil: 'networkidle' });
   for (const [name, email, role] of [['Cora Content', 'cora@test.local', 'content'], ['Sam Sales', 'sam@test.local', 'sales']]) {
     const f = O.p.locator('form', { has: O.p.locator('input[placeholder^="Initial"]') });
@@ -135,7 +135,7 @@ const text = async (url) => (await fetch(base + url)).text();
   await step('reports', async () => {
     await O.p.goto(base + '/admin/reports', { waitUntil: 'networkidle' });
     const t = await O.p.locator('main').innerText();
-    check('owner report shows leads, stock, members and payments sections', /Leads/.test(t) && /Stock/.test(t) && /Members & audience/i.test(t) && /Payments/.test(t) && /Live \(available \+ reserved\)\s*28/.test(t));
+    check('owner report shows leads, stock, members and payments sections', /Leads/.test(t) && /Stock/.test(t) && /Members & audience/i.test(t) && /Payments/.test(t) && /Live \(available \+ reserved\)\s*39/.test(t));
     const csv = await O.c.request.get(base + '/admin/users/export');
     check('members CSV export works for the owner', csv.status() === 200 && (await csv.text()).startsWith('﻿"Name"'));
     const S = await mk(); await signIn(S, 'sam@test.local', 'staff-pass-12345');
@@ -152,7 +152,7 @@ const text = async (url) => (await fetch(base + url)).text();
     check('backup download contains stock, staff and articles', res.status() === 200 && file.app === 'maridady-concept' && Object.keys(file.documents).some((k) => k.startsWith('stock/')) && Object.keys(file.documents).some((k) => k.startsWith('staff/')) && Object.keys(file.documents).some((k) => k.startsWith('posts/')), String(Object.keys(file.documents).length));
     const anon = await fetch(base + '/admin/backup/download');
     check('backup download refuses anonymous visitors', anon.status === 401);
-    const victim = path.join(DATA, 'stock', 'nissan-note-21509846.json');
+    const victim = path.join(DATA, 'stock', 'toyota-harrier-2019-9521.json');
     fs.rmSync(victim);
     const tmp = path.join(DATA, 'restore.json'); fs.writeFileSync(tmp, JSON.stringify(file));
     await O.p.locator('input[type=file]').setInputFiles(tmp);
@@ -175,9 +175,9 @@ const text = async (url) => (await fetch(base + url)).text();
     const home = await text('/');
     check('home page has WebSite structured data', home.includes('"@type":"WebSite"') && home.includes('SearchAction'));
     check('dealer structured data is withheld while indexing is off', !home.includes('AutoDealer'));
-    const v = await text('/vehicles/toyota-landcruiser-gx-v8-19653204');
+    const v = await text('/vehicles/toyota-v8-2017-9527');
     check('vehicle page has Car structured data with a price in KES', v.includes('"@type":"Car"') && v.includes('"priceCurrency":"KES"') && v.includes('schema.org/InStock'));
-    check('vehicle page has a canonical address', /<link rel="canonical" href="[^"]*\/vehicles\/toyota-landcruiser-gx-v8-19653204"/.test(v));
+    check('vehicle page has a canonical address', /<link rel="canonical" href="[^"]*\/vehicles\/toyota-v8-2017-9527"/.test(v));
     check('pages ask search engines not to index while the switch is off', /<meta name="robots" content="noindex/.test(v));
     check('robots.txt blocks everything while the switch is off', /Disallow: \/\s/.test(await text('/robots.txt')));
   });

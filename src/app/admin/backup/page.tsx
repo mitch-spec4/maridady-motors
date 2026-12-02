@@ -30,7 +30,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/backu
           One file with every record: listings, members, staff, leads, payments, articles, reviews, subscribers and the activity log. It contains personal data and password
           hashes, so keep it somewhere private. Photographs are separate files in the private Vercel Blob store and are not in this file.
         </p>
-        <a href="/admin/backup/download" className={`${btnClass} mt-4`}>
+        <a href="/admin/backup/download" download className={`${btnClass} mt-4`}>
           <Download aria-hidden className="size-4" /> Download backup (JSON)
         </a>
       </section>

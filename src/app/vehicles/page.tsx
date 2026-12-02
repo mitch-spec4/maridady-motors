@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { scenes } from "@/data/vehicles";
+import { SNAPSHOT_DATE, scenes } from "@/data/vehicles";
+import { formatDate } from "@/lib/format";
 import { getPublishedCards } from "@/lib/stock/queries";
 import type { VehicleCardData } from "@/lib/stock/types";
 import { PageHero } from "@/components/ui/PageHero";
@@ -11,7 +12,7 @@ import { VehicleCard } from "@/components/vehicles/VehicleCard";
 export const metadata: Metadata = {
   title: "All Vehicles",
   description:
-    "Browse SUVs, saloons, hatchbacks, wagons and pickups from Maridady Motors' listings. Search and filter by make, model, price, year, transmission and fuel.",
+    "Browse SUVs, MPVs, saloons, hatchbacks, wagons and pickups from Maridady Motors' listings. Search and filter by make, model, price, year, mileage, transmission and fuel.",
 };
 
 export default async function VehiclesPage() {
@@ -25,14 +26,14 @@ export default async function VehiclesPage() {
             Vehicles for sale <em className="text-silver">in Nairobi</em>
           </>
         }
-        intro="Search and refine the listings by manufacturer, model, price, year, transmission and fuel type."
+        intro="Search and refine the listings by manufacturer, model, price, year, mileage, transmission and fuel type."
         image={scenes.prestige}
-        imageAlt="Toyota Land Cruiser Prado from Maridady Motors' listings"
+        imageAlt="Mercedes-Benz S-Class from the Maridady Motors Importers Club"
         crumbs={[{ label: "Home", href: "/" }, { label: "All vehicles" }]}
       />
       <section className="container-luxe py-16 sm:py-20">
         <Notice title="About these listings" className="mb-10">
-          Vehicles marked as Maridady stock were captured from maridadymotors.com on 30 November 2026; prices, mileage and
+          Vehicles marked as Maridady stock were captured from maridadymotors.com on {formatDate(SNAPSHOT_DATE)}; prices, mileage and
           availability may have changed—please confirm with Maridady Motors. Dealer and private-seller listings are posted
           by their owners and reviewed by the owner of this concept site.
         </Notice>

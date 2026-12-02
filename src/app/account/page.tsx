@@ -263,7 +263,7 @@ async function AccountContent({ searchParams }: { searchParams: PageProps<"/acco
           Signed in as {user.email}. You can delete your account at any time; this also deletes your listings and photos.
         </p>
         <p className="mt-4 text-sm">
-          <a href="/account/export" className="underline underline-offset-4 hover:text-white">
+          <a href="/account/export" download className="underline underline-offset-4 hover:text-white">
             Download a copy of my data
           </a>
         </p>

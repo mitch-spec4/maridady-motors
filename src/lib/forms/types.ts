@@ -15,7 +15,7 @@ export type FieldConfig = {
   hint?: string;
 };
 
-export type FormKind = "contact" | "vehicle" | "import" | "sale" | "dealer" | "careers" | "quick" | "callback" | "review";
+export type FormKind = "contact" | "vehicle" | "import" | "sale" | "dealer" | "careers" | "quick" | "callback" | "review" | "tradein" | "finance";
 
 /**
  * - `demo`: submissions are kept in the site owner's private inbox and are NOT sent to Maridady Motors.

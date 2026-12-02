@@ -98,6 +98,8 @@ ADMIN_PASSWORD='test-password-for-local-run' SESSION_SECRET='local-test-secret-0
 node tests/e2e/platform.js   # roles, audit log, CRM, tracking, uploads, CSV, reserved, recently viewed, notifications
 node tests/e2e/payments.js   # simulated M-Pesa, receipts, refunds, callback safety, products, plans
 node tests/e2e/content.js    # blog CMS, reviews, campaigns, reports, backup/restore, SEO
+node tests/e2e/extras.js     # listing extras
+node tests/e2e/redesign.js   # home sections, filters, vehicle actions, trade-in and finance forms, redirects, phone/tablet/desktop layouts
 ```
 
 They use the local file store (`.data`, git-ignored) and the test credentials above, never production data.

@@ -85,6 +85,10 @@ export async function POST(req: NextRequest) {
     const v = typeof body.context?.vehicle === "string" ? await getPublicVehicle(body.context.vehicle) : null;
     if (!v || (v.status !== "published" && v.status !== "reserved")) return fail(422, "invalid", "That vehicle could not be found.");
     vehicle = { slug: v.slug, title: vehicleTitle(v), url: `${siteUrl}/vehicles/${v.slug}` };
+  } else if ((kind === "finance" || kind === "tradein") && typeof body.context?.vehicle === "string") {
+    // Optional: a finance or trade-in request started from a vehicle page is linked to that listing.
+    const v = await getPublicVehicle(body.context.vehicle);
+    if (v && (v.status === "published" || v.status === "reserved")) vehicle = { slug: v.slug, title: vehicleTitle(v), url: `${siteUrl}/vehicles/${v.slug}` };
   }
 
   const mode = getDeliveryMode();
@@ -95,7 +99,7 @@ export async function POST(req: NextRequest) {
   }
 
   const photoPattern = /^\/media\/uploads\/requests\/[a-f0-9]{32}\.(?:jpg|png|webp)$/;
-  const photos = kind === "sale" && Array.isArray(body.photos) ? [...new Set(body.photos.filter((p): p is string => typeof p === "string" && photoPattern.test(p)))].slice(0, 6) : [];
+  const photos = (kind === "sale" || kind === "tradein") && Array.isArray(body.photos) ? [...new Set(body.photos.filter((p): p is string => typeof p === "string" && photoPattern.test(p)))].slice(0, 6) : [];
 
   const record: StoredEnquiry = {
     id: randomBytes(5).toString("hex").toUpperCase(),

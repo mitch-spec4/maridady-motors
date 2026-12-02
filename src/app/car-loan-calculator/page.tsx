@@ -1,13 +1,16 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { FileText } from "lucide-react";
+import { Suspense } from "react";
+import { CalendarClock, FileText, Percent, Sparkles } from "lucide-react";
 import { scenes } from "@/data/vehicles";
-import { business } from "@/lib/site";
+import { business, whatsappUrl } from "@/lib/site";
 import { PageHero } from "@/components/ui/PageHero";
+import { ButtonLink } from "@/components/ui/Button";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { ProcessTimeline } from "@/components/ui/ProcessTimeline";
 import { Reveal } from "@/components/ui/Reveal";
 import { LoanCalculator } from "@/components/LoanCalculator";
+import { FinanceForm, FormSkeleton } from "@/components/forms/LinkedForms";
 
 export const metadata: Metadata = {
   title: "Car Loan Calculator & Bank Asset Finance",
@@ -52,7 +55,13 @@ const requirements = [
   },
 ];
 
-export default function LoanPage() {
+const highlights = [
+  { icon: Percent, title: "10–30% deposit", body: "Drive away with a deposit of 10–30% of the vehicle price." },
+  { icon: CalendarClock, title: "Up to 60 months", body: "Repay the balance in monthly instalments." },
+  { icon: FileText, title: "Up to 100% finance", body: "For employed applicants, depending on net salary; up to 80% for business people." },
+];
+
+export default function LoanPage({ searchParams }: PageProps<"/car-loan-calculator">) {
   return (
     <>
       <PageHero
@@ -64,11 +73,32 @@ export default function LoanPage() {
         }
         intro="Get up to 100% finance for employed people, depending on net salary, and up to 80% for business people—processed by the bank in conjunction with Maridady Motors."
         image={scenes.dashboard}
-        imageAlt="Toyota Land Cruiser Prado dashboard from a Maridady Motors listing"
+        imageAlt="A financed car handed over to a Maridady Motors client"
         crumbs={[{ label: "Home", href: "/" }, { label: "Finance" }]}
-      />
+      >
+        <div className="flex flex-wrap gap-3">
+          <ButtonLink href="#apply">Apply for finance</ButtonLink>
+          <ButtonLink href="#calculator" variant="outline">
+            Estimate repayments
+          </ButtonLink>
+        </div>
+      </PageHero>
 
-      <section className="py-20 sm:py-28">
+      <section aria-label="Finance at a glance" className="border-b hairline">
+        <ul className="container-luxe grid divide-y divide-white/10 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+          {highlights.map((h) => (
+            <li key={h.title} className="flex items-start gap-4 py-8 sm:px-8 sm:first:pl-0">
+              <h.icon aria-hidden className="mt-1 size-5 shrink-0 text-brand-orange-light" strokeWidth={1.5} />
+              <div>
+                <p className="font-display text-3xl">{h.title}</p>
+                <p className="mt-1 text-sm text-mist">{h.body}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section id="calculator" className="scroll-mt-24 py-20 sm:py-28">
         <div className="container-luxe">
           <LoanCalculator />
         </div>
@@ -85,6 +115,29 @@ export default function LoanPage() {
             className="h-auto w-full"
           />
         </Reveal>
+      </section>
+
+      <section id="apply" className="scroll-mt-24 border-t hairline bg-charcoal py-24 sm:py-32">
+        <div className="container-luxe grid gap-14 lg:grid-cols-[1fr_1.4fr] lg:gap-24">
+          <div>
+            <SectionHeading
+              eyebrow="Apply for finance"
+              title="Get a finance quote"
+              intro="We arrange financing for salaried individuals, businesses and the self-employed through a network of financiers. Tell us about the car and your plan, and the team will come back with options."
+            />
+            <div className="mt-10 rounded-[1.25rem] border border-white/10 bg-ink p-7">
+              <Sparkles aria-hidden className="size-5 text-brand-orange-light" strokeWidth={1.5} />
+              <h3 className="mt-5 font-display text-2xl">Flexi-Pay</h3>
+              <p className="mt-3 text-sm leading-relaxed text-mist">
+                When none of the formal financing models suits you, Flexi-Pay is a tailor-made plan built around your
+                needs, for example a bonus or lump sum you expect in six months.
+              </p>
+            </div>
+          </div>
+          <Suspense fallback={<FormSkeleton rows={10} />}>
+            <FinanceForm searchParams={searchParams} />
+          </Suspense>
+        </div>
       </section>
 
       <section className="border-y hairline bg-charcoal py-24 sm:py-32">
@@ -117,8 +170,8 @@ export default function LoanPage() {
             intro={
               <>
                 Send all documents to WhatsApp{" "}
-                <a href={business.phoneHref} className="text-white underline underline-offset-4">
-                  0723 75 75 75
+                <a href={whatsappUrl("Hello Maridady Motors, I'd like to send my documents for bank asset finance.")} target="_blank" rel="noopener noreferrer" className="text-white underline underline-offset-4">
+                  {business.phoneDisplay}
                 </a>{" "}
                 or email{" "}
                 <a href={`mailto:${business.email}`} className="text-white underline underline-offset-4">

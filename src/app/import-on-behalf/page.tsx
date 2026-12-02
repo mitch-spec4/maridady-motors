@@ -34,7 +34,7 @@ export default async function ImportPage() {
         }
         intro="We import cars on behalf of clients, helping you get quality while saving on cost. Choose from ready-for-import cars, or give us the specification and we will search, import, clear and deliver it to your doorstep."
         image={scenes.headlight}
-        imageAlt="Toyota Land Cruiser Prado headlight, from a Maridady Motors listing"
+        imageAlt="Maridady Motors clients collecting their newly delivered car"
         crumbs={[{ label: "Home", href: "/" }, { label: "Import on behalf" }]}
       >
         <div className="flex flex-wrap gap-3">
@@ -101,7 +101,7 @@ export default async function ImportPage() {
                     <p>
                       To get an invoice, contact the sales team on{" "}
                       <a className="text-white underline underline-offset-4" href={business.phoneHref}>
-                        0723 75 75 75
+                        {business.phoneDisplay}
                       </a>
                       , write to{" "}
                       <a className="text-white underline underline-offset-4" href={`mailto:${business.email}`}>

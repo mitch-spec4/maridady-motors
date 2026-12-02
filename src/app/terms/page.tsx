@@ -94,7 +94,7 @@ export default function TermsPage() {
         }
         intro="The ground rules for using this concept website, its accounts and its listings."
         image={scenes.dashboard}
-        imageAlt="Toyota Land Cruiser Prado dashboard from a Maridady Motors listing"
+        imageAlt="Maridady Motors clients at the showroom"
         crumbs={[{ label: "Home", href: "/" }, { label: "Terms" }]}
       />
       <section className="py-20 sm:py-28">

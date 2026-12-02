@@ -32,11 +32,11 @@ async function api(kind, fields, extra = {}) {
   await O.p.getByRole('heading', { name: 'Leads' }).waitFor();
   check('owner sign-in shows the Leads page', true);
   await O.p.goto(base + '/admin/stock', { waitUntil: 'networkidle' });
-  if (await O.p.getByRole('button', { name: /^Import 28 listings/ }).count()) {
-    await O.p.getByRole('button', { name: /^Import 28 listings/ }).click();
+  if (await O.p.getByRole('button', { name: /^Import \d+ listings/ }).count()) {
+    await O.p.getByRole('button', { name: /^Import \d+ listings/ }).click();
     await O.p.getByText('The listing snapshot was imported').waitFor();
   }
-  check('stock imported', /Live 28/.test(await O.p.locator('main').innerText()));
+  check('stock imported', /Live 39/.test(await O.p.locator('main').innerText()));
 
   await step('create staff', async () => {
     await O.p.goto(base + '/admin/staff', { waitUntil: 'networkidle' });
@@ -167,22 +167,22 @@ async function api(kind, fields, extra = {}) {
   // ---------- reserved, recently viewed ----------
   await step('reserved status', async () => {
     await O.p.goto(base + '/admin/stock', { waitUntil: 'networkidle' });
-    const row = O.p.locator('li', { hasText: 'Nissan Note' }).first();
+    const row = O.p.locator('li', { hasText: 'Toyota Harrier' }).first();
     await row.getByRole('button', { name: 'Reserve' }).click();
     await O.p.waitForURL(/\/admin\/stock$/);
-    const d = await (await fetch(base + '/vehicles/nissan-note-21509846')).text();
+    const d = await (await fetch(base + '/vehicles/toyota-harrier-2019-9521')).text();
     check('reserved vehicle page shows the reserved notice and tag', d.includes('This vehicle is reserved') && d.includes('Reserved'));
     const list = await (await fetch(base + '/vehicles')).text();
     check('reserved vehicle still listed with a Reserved badge', list.includes('Reserved'));
     check('enquiry form still offered while reserved', d.includes('Send enquiry'));
     await O.p.goto(base + '/admin/stock', { waitUntil: 'networkidle' });
-    await O.p.locator('li', { hasText: 'Nissan Note' }).first().getByRole('button', { name: 'Make available' }).click();
+    await O.p.locator('li', { hasText: 'Toyota Harrier' }).first().getByRole('button', { name: 'Make available' }).click();
     await O.p.waitForURL(/\/admin\/stock$/);
   });
   await step('recently viewed', async () => {
     const p = C.p;
-    await p.goto(base + '/vehicles/toyota-landcruiser-gx-v8-19653204', { waitUntil: 'networkidle' });
-    await p.goto(base + '/vehicles/nissan-note-21509846', { waitUntil: 'networkidle' });
+    await p.goto(base + '/vehicles/toyota-v8-2017-9527', { waitUntil: 'networkidle' });
+    await p.goto(base + '/vehicles/toyota-harrier-2019-9521', { waitUntil: 'networkidle' });
     await p.getByRole('heading', { name: 'Recently viewed' }).waitFor();
     check('recently viewed lists the earlier vehicle', /Land Cruiser/i.test(await p.locator('#recent-heading').locator('xpath=ancestor::section').innerText()));
   });
@@ -233,11 +233,11 @@ async function api(kind, fields, extra = {}) {
     await p.getByRole('heading', { name: /Hello, Member/ }).waitFor();
     const user = fs.readdirSync(path.join(DATA, 'users')).map((f) => JSON.parse(fs.readFileSync(path.join(DATA, 'users', f), 'utf8'))).find((u) => u.email === 'mary@test.local');
     // a pending listing owned by the member (the photo flow itself is covered by stock.js)
-    const src = JSON.parse(fs.readFileSync(path.join(DATA, 'stock', 'nissan-sylphy-43218657.json'), 'utf8'));
+    const src = JSON.parse(fs.readFileSync(path.join(DATA, 'stock', 'honda-grace-2019-9546.json'), 'utf8'));
     const slug = 'mary-pending-listing-abc123';
     fs.writeFileSync(path.join(DATA, 'stock', slug + '.json'), JSON.stringify({ ...src, slug, ownerId: user.id, source: 'seller', status: 'pending', featured: false }));
     await O.p.goto(base + '/admin/stock?status=pending', { waitUntil: 'networkidle' });
-    await O.p.locator('li', { hasText: 'Sylphy' }).filter({ hasText: 'Private seller' }).first().getByRole('button', { name: 'Approve' }).click();
+    await O.p.locator('li', { hasText: 'Grace' }).filter({ hasText: 'Private seller' }).first().getByRole('button', { name: 'Approve' }).click();
     await O.p.waitForURL(/\/admin\/stock$/);
     await p.goto(base + '/account', { waitUntil: 'networkidle' });
     const t = await p.locator('main').innerText();

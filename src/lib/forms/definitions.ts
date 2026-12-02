@@ -29,7 +29,7 @@ export const contactFields: FieldConfig[] = [
     label: "Subject",
     type: "select",
     half: true,
-    options: ["Vehicle enquiry", "Import on behalf", "Sale on behalf", "Bank asset finance", "Dealer partnership", "Privacy / data request", "Other"],
+    options: ["Vehicle enquiry", "Import on behalf", "Sale on behalf", "Trade-in", "Bank asset finance", "Dealer partnership", "Privacy / data request", "Other"],
   },
   { name: "message", label: "Message", type: "textarea", required: true },
 ];
@@ -146,6 +146,98 @@ export const careersFields: FieldConfig[] = [
   },
 ];
 
+/** Trade in a current car against one from the dealership's stock (or one to import). */
+export function tradeInFields(wanted = ""): FieldConfig[] {
+  return [
+    name,
+    phone,
+    { ...email, half: false },
+    { name: "make", label: "Your car: make", type: "select", options: [...allMakes, "Other"], required: true, half: true },
+    { name: "model", label: "Your car: model", required: true, half: true, placeholder: "e.g. Honda Fit" },
+    { name: "year", label: "Year of manufacture", type: "year", required: true, half: true, min: 1990, max: 2027 },
+    { name: "mileage", label: "Mileage (km)", type: "number", required: true, half: true, min: 0, max: 1000000 },
+    { name: "transmission", label: "Transmission", type: "select", options: ["Automatic", "Manual"], half: true },
+    { name: "logbook", label: "Logbook", type: "select", required: true, half: true, options: ["In my name, no loan", "Car still on a loan", "Not in my name"] },
+    {
+      name: "wanted",
+      label: "The car you want",
+      required: true,
+      placeholder: "A car from our stock, or the make, model and budget you have in mind",
+      defaultValue: wanted || undefined,
+    },
+    {
+      name: "condition",
+      label: "Condition and history",
+      type: "textarea",
+      required: true,
+      placeholder: "Service history, accidents, anything that needs attention…",
+    },
+  ];
+}
+
+/** Finance quote request, optionally for a specific vehicle (its name and price are filled in). */
+export function financeFields(vehicle = "", price = ""): FieldConfig[] {
+  return [
+    name,
+    phone,
+    { ...email, half: false },
+    {
+      name: "applicant",
+      label: "I am",
+      type: "select",
+      required: true,
+      half: true,
+      options: ["Employed (salaried)", "Self-employed / business owner", "Applying as a limited company"],
+    },
+    {
+      name: "plan",
+      label: "Preferred plan",
+      type: "select",
+      required: true,
+      half: true,
+      options: ["Bank asset finance", "Flexi-Pay (tailor-made plan)", "Not sure, advise me"],
+      defaultValue: "Bank asset finance",
+    },
+    { name: "vehicle", label: "Vehicle", required: true, placeholder: "A car from our stock, or the car you want", defaultValue: vehicle || undefined },
+    {
+      name: "price",
+      label: "Vehicle price (KES)",
+      type: "number",
+      half: true,
+      min: 100000,
+      max: 100000000,
+      defaultValue: price || undefined,
+    },
+    {
+      name: "deposit",
+      label: "Deposit I can pay (KES)",
+      type: "number",
+      half: true,
+      min: 0,
+      max: 100000000,
+      hint: "Typically 10–30% of the vehicle price.",
+    },
+    {
+      name: "months",
+      label: "Repayment period",
+      type: "select",
+      half: true,
+      options: ["12 months", "24 months", "36 months", "48 months", "60 months"],
+      defaultValue: "48 months",
+    },
+    {
+      name: "income",
+      label: "Net monthly income (KES)",
+      type: "number",
+      half: true,
+      min: 0,
+      max: 100000000,
+      hint: "Optional. Helps us suggest a realistic plan.",
+    },
+    { name: "message", label: "Anything else", type: "textarea", placeholder: "Timing, a lump sum you expect, questions…" },
+  ];
+}
+
 /** Short enquiry used by the site-wide "Enquire" panel. */
 export function quickEnquiryFields(message = ""): FieldConfig[] {
   return [
@@ -179,7 +271,7 @@ export const callbackFields: FieldConfig[] = [
     label: "It's about",
     type: "select",
     half: true,
-    options: ["Buying a vehicle", "Importing a vehicle", "Selling my car", "Bank finance", "Something else"],
+    options: ["Buying a vehicle", "Importing a vehicle", "Selling my car", "Trading in my car", "Bank finance", "Something else"],
   },
 ];
 
@@ -223,4 +315,6 @@ export const formDefinitions: Record<FormKind, { label: string; fields: FieldCon
   quick: { label: "Quick enquiry", fields: quickEnquiryFields() },
   callback: { label: "Call-back request", fields: callbackFields },
   review: { label: "Customer review", fields: reviewFields },
+  tradein: { label: "Trade-in request", fields: tradeInFields() },
+  finance: { label: "Finance application", fields: financeFields() },
 };
