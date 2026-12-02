@@ -1,8 +1,5 @@
 <a class="car-card" href="/car-detail/<%= c.id %>">
-  <img src="<%= photo(c) %>" alt="<%= c.make %> <%= c.model %>" loading="lazy">
-  <div>
-    <h3><%= c.year %> <%= c.model ? c.make + " " + c.model : c.title || c.make %></h3>
-    <p><%= c.mileage ? Number(c.mileage).toLocaleString() + ' km · ' : '' %><%= label('fuel_type', c.fuel_id) %> <%= c.transmission ? '· ' + c.transmission : '' %></p>
-    <strong><%= money(c.price) %></strong>
-  </div>
+  <div class="car-img"><img src="<%= photo(c) %>" alt="" loading="lazy"><span><%= money(c.price) %></span></div>
+  <h3><%= c.year %> <%= c.model ? c.make + ' ' + c.model : c.title || c.make %></h3>
+  <ul><% [c.mileage && Number(c.mileage).toLocaleString() + ' km', label('fuel_type', c.fuel_id), c.transmission].filter(Boolean).forEach(s => { %><li><%= s %></li><% }) %></ul>
 </a>

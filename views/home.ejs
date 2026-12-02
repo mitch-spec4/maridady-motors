@@ -1,117 +1,63 @@
 <%- include('partials/top') %>
-<!-- Hero + quick search -->
 <section class="hero">
-  <div class="wrap hero-grid">
-    <div class="hero-text">
-      <p class="eyebrow">The Home of Great SUVs</p>
-      <h1>You Deserve <span>The Best!</span></h1>
-      <p class="lead">Quality cars in Nairobi, direct imports from Japan and flexible financing – all in one place.</p>
-    </div>
-    <form action="/car-listing/1" method="GET" class="quick-search" role="search" aria-label="Quick car search">
-      <select name="make" data-src="get_make" aria-label="Make"><option value="">Any make</option></select>
-      <select name="body_type" data-src="get_body_type" aria-label="Body type"><option value="">Any body type</option></select>
-      <select data-src="get_price_range" data-range="price" aria-label="Price"><option value="">Any price</option></select>
-      <input type="hidden" name="min_price"><input type="hidden" name="max_price">
-      <button class="btn" type="submit">Search Cars</button>
-    </form>
-    <div class="hero-cta">
-      <a href="/car-listing/1" class="btn btn-lg btn-light">Browse All Cars</a>
-      <button type="button" data-open="import" class="btn btn-lg btn-ghost">Import A Car</button>
+  <div class="hero-media">
+    <img src="/assets/img/hero.jpg" alt="Happy Maridady Motors clients at the showroom" fetchpriority="high">
+    <div class="hero-copy">
+      <span class="pill">The Home of Great SUVs</span>
+      <h1>You deserve the best.</h1>
+      <p>Find your best car, at the best price. Quality cars in Nairobi, direct imports from Japan and flexible financing.</p>
     </div>
   </div>
+  <form class="searchbar" action="/car-listing/1" method="GET" role="search" aria-label="Find a car">
+    <label><span>Make</span><select name="make" data-src="get_make"><option value="">Any make</option></select></label>
+    <label><span>Body type</span><select name="body_type" data-src="get_body_type"><option value="">Any type</option></select></label>
+    <label><span>Budget</span><select data-src="get_price_range" data-range="price"><option value="">Any price</option></select></label>
+    <input type="hidden" name="min_price"><input type="hidden" name="max_price">
+    <button class="btn" type="submit">Search</button>
+  </form>
+  <ul class="hero-stats"><li><b>10+</b> years in business</li><li><b>15+</b> years importing</li><li><b>100%</b> inspected before import</li></ul>
 </section>
 
 <% if (featured.length) { %>
-<section class="section">
-  <div class="wrap">
-    <div class="head reveal"><h2>Latest Arrivals</h2><a href="/car-listing/1">View all stock →</a></div>
-    <div class="grid-cars reveal"><% featured.forEach(c => { %><%- include('partials/card', { c }) %><% }) %></div>
-  </div>
+<section class="section wrap">
+  <div class="head reveal"><h2>Latest arrivals</h2><a href="/car-listing/1">View all</a></div>
+  <div class="grid-cars reveal"><% featured.forEach(c => { %><%- include('partials/card', { c }) %><% }) %></div>
 </section>
 <% } %>
 
-<!-- Browse by body type -->
-<section class="section soft">
-  <div class="wrap">
-    <div class="head reveal"><h2>Browse By Body Type</h2><a href="/car-listing/1">All cars →</a></div>
-    <svg width="0" height="0" class="sr"><symbol id="car" viewBox="0 0 64 32"><path d="M6 22v-5l6-2 8-7h20l10 7 8 2v5h-5a6 6 0 0 0-12 0H23a6 6 0 0 0-12 0H6z" fill="currentColor"/><circle cx="17" cy="23" r="4.5" fill="currentColor"/><circle cx="47" cy="23" r="4.5" fill="currentColor"/></symbol></svg>
-    <div class="bodies reveal">
-      <% bodies.forEach(b => { %><a href="/car-listing/1?body_type=<%= b.id %>"><svg><use href="#car"/></svg><%= b.name %><small><%= b.n %> <%= b.n === 1 ? 'car' : 'cars' %></small></a><% }) %>
-    </div>
+<section class="section wrap">
+  <div class="head reveal"><h2>Shop by make</h2><a href="/car-listing/1">All cars</a></div>
+  <div class="rail reveal">
+    <% makes.forEach(m => { %><a class="make" href="/car-listing/1/<%= m.slug %>"><span><% if (m.logo) { %><img src="<%= m.logo %>" alt="" loading="lazy"><% } else { %><%= m.name[0] %><% } %></span><%= m.name %><small><%= m.n %> <%= m.n === 1 ? 'car' : 'cars' %></small></a><% }) %>
+  </div>
+  <div class="chips reveal">
+    <% bodies.forEach(b => { %><a href="/car-listing/1?body_type=<%= b.id %>"><%= b.name %><small><%= b.n %></small></a><% }) %>
   </div>
 </section>
 
-<!-- Browse by make -->
-<section class="section">
-  <div class="wrap">
-    <div class="head reveal"><h2>Browse By Make</h2><a href="/car-listing/1">All cars →</a></div>
-    <div class="makes reveal">
-      <% makes.forEach(m => { %><a href="/car-listing/1/<%= m.slug %>"><% if (m.logo) { %><img src="<%= m.logo %>" alt="" loading="lazy"><% } %><%= m.name %><small><%= m.n %> <%= m.n === 1 ? 'car' : 'cars' %></small></a><% }) %>
-    </div>
+<section class="section wrap">
+  <div class="head reveal"><h2>Everything car, under one roof</h2></div>
+  <div class="bento reveal">
+    <button class="tile tile-lg" type="button" data-open="import"><span class="pill">Import</span><h3>Import your car from Japan</h3><p>Over 15 years of importing. We source the best car at the best price, inspect it and deliver it to your town.</p><span class="go">Get a quote →</span></button>
+    <a class="tile tile-red" href="/sell-car"><h3>Sell your car</h3><p>List it at your own price and reach serious buyers.</p><span class="go">List your car →</span></a>
+    <a class="tile" href="/get-financing"><h3>Car finance</h3><p>Bank finance from 10% deposit, hire purchase or Flexi-Pay.</p><span class="go">See options →</span></a>
+    <a class="tile" href="/importers-club"><h3>Invest with us</h3><p>Importers Club and Smart Cab – earn from car imports.</p><span class="go">Learn more →</span></a>
+    <a class="tile" href="/sacco"><h3>Maridady SACCO</h3><p>Save up for your car and get up to 50% financed.</p><span class="go">Join →</span></a>
   </div>
 </section>
 
-<!-- What we do -->
-<section class="section soft">
-  <div class="wrap">
-    <div class="head reveal"><h2>What We Do</h2></div>
-    <div class="cards four reveal">
-      <button class="card" type="button" data-open="import"><h3>Import A Car</h3><p>Tell us the car you want. We source it from Japan, inspect it and deliver it to your town.</p><span>Get a quote →</span></button>
-      <a class="card" href="/sell-car"><h3>Sell Your Car</h3><p>List your car at your own price. We review it and put it in front of serious buyers.</p><span>List your car →</span></a>
-      <a class="card" href="/get-financing"><h3>Car Finance</h3><p>Bank finance, SACCO, hire purchase or a flexible plan – with a loan calculator.</p><span>See options →</span></a>
-      <a class="card" href="/importers-club"><h3>Invest With Us</h3><p>Join the Importers Club or Smart Cab and earn from car imports.</p><span>Learn more →</span></a>
-    </div>
+<section class="section wrap">
+  <div class="head reveal"><h2>#NewestOwners</h2><button type="button" class="link" data-open="referral">Refer a friend &amp; win a gift</button></div>
+  <div class="rail rail-lg reveal">
+    <% [['Electric Bike Release', 'A new electric bike, a new journey and another happy rider.'], ['An Import Special', 'From sourcing to arrival, this CX-5 finally meets its new owner.'], ['Honda Vezel Release', 'A special moment, a happy client and a beautiful Vezel.'], ['Nissan Note Release', 'Another happy milestone as this Nissan finds its new home.'], ['Toyota Vitz Release', 'Trusted the process. Stayed consistent. The keys changed hands.'], ['Forester Release', 'This Subaru Forester is officially released to its new owner.']].forEach(([t, d], i) => { %>
+    <figure><img src="/assets/img/customers/<%= i + 1 %>.jpg" alt="<%= t %>" loading="lazy"><figcaption><strong><%= t %></strong><%= d %></figcaption></figure><% }) %>
   </div>
 </section>
 
-<!-- Why Maridady -->
-<section class="section">
-  <div class="wrap">
-    <div class="stats reveal">
-      <div><strong>10+</strong><span>Years in business</span></div>
-      <div><strong>15+</strong><span>Years import experience</span></div>
-      <div><strong>100%</strong><span>Inspected before import</span></div>
-      <div><strong>SACCO</strong><span>Save &amp; finance your car</span></div>
-    </div>
-    <div class="head reveal"><h2>#NewestOwners</h2><button type="button" class="link" data-open="referral">Refer a friend &amp; win a gift →</button></div>
-    <div class="slider">
-      <figure><img src="/assets/img/customers/1.jpg" alt="Electric bike release" loading="lazy"><figcaption><strong>Electric Bike Release</strong>A new electric bike, a new journey and another happy rider.</figcaption></figure>
-      <figure><img src="/assets/img/customers/2.jpg" alt="Mazda CX-5 import release" loading="lazy"><figcaption><strong>An Import Special</strong>From sourcing to arrival, this CX-5 finally meets its new owner.</figcaption></figure>
-      <figure><img src="/assets/img/customers/3.jpg" alt="Honda Vezel release" loading="lazy"><figcaption><strong>Honda Vezel Release</strong>A special moment, a happy client and a beautiful Vezel.</figcaption></figure>
-      <figure><img src="/assets/img/customers/4.jpg" alt="Nissan Note release" loading="lazy"><figcaption><strong>Nissan Note Release</strong>Another happy milestone as this Nissan finds its new home.</figcaption></figure>
-      <figure><img src="/assets/img/customers/5.jpg" alt="Toyota Vitz release" loading="lazy"><figcaption><strong>Toyota Vitz Release</strong>Trusted the process. Stayed consistent. The keys changed hands.</figcaption></figure>
-      <figure><img src="/assets/img/customers/6.jpg" alt="Subaru Forester release" loading="lazy"><figcaption><strong>Forester Release</strong>This Subaru Forester is officially released to its new owner.</figcaption></figure>
-    </div>
-  </div>
+<% if (posts.length) { %>
+<section class="section wrap">
+  <div class="head reveal"><h2>From the blog</h2><a href="/blog/1">All articles</a></div>
+  <div class="posts reveal"><% posts.forEach(p => { %><a class="post" href="/blog-detail/<%= p.id %>"><img src="<%= p.image %>" alt="" loading="lazy"><h3><%= p.title %></h3></a><% }) %></div>
 </section>
-
-<!-- Blog -->
-<section class="section soft">
-  <div class="wrap">
-    <div class="head reveal"><h2>Maridady Blog</h2><a href="/blog/1">View all →</a></div>
-    <div class="cards three reveal">
-      <% posts.forEach(p => { %><a class="card post" href="/blog-detail/<%= p.id %>"><img src="<%= p.image %>" alt="" loading="lazy"><h3><%= p.title %></h3></a><% }) %>
-    </div>
-  </div>
-</section>
-
-<!-- Contact -->
-<section class="section" id="contact">
-  <div class="wrap contact reveal">
-    <div>
-      <h2>Visit Our Showroom</h2>
-      <p class="addr">Maridady Motors Limited<br>Head Office, Kiambu Road, Ridgeways<br>Nairobi, Kenya</p>
-      <div class="hero-cta">
-        <a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=Maridady+Motors+Kiambu+Road+Ridgeways+Nairobi">Get Directions</a>
-        <a class="btn btn-outline" href="tel:0709888777">Call 0709-888-777</a>
-      </div>
-    </div>
-    <div class="contact-links">
-      <a href="https://wa.me/message/REOQ2KB3FWBYF1"><strong>WhatsApp</strong>Chat with sales</a>
-      <a href="mailto:info@maridadymotors.com"><strong>Email</strong>info@maridadymotors.com</a>
-      <button type="button" data-open="carrier"><strong>Car Carrier</strong>Book vehicle transport</button>
-      <button type="button" data-open="complaints"><strong>Feedback</strong>Comments &amp; complaints</button>
-    </div>
-  </div>
-</section>
+<% } %>
 <%- include('partials/bottom') %>

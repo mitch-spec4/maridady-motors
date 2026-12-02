@@ -37,7 +37,7 @@ app.use(h(async (req, res, next) => {
   await db.loadLookups();
   req.user = sec.readUser(req);
   Object.assign(res.locals, {
-    user: req.user, label: db.label,
+    user: req.user, label: db.label, path: req.path,
     money: n => 'KSh ' + Number(n || 0).toLocaleString('en-KE'),
     photo: c => JSON.parse(c.photos || '[]')[0] || '/assets/img/MaridadyLogo.png',
   });

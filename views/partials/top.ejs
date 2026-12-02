@@ -8,7 +8,7 @@
 <link rel="icon" href="/assets/img/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Mulish:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/css/style.css">
 <script>try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
 <script type="application/ld+json">
@@ -16,38 +16,23 @@
 </script>
 </head>
 <body>
-<div class="progress" aria-hidden="true"></div>
 <svg width="0" height="0" class="sr" aria-hidden="true"><defs>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></symbol>
   <symbol id="i-car" viewBox="0 0 24 24"><path d="M5 11l1.5-4.5A2 2 0 0 1 8.4 5h7.2a2 2 0 0 1 1.9 1.5L19 11m-14 0h14a2 2 0 0 1 2 2v4h-2m-14 0H3v-4a2 2 0 0 1 2-2m2 6a2 2 0 1 0 4 0m2 0a2 2 0 1 0 4 0"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8zM7.5 7.5h.01"/></symbol>
   <symbol id="i-case" viewBox="0 0 24 24"><path d="M4 8h16v11H4zM9 8V6a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M4 13h16"/></symbol>
-  <symbol id="i-key" viewBox="0 0 24 24"><path d="M14.5 9.5a4 4 0 1 0-1.6 3.2L20 20m-3-3 2-2m-4 0 1.5-1.5"/></symbol>
-  <symbol id="i-taxi" viewBox="0 0 24 24"><path d="M9 5h6l1 2M5 12l1.5-4h11L19 12m-14 0h14v5H5zm2 5v2m10-2v2M8 14.5h.01M16 14.5h.01"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-7 8a7 7 0 0 1 14 0"/></symbol>
   <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></symbol>
-  <symbol id="i-mail" viewBox="0 0 24 24"><path d="M4 6h16v12H4zm0 0 8 7 8-7"/></symbol>
 </defs></svg>
 
-<!-- Header -->
 <header class="header">
-  <div class="topbar">
-    <div class="wrap">
-      <a href="tel:0709888777"><svg class="ic"><use href="#i-phone"/></svg>0709-888-777</a>
-      <span class="spacer"></span>
-      <% if (user) { %><a href="<%= user.role === 'admin' ? '/admin' : '/account' %>">My Account</a><a href="/logout">Logout</a>
-      <% } else { %><button type="button" data-open="login">Login</button>
-      <a href="/register">Register</a><% } %>
-    </div>
-  </div>
-  <div class="wrap nav-row">
-    <a href="/" class="logo"><img src="/assets/img/MaridadyLogo.png" alt="Maridady Motors" width="160" height="50"></a>
-    <div class="nav-tools">
-      <button class="theme" type="button" aria-label="Toggle dark mode"><span class="sun">☀</span><span class="moon">☾</span></button>
-      <button class="burger" type="button" aria-label="Menu" aria-expanded="false"><span></span></button>
-    </div>
+  <div class="wrap bar">
+    <a href="/" class="logo"><img src="/assets/img/MaridadyLogo.png" alt="Maridady Motors" width="140" height="44"></a>
     <nav class="nav">
-      <a class="nav-link" href="/car-listing/1">Buy A Car</a>
-      <button class="nav-link" type="button" data-open="import">Import</button>
-      <a class="nav-link" href="/sell-car">Sell</a>
-      <a class="nav-link" href="/get-financing">Finance</a>
+      <a href="/car-listing/1">Buy</a>
+      <button type="button" data-open="import">Import</button>
+      <a href="/sell-car">Sell</a>
+      <a href="/get-financing">Finance</a>
       <div class="drop"><button type="button">More</button>
         <div class="menu">
           <a href="/importers-club">Importers Club</a>
@@ -61,10 +46,16 @@
           <a href="/my-team">Our Team</a>
           <button type="button" data-open="referral">Give Us A Referral</button>
           <button type="button" data-open="complaints">Comments / Complaints</button>
+          <% if (user) { %><a href="/logout">Log Out</a><% } else { %><a href="/register">Register</a><% } %>
         </div>
       </div>
-      <a href="tel:0709888777" class="btn">Call 0709-888-777</a>
     </nav>
+    <div class="tools">
+      <a class="icon-btn hide-sm" href="tel:0709888777" aria-label="Call 0709-888-777"><svg class="ic"><use href="#i-phone"/></svg></a>
+      <button class="icon-btn theme" type="button" aria-label="Toggle dark mode"><span class="sun">☀</span><span class="moon">☾</span></button>
+      <% if (user) { %><a class="btn btn-sm" href="<%= user.role === 'admin' ? '/admin' : '/account' %>">My Account</a><% } else { %><button class="btn btn-sm" type="button" data-open="login">Log In</button><% } %>
+      <button class="burger" type="button" aria-label="Menu" aria-expanded="false"><span></span></button>
+    </div>
   </div>
 </header>
 
