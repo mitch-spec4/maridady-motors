@@ -20,6 +20,12 @@ const sortOptions = [
   { value: "mileage-asc", label: "Mileage: lowest first" },
 ] as const;
 
+const engineOptions = [
+  { value: "0-1500", label: "Up to 1,500 cc" },
+  { value: "1501-2500", label: "1,501 – 2,500 cc" },
+  { value: "2501-", label: "Over 2,500 cc" },
+];
+
 const mileageOptions = [
   { value: "30000", label: "Under 30,000 km" },
   { value: "60000", label: "Under 60,000 km" },
@@ -34,6 +40,8 @@ type Filters = {
   price: string;
   year: string;
   mileage: string;
+  engine: string;
+  colour: string;
   transmission: string;
   fuel: string;
   body: string;
@@ -43,7 +51,7 @@ type Filters = {
   page: number;
 };
 
-const filterKeys = ["q", "make", "model", "price", "year", "mileage", "transmission", "fuel", "body", "status", "location"] as const;
+const filterKeys = ["q", "make", "model", "price", "year", "mileage", "engine", "colour", "transmission", "fuel", "body", "status", "location"] as const;
 
 function readFilters(params: URLSearchParams): Filters {
   const get = (k: string) => params.get(k) ?? "";
@@ -54,6 +62,8 @@ function readFilters(params: URLSearchParams): Filters {
     price: get("price"),
     year: get("year"),
     mileage: get("mileage"),
+    engine: get("engine"),
+    colour: get("colour"),
     transmission: get("transmission"),
     fuel: get("fuel"),
     body: get("body"),
@@ -77,6 +87,11 @@ export function applyFilters(list: VehicleCardData[], f: Filters) {
     if (f.year && v.year < Number(f.year)) return false;
     // Listings without a stated mileage cannot be shown as meeting a mileage limit.
     if (f.mileage && (v.mileage === null || v.mileage > Number(f.mileage))) return false;
+    if (f.engine) {
+      const [lo, hi] = f.engine.split("-").map((n) => (n ? Number(n) : undefined));
+      if (v.engineCc === null || (lo !== undefined && v.engineCc < lo) || (hi !== undefined && v.engineCc > hi)) return false;
+    }
+    if (f.colour && v.colour.toLowerCase() !== f.colour.toLowerCase()) return false;
     if (f.transmission && v.transmission !== f.transmission) return false;
     if (f.fuel && v.fuel !== f.fuel) return false;
     if (f.body && v.body !== f.body) return false;
@@ -146,6 +161,7 @@ export function InventoryBrowser({ vehicles }: { vehicles: VehicleCardData[] }) 
     [vehicles, filters.make],
   );
   const presentTransmissions = transmissionOptions.filter((t) => vehicles.some((v) => v.transmission === t));
+  const colours = useMemo(() => [...new Set(vehicles.map((v) => v.colour).filter((c) => c && c !== "Not stated"))].sort(), [vehicles]);
   const presentLocations = locationOptions.filter((l) => vehicles.some((v) => v.location?.toLowerCase().includes(l.toLowerCase())));
   const presentFuels = fuelOptions.filter((f) => vehicles.some((v) => v.fuel === f));
   const activeCount = filterKeys.filter((k) => filters[k]).length;
@@ -210,6 +226,16 @@ export function InventoryBrowser({ vehicles }: { vehicles: VehicleCardData[] }) 
         options={mileageOptions}
         placeholder="Any mileage"
       />
+      <Select
+        label="Engine size"
+        value={filters.engine}
+        onChange={(engine) => update({ engine })}
+        options={engineOptions}
+        placeholder="Any engine"
+      />
+      {colours.length > 1 && (
+        <Select label="Colour" value={filters.colour} onChange={(colour) => update({ colour })} options={colours.map((c) => ({ value: c, label: c }))} placeholder="Any colour" />
+      )}
       {(presentLocations.length > 1 || filters.location) && (
         <Select
           label="Location"
@@ -290,7 +316,7 @@ export function InventoryBrowser({ vehicles }: { vehicles: VehicleCardData[] }) 
                 setQuery(e.target.value);
                 if (e.target.value === "" && filters.q) update({ q: "" });
               }}
-              placeholder="Search make, model or keyword"
+              placeholder="Search make, model, keyword or stock ID"
               className="h-13 w-full rounded-full border border-white/15 bg-charcoal pl-12 pr-28 text-sm text-white placeholder:text-mist focus:border-white/40 focus:outline-none"
             />
             <button
@@ -515,6 +541,8 @@ const filterLabels: Record<(typeof filterKeys)[number], string> = {
   price: "Price",
   year: "From",
   mileage: "Mileage",
+  engine: "Engine",
+  colour: "Colour",
   transmission: "Transmission",
   fuel: "Fuel",
   body: "Body",
@@ -536,7 +564,9 @@ function ActiveFilters({
       ? priceRanges.find((p) => p.value === filters.price)?.label ?? filters.price
       : k === "mileage"
         ? mileageOptions.find((m) => m.value === filters.mileage)?.label ?? filters.mileage
-        : filters[k];
+        : k === "engine"
+          ? engineOptions.find((m) => m.value === filters.engine)?.label ?? filters.engine
+          : filters[k];
   return (
     <ul className="flex flex-wrap gap-2" aria-label="Active filters">
       {active.map((k) => (

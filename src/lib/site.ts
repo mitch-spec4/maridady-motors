@@ -20,6 +20,22 @@ export const business = {
   addressShort: "Kiambu Road, Ridgeways, Nairobi",
   mapsUrl: "https://www.google.com/maps/search/?api=1&query=Maridady+Motors+Kiambu+Road+Ridgeways+Nairobi",
   facebookUrl: "https://www.facebook.com/MaridadyMotors",
+  postalAddress: "P.O. Box 1893-00621, Village Market, Nairobi",
+  social: [
+    { label: "Facebook", href: "https://www.facebook.com/MaridadyMotors" },
+    { label: "Instagram", href: "https://www.instagram.com/maridadymotors" },
+    { label: "X (Twitter)", href: "https://twitter.com/MaridadyMotors" },
+    { label: "LinkedIn", href: "https://www.linkedin.com/company/maridady-motors" },
+  ],
+  /** Department contacts listed in the footer of maridadymotors.com. */
+  departments: [
+    { label: "Sales & call centre", phone: "0709 888 777", email: "info@maridadymotors.com" },
+    { label: "Investment", phone: "0709 888 222", email: "investment@maridadymotors.com" },
+    { label: "SACCO", phone: "0709 888 333", email: "sacco@maridadymotors.com" },
+    { label: "Marketing", phone: "0714 663 923", email: "marketing@maridadymotors.com" },
+    { label: "Driving Academy", email: "drivingacademy@maridadymotors.com" },
+    { label: "Complaints", email: "complaints@maridadymotors.com" },
+  ],
   liveSite: "https://www.maridadymotors.com/",
   payment: {
     paybill: "",
@@ -64,6 +80,8 @@ export const serviceNav: NavItem[] = [
   { label: "Smart Cab", href: "/smart-cab", description: "Import to lease a car that works for you" },
   { label: "SACCO", href: "/sacco", description: "Save for your car and get up to 50% financed" },
   { label: "Driving Academy", href: "/driving-school", description: "Certified instructors, small classes" },
+  { label: "Car Carrier", href: "/car-carrier", description: "Vehicle transport from the port or anywhere in Kenya" },
+  { label: "Book an Appointment", href: "/book-appointment", description: "At our office, at your place or online" },
 ];
 
 export const dealerNav: NavItem[] = [

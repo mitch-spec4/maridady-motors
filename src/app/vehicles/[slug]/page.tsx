@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowLeftRight, ArrowUpRight, BookmarkCheck, CalendarCheck, Calculator, Check, ExternalLink, HandCoins, Phone, Ship } from "lucide-react";
 import { SNAPSHOT_DATE } from "@/data/vehicles";
 import { getPublicVehicle, getPublishedVehicles, getSimilarCards } from "@/lib/stock/queries";
-import { isFeatured, vehicleTitle } from "@/lib/stock/types";
+import { isFeatured, stockIdOf, vehicleTitle } from "@/lib/stock/types";
 import { business, siteUrl, whatsappUrl } from "@/lib/site";
 import { formatKES, formatKm, formatNumber } from "@/lib/format";
 import { VehicleGallery } from "@/components/vehicles/VehicleGallery";
@@ -68,7 +68,7 @@ export default async function VehiclePage({ params }: PageProps<"/vehicles/[slug
     ...(v.location ? ([["Location", v.location]] as [string, string][]) : []),
     ["Listed by", v.source === "maridady" ? "Maridady Motors (imported listing)" : v.source === "dealer" ? "Dealer" : "Private seller"],
   ];
-  const stockId = v.notes.map((n) => /^Stock ID (\S+)/.exec(n)?.[1]).find(Boolean);
+  const stockId = stockIdOf(v);
   const waMessage = [
     `Hello Maridady Motors, I'm interested in the ${title} (${v.colour})`,
     v.price !== null ? ` listed at ${formatKES(v.price)}` : "",
