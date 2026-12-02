@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowLeftRight, ArrowUpRight, Calculator, Check, ExternalLink, Phone } from "lucide-react";
+import { ArrowLeft, ArrowLeftRight, ArrowUpRight, BookmarkCheck, CalendarCheck, Calculator, Check, ExternalLink, HandCoins, Phone, Ship } from "lucide-react";
 import { SNAPSHOT_DATE } from "@/data/vehicles";
 import { getPublicVehicle, getPublishedVehicles, getSimilarCards } from "@/lib/stock/queries";
-import { isFeatured, vehicleTitle } from "@/lib/stock/types";
+import { isFeatured, stockIdOf, vehicleTitle } from "@/lib/stock/types";
 import { business, siteUrl, whatsappUrl } from "@/lib/site";
 import { formatKES, formatKm, formatNumber } from "@/lib/format";
 import { VehicleGallery } from "@/components/vehicles/VehicleGallery";
@@ -68,7 +68,7 @@ export default async function VehiclePage({ params }: PageProps<"/vehicles/[slug
     ...(v.location ? ([["Location", v.location]] as [string, string][]) : []),
     ["Listed by", v.source === "maridady" ? "Maridady Motors (imported listing)" : v.source === "dealer" ? "Dealer" : "Private seller"],
   ];
-  const stockId = v.notes.map((n) => /^Stock ID (\S+)/.exec(n)?.[1]).find(Boolean);
+  const stockId = stockIdOf(v);
   const waMessage = [
     `Hello Maridady Motors, I'm interested in the ${title} (${v.colour})`,
     v.price !== null ? ` listed at ${formatKES(v.price)}` : "",
@@ -78,6 +78,15 @@ export default async function VehiclePage({ params }: PageProps<"/vehicles/[slug
   const monthly = v.price ? estimateMonthly(v.price) : null;
   const financeHref = `/car-loan-calculator?vehicle=${encodeURIComponent(v.slug)}#apply`;
   const tradeInHref = `/trade-in?vehicle=${encodeURIComponent(v.slug)}#trade-in-form`;
+  const q = `vehicle=${encodeURIComponent(v.slug)}`;
+  const actions = [
+    { label: "Make an offer", href: `/make-an-offer?${q}#form`, icon: HandCoins },
+    { label: "Book a viewing", href: `/book-appointment?${q}#form`, icon: CalendarCheck },
+    { label: "Apply for finance", href: financeHref, icon: Calculator },
+    { label: "Trade in your car", href: tradeInHref, icon: ArrowLeftRight },
+    ...(reserved ? [] : [{ label: "Reserve this car", href: `/reserve?${q}#form`, icon: BookmarkCheck }]),
+    { label: "Import one like it", href: "/import-on-behalf#import-enquiry", icon: Ship },
+  ];
 
   return (
     <>
@@ -176,20 +185,15 @@ export default async function VehiclePage({ params }: PageProps<"/vehicles/[slug
           )}
           {!sold && (
             <ul className="mt-4 grid gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 text-sm sm:grid-cols-2">
-              <li className="bg-ink">
-                <Link href={financeHref} className="group flex items-center gap-3 px-5 py-4 transition-colors hover:bg-white/[0.04]">
-                  <Calculator aria-hidden className="size-4 text-brand-orange-light" />
-                  <span className="font-semibold">Apply for finance</span>
-                  <ArrowUpRight aria-hidden className="ml-auto size-4 text-mist transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-                </Link>
-              </li>
-              <li className="bg-ink">
-                <Link href={tradeInHref} className="group flex items-center gap-3 px-5 py-4 transition-colors hover:bg-white/[0.04]">
-                  <ArrowLeftRight aria-hidden className="size-4 text-brand-orange-light" />
-                  <span className="font-semibold">Trade in your car</span>
-                  <ArrowUpRight aria-hidden className="ml-auto size-4 text-mist transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-                </Link>
-              </li>
+              {actions.map((a) => (
+                <li key={a.label} className="bg-ink">
+                  <Link href={a.href} className="group flex items-center gap-3 px-5 py-4 transition-colors hover:bg-white/[0.04]">
+                    <a.icon aria-hidden className="size-4 text-brand-orange-light" />
+                    <span className="font-semibold">{a.label}</span>
+                    <ArrowUpRight aria-hidden className="ml-auto size-4 text-mist transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                  </Link>
+                </li>
+              ))}
             </ul>
           )}
           {!sold && (
@@ -197,7 +201,7 @@ export default async function VehiclePage({ params }: PageProps<"/vehicles/[slug
               href="#enquire"
               className="mt-4 inline-flex text-sm font-semibold text-silver underline-offset-4 hover:text-white hover:underline"
             >
-              Book a test drive or make an offer
+              Or send a quick enquiry
             </a>
           )}
           <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6">

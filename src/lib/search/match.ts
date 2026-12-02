@@ -11,6 +11,8 @@ export type ParsedQuery = {
   minPrice?: number;
   maxPrice?: number;
   year?: number;
+  /** A Maridady stock ID such as "E118-036" (searched exactly, as on the original site). */
+  stockId?: string;
   /** Human-readable summary of how the query was understood, e.g. ["Under KES 6M", "2018"]. */
   chips: string[];
 };
@@ -72,6 +74,14 @@ export function parseQuery(raw: string): ParsedQuery {
   let q = ` ${raw.toLowerCase().replace(/[“”"']/g, " ")} `;
   const out: ParsedQuery = { tokens: [], chips: [] };
 
+  // Stock ID, e.g. "E118-036": matched exactly and nothing else is parsed.
+  const stock = /\b([a-z]\d{2,4}-\d{2,4})\b/.exec(q);
+  if (stock) {
+    out.stockId = stock[1];
+    out.chips.push(`Stock ID ${stock[1].toUpperCase()}`);
+    return out;
+  }
+
   // Range: "1m-2m", "1.5m to 3m"
   const range = new RegExp(`${NUM}\\s*(${UNIT})?\\s*(?:-|–|to)\\s*${NUM}\\s*(${UNIT})`, "i").exec(q);
   if (range) {
@@ -122,6 +132,7 @@ const norm = (s: string) => s.toLowerCase();
 
 /** 0 means "does not match". Higher is a better match. */
 export function scoreCard(c: VehicleCardData, p: ParsedQuery): number {
+  if (p.stockId) return c.stockId?.toLowerCase() === p.stockId ? 100 : 0;
   if (p.year !== undefined && c.year !== p.year) return 0;
   if (p.minPrice !== undefined || p.maxPrice !== undefined) {
     if (c.price === null) return 0;

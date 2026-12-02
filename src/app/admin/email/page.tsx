@@ -76,11 +76,11 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/email
           </label>
           <label className="text-xs font-semibold text-silver">
             From address
-            <input name="from" defaultValue={saved?.from ?? ""} placeholder="Maridady Motors <noreply@yourdomain.com>" className={`${fieldClass} mt-2`} />
+            <input name="from" defaultValue={saved?.from ?? process.env.FORMS_FROM_EMAIL ?? ""} placeholder="Maridady Motors <noreply@yourdomain.com>" className={`${fieldClass} mt-2`} />
           </label>
           <label className="text-xs font-semibold text-silver">
             Send enquiries to (comma-separated)
-            <input name="to" defaultValue={saved?.to.join(", ") ?? ""} placeholder="sales@yourdomain.com, csd@yourdomain.com" className={`${fieldClass} mt-2`} />
+            <input name="to" defaultValue={saved?.to.join(", ") ?? process.env.FORMS_TO_EMAIL ?? ""} placeholder="sales@yourdomain.com, csd@yourdomain.com" className={`${fieldClass} mt-2`} />
           </label>
           <div className="flex flex-wrap gap-3">
             <button className={btnClass}>Save</button>

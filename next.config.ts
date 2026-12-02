@@ -3,9 +3,10 @@ import { posts } from "./src/data/posts";
 
 // Old maridadymotors.com addresses that should keep working
 const legacy: [string, string][] = [
-  ["/car-listing/:path*", "/vehicles"], ["/car-detail/:id", "/vehicles"], ["/used-cars", "/vehicles"], ["/new-cars", "/vehicles"],
-  ["/blog/:page(\\d{1,3})", "/blog"], ["/about-us", "/about"], ["/my-team", "/about"], ["/get-financing", "/car-loan-calculator#apply"],
-  ["/new-cars/get-financing", "/car-loan-calculator#apply"], ["/sell-car", "/sale-on-behalf"], ["/trade-in-car", "/trade-in"],
+  ["/car-details/:type/:slug", "/vehicles/:slug"], ["/car-listing/:path*", "/vehicles"], ["/home", "/"], ["/shop", "/"],
+  ["/add-alert", "/car-alerts"], ["/smart-psvs", "/smart-cab"], ["/imposale", "/importers-club"], ["/car-detail/:id", "/vehicles"], ["/used-cars", "/vehicles"], ["/new-cars", "/vehicles"],
+  ["/blog/:page(\\d{1,3})", "/blog"], ["/about-us", "/about"], ["/my-team", "/team"], ["/get-financing", "/car-loan-calculator#apply"],
+  ["/new-cars/get-financing", "/car-loan-calculator#apply"], ["/sell-car", "/sell"], ["/trade-in-car", "/trade-in"],
   ["/import-a-car", "/import-on-behalf"], ["/privacy-policy", "/privacy"], ["/register", "/account"],
   ["/review-testimonial", "/reviews"], ["/importers-club/detail/:id", "/importers-club"], ["/import_to_lease", "/smart-cab"],
 ];

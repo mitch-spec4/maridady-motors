@@ -31,6 +31,12 @@ Set `NEXT_PUBLIC_SITE_URL` to the deployed URL so metadata and the sitemap use a
 | `/vehicles` | Searchable inventory: make, model, price, year, mileage, body, transmission and fuel filters, sorting (incl. lowest mileage) and pagination (state kept in the URL) |
 | `/vehicles/[slug]` | Gallery with full-screen lightbox, price and illustrative monthly payment, stock ID, specifications, listing notes, enquiry form, WhatsApp enquiry (vehicle, price, stock ID and link), apply for finance, trade in, similar vehicles, loading skeleton |
 | `/trade-in` | Trade-in benefits, proposed process and a valuation form with photos; opened from a vehicle page it is linked to that car |
+| `/book-appointment` | Office visit, representative visit or online meeting, with date and time; linked to a car when opened from one |
+| `/make-an-offer`, `/reserve` | Offer or reservation request on a specific car (from its page) |
+| `/car-alerts` | The old "Email and SMS alerts": matching stock is emailed at once, new matches when listed; one-click stop link (`/alerts/stop`) |
+| `/referral`, `/car-carrier`, `/review-your-car` | Referral with gift choice, car-carrier trip booking, and a review of the car bought (moderated with other reviews) |
+| `/team` | The old "My Team" page |
+| `/importers-club`, `/smart-cab`, `/sacco`, `/driving-school` | Service content from the old site, each with its own form (investment registration, SACCO account opening, driving lessons) |
 | `/import-on-behalf` | The four-step importation process, current import offers and an import enquiry form |
 | `/sale-on-behalf` | Service explanation, benefits, proposed process and a vehicle submission form |
 | `/partners` | Partner benefits, posting information and dealer registration |
@@ -120,11 +126,15 @@ together with a redeploy.
 
 ## Vehicle photos
 
-The old site blocks image requests that do not come from its own pages (hotlink protection), so the snapshot's photos were
-not downloaded. To add them, either upload photos per listing in `/admin/stock` after importing the snapshot, or, with
-Maridady's permission, copy each listing's gallery into `public/images/stock/<listing id>/0.jpg, 1.jpg, …` and set
-`photoCount` for that listing in `src/data/stock.json`. Cards, galleries, search results and category tiles then use them
-automatically (resize to 1600 px wide first).
+The snapshot's photos live on maridadymotors.com, which only serves them to its own pages. With Maridady's permission,
+copy them with:
+
+```bash
+node scripts/import-stock-photos.mjs   # downloads each listing's gallery into public/images/stock/<id>/, resized to 1600 px
+```
+
+then commit `public/images/stock` and `src/data/stock.json` and redeploy. Cards, galleries, search results and category
+tiles use them automatically. Photos can also be uploaded per listing in `/admin/stock` after importing the snapshot.
 
 ## Search, enquiry and saved vehicles
 

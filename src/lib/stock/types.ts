@@ -94,11 +94,12 @@ export type VehicleCardData = Pick<
   | "fuel"
   | "body"
   | "colour"
+  | "engineCc"
   | "condition"
   | "importOffer"
   | "listedAt"
   | "source"
-> & { image: string; image2?: string; featured: boolean; location: string | null; status: "published" | "reserved" | "sold" };
+> & { stockId?: string; image: string; image2?: string; featured: boolean; location: string | null; status: "published" | "reserved" | "sold" };
 
 /** The locations the original site filters by. A listing may state any place; these match by name (for example "Westlands, Nairobi" is in Nairobi). */
 export const locationOptions = ["Nairobi", "On Ship", "At Port Clearing", "Imports"] as const;
@@ -108,6 +109,9 @@ export const vehicleTitle = (v: Pick<Vehicle, "year" | "make" | "model">) => `${
 /** Featured and not past its end date. Cached lists may lag by up to an hour. */
 export const isFeatured = (v: Pick<Vehicle, "featured" | "featuredUntil">) =>
   Boolean(v.featured) && (!v.featuredUntil || v.featuredUntil > new Date().toISOString());
+
+/** Maridady's own stock number, kept in the listing notes ("Stock ID E118-036"). */
+export const stockIdOf = (v: Pick<Vehicle, "notes">) => v.notes.map((n) => /^Stock ID (\S+)/.exec(n)?.[1]).find(Boolean);
 
 export function toCard(v: Vehicle): VehicleCardData {
   return {
@@ -122,10 +126,12 @@ export function toCard(v: Vehicle): VehicleCardData {
     fuel: v.fuel,
     body: v.body,
     colour: v.colour,
+    engineCc: v.engineCc,
     condition: v.condition,
     importOffer: v.importOffer,
     listedAt: v.listedAt,
     source: v.source,
+    stockId: stockIdOf(v),
     image: v.images[0] ?? "",
     image2: v.images[1],
     featured: isFeatured(v),

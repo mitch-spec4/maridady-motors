@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { ArrowUpRight, Mail, MapPin, Phone } from "lucide-react";
 import { scenes } from "@/data/vehicles";
@@ -75,7 +76,36 @@ export default function ContactPage() {
                     {l}
                   </span>
                 ))}
+                <span className="mt-2 block text-sm text-mist">{business.postalAddress}</span>
               </address>
+              <h3 className="mt-10 eyebrow text-mist">Departments</h3>
+              <dl className="mt-4 divide-y divide-white/10 border-y border-white/10 text-sm">
+                {business.departments.map((d) => (
+                  <div key={d.label} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-3">
+                    <dt className="font-semibold">{d.label}</dt>
+                    <dd className="flex flex-wrap gap-x-4 text-silver">
+                      {"phone" in d && d.phone && (
+                        <a href={`tel:+254${d.phone.replace(/\s/g, "").slice(1)}`} className="hover:text-white">
+                          {d.phone}
+                        </a>
+                      )}
+                      <a href={`mailto:${d.email}`} className="break-all hover:text-white">
+                        {d.email}
+                      </a>
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="mt-6 flex flex-wrap gap-2 text-sm">
+                {business.social.map((s) => (
+                  <a key={s.href} href={s.href} target="_blank" rel="noopener noreferrer" className="rounded-full border border-white/15 px-4 py-2 text-silver hover:border-white hover:text-white">
+                    {s.label}
+                  </a>
+                ))}
+                <Link href="/book-appointment" className="rounded-full border border-white/15 px-4 py-2 text-silver hover:border-white hover:text-white">
+                  Book an appointment
+                </Link>
+              </p>
               <a
                 href={business.mapsUrl}
                 target="_blank"

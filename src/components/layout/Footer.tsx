@@ -15,6 +15,12 @@ const services = [
   { label: "Saved vehicles", href: "/saved" },
   { label: "Track a request", href: "/track" },
   { label: "Customer reviews", href: "/reviews" },
+  { label: "Book an appointment", href: "/book-appointment" },
+  { label: "Car alerts", href: "/car-alerts" },
+  { label: "Car Carrier", href: "/car-carrier" },
+  { label: "Give us a referral", href: "/referral" },
+  { label: "Review your car", href: "/review-your-car" },
+  { label: "Our team", href: "/team" },
 ];
 
 export function Footer() {
@@ -36,14 +42,17 @@ export function Footer() {
               >
                 <WhatsAppIcon className="size-4" /> WhatsApp
               </a>
-              <a
-                href={business.facebookUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-full border border-white/20 px-5 py-3 text-[0.8125rem] font-semibold transition-colors hover:border-white"
-              >
-                Facebook <ArrowUpRight aria-hidden className="size-3.5" />
-              </a>
+              {business.social.map((sn) => (
+                <a
+                  key={sn.href}
+                  href={sn.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-white/20 px-4 py-3 text-[0.8125rem] font-semibold transition-colors hover:border-white"
+                >
+                  {sn.label} <ArrowUpRight aria-hidden className="size-3.5" />
+                </a>
+              ))}
             </div>
           </div>
 

@@ -76,6 +76,7 @@ export function EnquiryForm({ kind, subject, fields, submitLabel = "Submit enqui
   }
   const light = tone === "light";
   const live = mode === "live";
+  const isReview = kind === "review" || kind === "carreview";
 
   function setValue(name: string, value: string) {
     setValues((v) => ({ ...v, [name]: value }));
@@ -179,12 +180,17 @@ export function EnquiryForm({ kind, subject, fields, submitLabel = "Submit enqui
           >
             <CheckCircle2 aria-hidden className="size-8" />
             <h3 className="mt-5 font-display text-3xl">
-              {kind === "review" ? "Thank you — your review is waiting for approval" : live ? "Your enquiry has been sent to Maridady Motors" : "Received — but not sent to Maridady Motors"}
+              {isReview ? "Thank you — your review is waiting for approval" : kind === "alert" ? "Your car alert is set" : live ? "Your enquiry has been sent to Maridady Motors" : "Received — but not sent to Maridady Motors"}
             </h3>
             <p className="mt-2 text-xs font-semibold uppercase tracking-[0.18em] text-mist">Reference {status.id}</p>
             <p className={cn("mt-4 text-sm leading-relaxed", light ? "text-graphite" : "text-silver")}>
-              {kind === "review" ? (
+              {isReview ? (
                 <>Your review will appear on this site once the site owner has approved it. It is not sent to Maridady Motors.</>
+              ) : kind === "alert" ? (
+                <>
+                  We will email you when a matching car is listed{live ? "" : " on this concept site"}. Cars that match already
+                  are in your inbox now. Every alert email has a link to stop it.
+                </>
               ) : live ? (
                 <>
                   The team will respond using the details you gave. For anything urgent you can also reach them on
@@ -200,16 +206,16 @@ export function EnquiryForm({ kind, subject, fields, submitLabel = "Submit enqui
               )}
             </p>
             <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-              {kind !== "review" && <a href={whatsappUrl(handoff)} target="_blank" rel="noopener noreferrer" className={live ? secondaryBtn : primaryBtn}>
+              {!isReview && kind !== "alert" && <a href={whatsappUrl(handoff)} target="_blank" rel="noopener noreferrer" className={live ? secondaryBtn : primaryBtn}>
                 <WhatsAppIcon className="size-4" /> {live ? "Also message on WhatsApp" : "Continue on WhatsApp"}
               </a>}
-              {kind !== "review" && <a
+              {!isReview && kind !== "alert" && <a
                 href={`mailto:${business.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(summary)}`}
                 className={secondaryBtn}
               >
                 <Mail aria-hidden className="size-4" /> {live ? "Email as well" : "Email instead"}
               </a>}
-              {kind !== "review" && values.email?.trim() && (
+              {!isReview && kind !== "alert" && values.email?.trim() && (
                 <Link href={`/track?ref=${status.id}`} className={secondaryBtn}>
                   Track this request
                 </Link>

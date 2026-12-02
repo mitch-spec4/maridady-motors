@@ -23,11 +23,15 @@ export type EmailConfig = { apiKey: string; to: string[]; from: string };
 
 /** Just the sender settings, for emails that are not addressed to the enquiry recipients (e.g. newsletter confirmations). Environment variables win; otherwise what was saved in the back office. */
 export async function getSenderConfig(): Promise<{ apiKey: string; from: string } | null> {
-  const apiKey = process.env.RESEND_API_KEY;
-  const from = process.env.FORMS_FROM_EMAIL;
-  if (apiKey && from) return { apiKey, from };
+  // Each setting comes from the environment when set there, otherwise from the back office (so the API key can be
+  // pasted into /admin/email while the sender address is configured on the deployment).
+  const envKey = process.env.RESEND_API_KEY;
+  const envFrom = process.env.FORMS_FROM_EMAIL;
+  if (envKey && envFrom) return { apiKey: envKey, from: envFrom };
   const saved = await loadEmailSettings();
-  return saved ? { apiKey: saved.apiKey, from: saved.from } : null;
+  const apiKey = envKey || saved?.apiKey;
+  const from = envFrom || saved?.from;
+  return apiKey && from ? { apiKey, from } : null;
 }
 
 /** Email is sent through Resend. Returns null unless the sender and at least one recipient are set. */

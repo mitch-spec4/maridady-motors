@@ -10,12 +10,16 @@ import { putReview } from "@/lib/reviews";
 import { currentUserId } from "@/lib/accounts/session";
 import { sendEnquiryEmail } from "@/lib/forms/email";
 import type { EnquiryRequest, EnquiryResponse, FormKind } from "@/lib/forms/types";
-import { getPublicVehicle } from "@/lib/stock/queries";
+import { getPublicVehicle, getPublishedVehicles } from "@/lib/stock/queries";
+import { alertFromFields, createAlert } from "@/lib/alerts";
 import { vehicleTitle } from "@/lib/stock/types";
 import { siteUrl } from "@/lib/site";
 import { sameOrigin } from "@/lib/origin";
 
 const MAX_BODY = 32 * 1024;
+const vehicleRequired = new Set<FormKind>(["offer", "reservation"]);
+const vehicleOptional = new Set<FormKind>(["finance", "tradein", "appointment"]);
+const photoKinds = new Set<FormKind>(["sale", "tradein"]);
 const MIN_FILL_MS = 1500;
 const LIMIT = { count: 5, windowMs: 10 * 60 * 1000 };
 
@@ -67,7 +71,11 @@ export async function POST(req: NextRequest) {
   if (!valid) return fail(422, "invalid", "Please check the highlighted fields.", errors);
 
   // Reviews are not enquiries: they wait in the moderation queue and are only shown once the owner approves them.
-  if (kind === "review") {
+  // A car review is a review of the model the customer bought.
+  if (kind === "carreview") {
+    clean.about = `My ${clean.make} ${clean.model} (${clean.bought.toLowerCase()})`;
+  }
+  if (kind === "review" || kind === "carreview") {
     const id = randomBytes(5).toString("hex").toUpperCase();
     const parts = clean.name.split(/\s+/);
     const shown = parts.length > 1 ? `${parts[0]} ${parts[parts.length - 1][0].toUpperCase()}.` : parts[0];
@@ -85,10 +93,12 @@ export async function POST(req: NextRequest) {
     const v = typeof body.context?.vehicle === "string" ? await getPublicVehicle(body.context.vehicle) : null;
     if (!v || (v.status !== "published" && v.status !== "reserved")) return fail(422, "invalid", "That vehicle could not be found.");
     vehicle = { slug: v.slug, title: vehicleTitle(v), url: `${siteUrl}/vehicles/${v.slug}` };
-  } else if ((kind === "finance" || kind === "tradein") && typeof body.context?.vehicle === "string") {
-    // Optional: a finance or trade-in request started from a vehicle page is linked to that listing.
-    const v = await getPublicVehicle(body.context.vehicle);
-    if (v && (v.status === "published" || v.status === "reserved")) vehicle = { slug: v.slug, title: vehicleTitle(v), url: `${siteUrl}/vehicles/${v.slug}` };
+  } else if (vehicleRequired.has(kind) || vehicleOptional.has(kind)) {
+    // Offers and reservations are always about a listing; other requests started from a vehicle page are linked to it.
+    const v = typeof body.context?.vehicle === "string" ? await getPublicVehicle(body.context.vehicle) : null;
+    const onSale = v && (v.status === "published" || v.status === "reserved");
+    if (onSale) vehicle = { slug: v.slug, title: vehicleTitle(v), url: `${siteUrl}/vehicles/${v.slug}` };
+    else if (vehicleRequired.has(kind)) return fail(422, "invalid", "That vehicle could not be found.");
   }
 
   const mode = getDeliveryMode();
@@ -99,7 +109,7 @@ export async function POST(req: NextRequest) {
   }
 
   const photoPattern = /^\/media\/uploads\/requests\/[a-f0-9]{32}\.(?:jpg|png|webp)$/;
-  const photos = (kind === "sale" || kind === "tradein") && Array.isArray(body.photos) ? [...new Set(body.photos.filter((p): p is string => typeof p === "string" && photoPattern.test(p)))].slice(0, 6) : [];
+  const photos = photoKinds.has(kind) && Array.isArray(body.photos) ? [...new Set(body.photos.filter((p): p is string => typeof p === "string" && photoPattern.test(p)))].slice(0, 6) : [];
 
   const record: StoredEnquiry = {
     id: randomBytes(5).toString("hex").toUpperCase(),
@@ -125,6 +135,14 @@ export async function POST(req: NextRequest) {
   } catch (err) {
     saved = false;
     console.error("Enquiry could not be stored", err instanceof Error ? err.message : "unknown");
+  }
+
+  if (kind === "alert" && saved) {
+    try {
+      await createAlert(alertFromFields(clean), await getPublishedVehicles());
+    } catch (err) {
+      console.error("Alert could not be stored", err instanceof Error ? err.message : "unknown");
+    }
   }
 
   const delivered = saved || record.email === "sent";

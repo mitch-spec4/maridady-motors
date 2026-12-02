@@ -61,7 +61,10 @@ export function VehicleCard({
       </div>
 
       <div className="flex flex-1 flex-col p-5 sm:p-6">
-        <p className={cn("eyebrow", light ? "text-graphite" : "text-mist")}>{v.make}</p>
+        <p className={cn("eyebrow", light ? "text-graphite" : "text-mist")}>
+          {v.make}
+          {v.stockId && <span className="ml-2 tracking-[0.12em] opacity-80">· {v.stockId}</span>}
+        </p>
         <h3 className="mt-2 font-display text-[1.75rem] leading-tight">
           <Link href={`/vehicles/${v.slug}`} className="after:absolute after:inset-0 focus-visible:outline-none">
             {v.model}

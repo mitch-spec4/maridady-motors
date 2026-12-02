@@ -16,6 +16,7 @@ import { VehicleCard } from "@/components/vehicles/VehicleCard";
 import { PostCard } from "@/components/blog/PostCard";
 import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
 import { deliveries } from "@/data/deliveries";
+import { testimonials } from "@/data/testimonials";
 import { getApprovedReviews } from "@/lib/reviews";
 import { PLACEHOLDER_IMAGE } from "@/lib/stock/validate";
 import { formatDate } from "@/lib/format";
@@ -34,6 +35,8 @@ export default async function HomePage() {
       return { ...b, count: inBody.length, photo };
     })
     .filter((b) => b.count > 0);
+  // Short testimonials in the customers' own words, from the current Maridady website.
+  const quotes = testimonials.filter((t) => t.client && t.text.length > 120 && t.text.length < 400).slice(0, 3);
   const stats = [
     { value: "5,000+", label: "Cars imported and delivered" },
     { value: "Since 2012", label: "Selling and importing cars" },
@@ -423,8 +426,21 @@ export default async function HomePage() {
             </li>
           ))}
         </ul>
+        <div className="container-luxe mt-14">
+          <ul className="grid gap-4 md:grid-cols-3">
+            {quotes.map((t) => (
+              <li key={t.name} className="flex flex-col rounded-[1.25rem] border border-white/10 bg-ink p-6">
+                <Quote aria-hidden className="size-5 text-brand-orange-light" />
+                <blockquote className="mt-4 flex-1 text-sm leading-relaxed text-silver">&ldquo;{t.text}&rdquo;</blockquote>
+                <p className="mt-4 text-xs text-mist">
+                  <span className="font-semibold text-white">{t.name}</span> · {formatDate(t.date)}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </div>
         {reviews.length > 0 && (
-          <div className="container-luxe mt-14">
+          <div className="container-luxe mt-4">
             <ul className="grid gap-4 md:grid-cols-3">
               {reviews.map((rv) => (
                 <li key={rv.id} className="rounded-[1.25rem] border border-white/10 bg-ink p-6">
@@ -621,6 +637,10 @@ const moreServices = [
   { label: "Smart Cab", href: "/smart-cab" },
   { label: "SACCO", href: "/sacco" },
   { label: "Driving Academy", href: "/driving-school" },
+  { label: "Car Carrier", href: "/car-carrier" },
+  { label: "Car alerts", href: "/car-alerts" },
+  { label: "Book an appointment", href: "/book-appointment" },
+  { label: "Give us a referral", href: "/referral" },
   { label: "Loan calculator", href: "/car-loan-calculator#calculator" },
 ];
 
