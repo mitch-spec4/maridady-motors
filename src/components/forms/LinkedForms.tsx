@@ -1,7 +1,8 @@
+import Link from "next/link";
 import { CarFront } from "lucide-react";
 import { getPublicVehicle } from "@/lib/stock/queries";
 import { vehicleTitle, type Vehicle } from "@/lib/stock/types";
-import { financeFields, tradeInFields } from "@/lib/forms/definitions";
+import { appointmentFields, appointmentTopics, financeFields, offerFields, reservationFields, tradeInFields } from "@/lib/forms/definitions";
 import { formatKES } from "@/lib/format";
 import { EnquiryForm } from "./EnquiryForm";
 
@@ -64,6 +65,56 @@ export async function FinanceForm({ searchParams }: { searchParams: Search }) {
         context={v ? { vehicle: v.slug } : undefined}
         submitLabel="Request a finance quote"
       />
+    </div>
+  );
+}
+
+export async function AppointmentForm({ searchParams }: { searchParams: Search }) {
+  const v = await linkedVehicle(searchParams);
+  const raw = (await searchParams).topic;
+  const topic = typeof raw === "string" && appointmentTopics.includes(raw) ? raw : v ? "Viewing or test drive" : "";
+  const fields = appointmentFields(topic).map((f) =>
+    f.name === "notes" && v ? { ...f, defaultValue: `I'd like to see the ${vehicleTitle(v)}.` } : f,
+  );
+  return (
+    <div>
+      {v && <LinkedBadge v={v} light />}
+      <EnquiryForm kind="appointment" tone="light" subject="Appointment booking" fields={fields} context={v ? { vehicle: v.slug } : undefined} submitLabel="Book appointment" />
+    </div>
+  );
+}
+
+function ChooseCar({ action }: { action: string }) {
+  return (
+    <div className="rounded-[1.25rem] border border-ink/10 bg-paper p-8">
+      <CarFront aria-hidden className="size-6" />
+      <p className="mt-4 font-display text-3xl">Choose a car first</p>
+      <p className="mt-2 text-sm text-graphite">Open the car you are interested in and use &ldquo;{action}&rdquo; on its page.</p>
+      <Link href="/vehicles" className="mt-6 inline-flex rounded-full bg-ink px-6 py-3 text-sm font-semibold text-white">
+        Browse vehicles
+      </Link>
+    </div>
+  );
+}
+
+export async function OfferForm({ searchParams }: { searchParams: Search }) {
+  const v = await linkedVehicle(searchParams);
+  if (!v) return <ChooseCar action="Make an offer" />;
+  return (
+    <div>
+      <LinkedBadge v={v} light />
+      <EnquiryForm kind="offer" tone="light" subject={`Offer: ${vehicleTitle(v)}`} fields={offerFields(vehicleTitle(v))} context={{ vehicle: v.slug }} submitLabel="Send my offer" />
+    </div>
+  );
+}
+
+export async function ReservationForm({ searchParams }: { searchParams: Search }) {
+  const v = await linkedVehicle(searchParams);
+  if (!v) return <ChooseCar action="Reserve this car" />;
+  return (
+    <div>
+      <LinkedBadge v={v} light />
+      <EnquiryForm kind="reservation" tone="light" subject={`Reservation: ${vehicleTitle(v)}`} fields={reservationFields} context={{ vehicle: v.slug }} submitLabel="Request reservation" />
     </div>
   );
 }

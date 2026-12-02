@@ -4,6 +4,7 @@ import { listPaths, remove } from "@/lib/storage";
 import { deleteStock, readStock, writeStock } from "./store";
 import type { ListingSource, ListingStatus, Vehicle } from "./types";
 import type { ListingFields } from "./validate";
+import { notifyAlerts } from "@/lib/alerts";
 
 const slugify = (s: string) =>
   s
@@ -37,6 +38,7 @@ export async function createListing(
     updatedAt: now,
   };
   await writeStock(v);
+  if (v.status === "published") await notifyAlerts(v);
   return v;
 }
 
@@ -64,6 +66,7 @@ export async function setStatus(slug: string, status: ListingStatus, extra: Part
   const next: Vehicle = { ...v, status, ...extra, updatedAt: new Date().toISOString() };
   if (status !== "rejected") delete next.rejectionReason;
   await writeStock(next);
+  if (status === "published") await notifyAlerts(next);
   return next;
 }
 

@@ -305,6 +305,303 @@ export const reviewFields: FieldConfig[] = [
   },
 ];
 
+
+// ---------------------------------------------------------------------------------------------------------------
+// Forms carried over from the original maridadymotors.com (appointments, offers, reservations, alerts, investment,
+// SACCO, driving academy, referrals, car carrier and car reviews).
+// ---------------------------------------------------------------------------------------------------------------
+
+export const appointmentTopics = [
+  "Viewing or test drive",
+  "Bank finance",
+  "Import on behalf",
+  "Trade-in",
+  "Selling my car",
+  "Importers Club",
+  "Smart Cab / Import to Lease",
+  "SACCO",
+  "Driving Academy",
+  "Car Carrier",
+  "Something else",
+];
+
+export function appointmentFields(topic = ""): FieldConfig[] {
+  return [
+    name,
+    phone,
+    { ...email, half: false },
+    {
+      name: "type",
+      label: "Type of appointment",
+      type: "select",
+      required: true,
+      half: true,
+      options: ["Visit the Maridady office", "Send me a representative", "Online meeting"],
+      defaultValue: "Visit the Maridady office",
+    },
+    { name: "topic", label: "It's about", type: "select", required: true, half: true, options: appointmentTopics, defaultValue: topic || undefined },
+    { name: "date", label: "Preferred date", type: "date", required: true, half: true },
+    { name: "time", label: "Preferred time", type: "time", required: true, half: true, hint: "Between 7:00 am and 7:00 pm." },
+    {
+      name: "platform",
+      label: "Online meeting app",
+      type: "select",
+      half: true,
+      options: ["Zoom", "Google Meet", "WhatsApp video", "Skype", "Viber", "Phone call"],
+      hint: "Only for online meetings.",
+    },
+    { name: "address", label: "Where should we meet you?", half: true, placeholder: "e.g. Westlands, Nairobi", hint: "Only if we send a representative." },
+    { name: "notes", label: "Anything we should prepare", type: "textarea", placeholder: "The car, documents or questions you have in mind…" },
+  ];
+}
+
+export function offerFields(vehicle = ""): FieldConfig[] {
+  return [
+    name,
+    phone,
+    { ...email, half: false },
+    { name: "amount", label: "Your offer (KES)", type: "number", required: true, half: true, min: 50000, max: 100000000 },
+    {
+      name: "payment",
+      label: "How you would pay",
+      type: "select",
+      required: true,
+      half: true,
+      options: ["Cash", "Bank finance", "Trade-in plus balance", "SACCO", "Other"],
+    },
+    {
+      name: "message",
+      label: "Message",
+      type: "textarea",
+      defaultValue: vehicle ? `My offer for the ${vehicle}.` : undefined,
+      placeholder: "Anything that helps us consider your offer…",
+    },
+  ];
+}
+
+export const reservationFields: FieldConfig[] = [
+  name,
+  phone,
+  { ...email, half: false },
+  {
+    name: "payDate",
+    label: "When you can pay the reservation deposit",
+    type: "date",
+    required: true,
+    half: true,
+    hint: "The car is held once the team confirms your deposit.",
+  },
+  {
+    name: "plan",
+    label: "How you will pay the balance",
+    type: "select",
+    required: true,
+    half: true,
+    options: ["Cash", "Bank finance", "Trade-in plus balance", "SACCO"],
+  },
+  { name: "message", label: "Message", type: "textarea", placeholder: "Questions about the car or the reservation…" },
+];
+
+export const alertFields: FieldConfig[] = [
+  { ...name, half: false },
+  { ...email, hint: "Matching cars are emailed to this address." },
+  { ...phone, required: false, hint: "Optional: our team can also call or text you." },
+  { name: "make", label: "Make", type: "select", half: true, options: ["Any make", ...allMakes], defaultValue: "Any make" },
+  { name: "model", label: "Model", half: true, placeholder: "Any model" },
+  {
+    name: "body",
+    label: "Body style",
+    type: "select",
+    half: true,
+    options: ["Any body style", "SUV", "Saloon", "Hatchback", "Wagon", "Van", "Pickup"],
+    defaultValue: "Any body style",
+  },
+  { name: "maxPrice", label: "Maximum price (KES)", type: "number", half: true, min: 100000, max: 100000000 },
+  { name: "minYear", label: "Year from", type: "year", half: true, min: 1995, max: 2027 },
+  {
+    name: "fuel",
+    label: "Fuel",
+    type: "select",
+    half: true,
+    options: ["Any fuel", "Petrol", "Diesel", "Hybrid", "Electric"],
+    defaultValue: "Any fuel",
+  },
+];
+
+export function investmentFields(programme = ""): FieldConfig[] {
+  return [
+    name,
+    phone,
+    { ...email, half: false },
+    {
+      name: "programme",
+      label: "Programme",
+      type: "select",
+      required: true,
+      half: true,
+      options: ["Importers Club (import to sell)", "Smart Cab (import to lease)", "Not sure yet"],
+      defaultValue: programme || undefined,
+    },
+    { name: "amount", label: "Amount to invest (KES)", type: "number", required: true, half: true, min: 50000, max: 100000000 },
+    {
+      name: "period",
+      label: "Investment period",
+      type: "select",
+      half: true,
+      options: ["3 months", "6 months", "12 months", "24 months", "Not sure yet"],
+    },
+    { name: "residence", label: "Country of residence", required: true, half: true, defaultValue: "Kenya" },
+    { name: "kinName", label: "Next of kin: name", half: true },
+    { name: "kinPhone", label: "Next of kin: phone", type: "tel", half: true },
+    {
+      name: "message",
+      label: "Questions or notes",
+      type: "textarea",
+      placeholder: "Your questions about returns, the cars, payment cycles…",
+      hint: "Please do not send ID copies or bank details here; the investment team collects them securely.",
+    },
+  ];
+}
+
+export const saccoFields: FieldConfig[] = [
+  name,
+  phone,
+  { ...email, half: false },
+  { name: "idNumber", label: "ID or passport number", required: true, half: true, autoComplete: "off" },
+  { name: "residence", label: "Country of residence", required: true, half: true, defaultValue: "Kenya" },
+  { name: "account", label: "Account", type: "select", required: true, half: true, options: ["Personal", "Joint", "Group / chama", "Company"] },
+  {
+    name: "frequency",
+    label: "How you will save",
+    type: "select",
+    required: true,
+    half: true,
+    options: ["Daily", "Weekly", "Biweekly", "Monthly", "Quarterly", "Sporadic"],
+  },
+  { name: "amount", label: "Amount each time (KES)", type: "number", required: true, half: true, min: 100, max: 10000000 },
+  { name: "via", label: "Save via", type: "select", required: true, half: true, options: ["M-Pesa", "Bank transfer", "Card"] },
+  { name: "kinName", label: "Next of kin: name", required: true, half: true },
+  { name: "kinPhone", label: "Next of kin: phone", type: "tel", required: true, half: true },
+  { name: "kinRelationship", label: "Next of kin: relationship", half: true },
+  { name: "goal", label: "The car you are saving for", half: true, placeholder: "e.g. Toyota Fielder" },
+];
+
+export const drivingClasses = [
+  "FG (Boda Boda operators)",
+  "FG (Beginners / learners)",
+  "E (Saloon, manual or automatic)",
+  "E (PLW / professional)",
+  "BCE (Trucks / buses)",
+  "PSV",
+  "Special class (PWD)",
+];
+
+export const trainingFields: FieldConfig[] = [
+  name,
+  phone,
+  { ...email, half: false },
+  { name: "course", label: "Class", type: "select", required: true, half: true, options: drivingClasses },
+  {
+    name: "package",
+    label: "Package",
+    type: "select",
+    half: true,
+    options: ["Bronze", "Silver", "Gold", "Not sure, advise me"],
+    defaultValue: "Not sure, advise me",
+  },
+  { name: "start", label: "Preferred start date", type: "date", required: true, half: true },
+  {
+    name: "schedule",
+    label: "Preferred lesson time",
+    type: "select",
+    half: true,
+    options: ["Morning", "Afternoon", "Evening", "Weekends"],
+  },
+  { name: "location", label: "Where you are based", half: true, placeholder: "e.g. Ruaka" },
+  { name: "message", label: "Questions", type: "textarea" },
+];
+
+export const referralFields: FieldConfig[] = [
+  { ...name, label: "Your name" },
+  { ...phone, label: "Your phone number" },
+  { name: "referralName", label: "Their name", required: true, half: true },
+  { name: "referralPhone", label: "Their phone number", type: "tel", required: true, half: true },
+  {
+    name: "product",
+    label: "What they want",
+    type: "select",
+    required: true,
+    half: true,
+    options: ["Buy a car", "Import a car", "Sell a car", "Invest: Smart Cab", "Invest: Importers Club", "Maridady Auto Bazaar exhibitor"],
+  },
+  {
+    name: "gift",
+    label: "Your gift if they buy",
+    type: "select",
+    required: true,
+    half: true,
+    options: ["A fuel card", "A kitchen appliance", "An electronic"],
+  },
+  { name: "notes", label: "Anything we should know", type: "textarea", hint: "Please make sure they are happy to be contacted." },
+];
+
+export const carrierFields: FieldConfig[] = [
+  name,
+  phone,
+  { ...email, half: false },
+  { name: "from", label: "Pick up from", required: true, half: true, placeholder: "e.g. Mombasa port, or an address" },
+  { name: "to", label: "Deliver to", required: true, half: true, placeholder: "e.g. Ridgeways, Nairobi" },
+  { name: "agent", label: "Agent or contact at pick-up", half: true, placeholder: "Name and phone, if any" },
+  {
+    name: "handover",
+    label: "Hand over the vehicle to",
+    type: "select",
+    required: true,
+    half: true,
+    options: ["Me", "Someone else (named below)"],
+    defaultValue: "Me",
+  },
+  { name: "recipient", label: "Recipient", half: true, placeholder: "Name and phone, if not you" },
+  { name: "make", label: "Vehicle make", type: "select", required: true, half: true, options: [...allMakes, "Other"] },
+  { name: "model", label: "Vehicle model", required: true, half: true },
+  { name: "value", label: "Vehicle value (KES)", type: "number", half: true, min: 0, max: 100000000, hint: "For insurance in transit." },
+  { name: "date", label: "Pick-up date", type: "date", required: true, half: true },
+  { name: "time", label: "Pick-up time", type: "time", half: true },
+  { name: "notes", label: "Notes", type: "textarea", placeholder: "Access, keys, documents…" },
+];
+
+export const carReviewFields: FieldConfig[] = [
+  name,
+  { ...email, hint: "Not shown. Only used if the site owner needs to check your review." },
+  { name: "make", label: "Make", type: "select", required: true, half: true, options: [...allMakes, "Other"] },
+  { name: "model", label: "Model", required: true, half: true },
+  {
+    name: "bought",
+    label: "What you bought",
+    type: "select",
+    required: true,
+    half: true,
+    options: ["A car from Maridady stock", "An imported car", "A car through Importers Club", "Something else"],
+  },
+  {
+    name: "rating",
+    label: "Your rating",
+    type: "select",
+    required: true,
+    half: true,
+    options: ["5 – Excellent", "4 – Good", "3 – Average", "2 – Poor", "1 – Very poor"],
+  },
+  { name: "message", label: "Your review of the car", type: "textarea", required: true, placeholder: "How does it drive? Fuel economy, comfort, reliability…" },
+  {
+    name: "consent",
+    label: "Publishing",
+    type: "select",
+    required: true,
+    options: ["You may publish my first name and review"],
+    hint: "Only your first name and last initial are shown, after the site owner approves your review.",
+  },
+];
+
 export const formDefinitions: Record<FormKind, { label: string; fields: FieldConfig[] }> = {
   contact: { label: "Contact message", fields: contactFields },
   vehicle: { label: "Vehicle enquiry", fields: vehicleEnquiryFields("") },
@@ -317,4 +614,14 @@ export const formDefinitions: Record<FormKind, { label: string; fields: FieldCon
   review: { label: "Customer review", fields: reviewFields },
   tradein: { label: "Trade-in request", fields: tradeInFields() },
   finance: { label: "Finance application", fields: financeFields() },
+  appointment: { label: "Appointment booking", fields: appointmentFields() },
+  offer: { label: "Offer on a vehicle", fields: offerFields() },
+  reservation: { label: "Reservation request", fields: reservationFields },
+  alert: { label: "Car alert", fields: alertFields },
+  investment: { label: "Investment registration", fields: investmentFields() },
+  sacco: { label: "SACCO account opening", fields: saccoFields },
+  training: { label: "Driving Academy booking", fields: trainingFields },
+  referral: { label: "Referral", fields: referralFields },
+  carrier: { label: "Car Carrier booking", fields: carrierFields },
+  carreview: { label: "Car review", fields: carReviewFields },
 };

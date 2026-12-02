@@ -1,4 +1,4 @@
-export type FieldType = "text" | "email" | "tel" | "number" | "select" | "textarea" | "year";
+export type FieldType = "text" | "email" | "tel" | "number" | "select" | "textarea" | "year" | "date" | "time";
 
 export type FieldConfig = {
   name: string;
@@ -15,7 +15,8 @@ export type FieldConfig = {
   hint?: string;
 };
 
-export type FormKind = "contact" | "vehicle" | "import" | "sale" | "dealer" | "careers" | "quick" | "callback" | "review" | "tradein" | "finance";
+export type FormKind = "contact" | "vehicle" | "import" | "sale" | "dealer" | "careers" | "quick" | "callback" | "review" | "tradein" | "finance"
+  | "appointment" | "offer" | "reservation" | "alert" | "investment" | "sacco" | "training" | "referral" | "carrier" | "carreview";
 
 /**
  * - `demo`: submissions are kept in the site owner's private inbox and are NOT sent to Maridady Motors.

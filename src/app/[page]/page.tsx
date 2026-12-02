@@ -2,11 +2,21 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { contentPages } from "@/data/pages";
 import { whatsappUrl } from "@/lib/site";
-import { contactFields } from "@/lib/forms/definitions";
+import Link from "next/link";
+import { contactFields, investmentFields, saccoFields, trainingFields } from "@/lib/forms/definitions";
+import type { FieldConfig, FormKind } from "@/lib/forms/types";
 import { PageHero } from "@/components/ui/PageHero";
 import { EnquiryForm } from "@/components/forms/EnquiryForm";
 
 const find = (slug: string) => contentPages.find((p) => p.slug === slug);
+
+/** Each service keeps the form it had on the original site. */
+const forms: Record<string, { kind: FormKind; heading: string; fields: FieldConfig[]; submit: string; topic: string }> = {
+  "importers-club": { kind: "investment", heading: "Register to invest", fields: investmentFields("Importers Club (import to sell)"), submit: "Register interest", topic: "Importers Club" },
+  "smart-cab": { kind: "investment", heading: "Register to invest", fields: investmentFields("Smart Cab (import to lease)"), submit: "Register interest", topic: "Smart Cab / Import to Lease" },
+  sacco: { kind: "sacco", heading: "Open a SACCO account", fields: saccoFields, submit: "Apply to join", topic: "SACCO" },
+  "driving-school": { kind: "training", heading: "Book driving lessons", fields: trainingFields, submit: "Book lessons", topic: "Driving Academy" },
+};
 
 export async function generateStaticParams() {
   return contentPages.map((p) => ({ page: p.slug }));
@@ -20,6 +30,7 @@ export async function generateMetadata({ params }: PageProps<"/[page]">): Promis
 export default async function ServicePage({ params }: PageProps<"/[page]">) {
   const p = find((await params).page);
   if (!p) notFound();
+  const form = forms[p.slug];
   return (
     <>
       <PageHero eyebrow={p.eyebrow} title={p.title} intro={p.intro} image={p.image} imageAlt="" crumbs={[{ label: "Home", href: "/" }, { label: p.title }]} />
@@ -28,8 +39,19 @@ export default async function ServicePage({ params }: PageProps<"/[page]">) {
           {/* Content copied from the existing Maridady website (trusted, not user input) */}
           <div className="rich-html" dangerouslySetInnerHTML={{ __html: p.html }} />
           <aside className="h-fit rounded-[1.5rem] border border-white/10 bg-charcoal p-8 lg:sticky lg:top-28">
-            <h2 className="font-display text-3xl">Ask about {p.title}</h2>
-            <EnquiryForm kind="contact" subject={`${p.title} enquiry`} fields={contactFields} submitLabel="Send enquiry" className="mt-6" />
+            <h2 className="font-display text-3xl">{form?.heading ?? `Ask about ${p.title}`}</h2>
+            <EnquiryForm
+              kind={form?.kind ?? "contact"}
+              subject={`${p.title}: ${form?.heading ?? "enquiry"}`}
+              fields={form?.fields ?? contactFields}
+              submitLabel={form?.submit ?? "Send enquiry"}
+              className="mt-6"
+            />
+            {form && (
+              <Link href={`/book-appointment?topic=${encodeURIComponent(form.topic)}`} className="mt-6 block text-sm font-semibold underline underline-offset-4">
+                Or book an appointment with the team
+              </Link>
+            )}
             <a href={whatsappUrl(`Hi, I'd like to know more about ${p.title}.`)} target="_blank" rel="noopener noreferrer" className="mt-6 inline-block text-sm font-semibold underline underline-offset-4">
               Or chat with us on WhatsApp
             </a>

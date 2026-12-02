@@ -3,8 +3,8 @@ import type { FieldConfig } from "./types";
 export const MAX_TEXT = 200;
 export const MAX_TEXTAREA = 4000;
 
-// Kenyan mobile/landline numbers, local (07.., 01.., 02..) or international (+254 / 254) format.
-const phonePattern = /^(?:\+?254|0)\d{9}$/;
+// Kenyan numbers, or an international number written with its + country code (for clients abroad).
+const phonePattern = /^(?:(?:\+?254|0)\d{9}|\+(?!254)\d{7,14})$/;
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 function article(label: string) {
@@ -34,7 +34,7 @@ export function validateField(field: FieldConfig, raw: string): string | undefin
       break;
     case "tel":
       if (!phonePattern.test(value.replace(/[\s-]/g, "")))
-        return "Please enter a valid Kenyan phone number, e.g. 0712 345 678 or +254 712 345 678.";
+        return "Please enter a valid phone number, e.g. 0712 345 678, or +44 7700 900123 from abroad.";
       break;
     case "number":
     case "year": {
@@ -42,6 +42,22 @@ export function validateField(field: FieldConfig, raw: string): string | undefin
       if (Number.isNaN(n)) return "Please enter a number.";
       if (field.min !== undefined && n < field.min) return `Please enter a value of at least ${field.min}.`;
       if (field.max !== undefined && n > field.max) return `Please enter a value no greater than ${field.max}.`;
+      break;
+    }
+    case "date": {
+      // A day from today up to a year ahead (YYYY-MM-DD, as sent by date inputs).
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || Number.isNaN(Date.parse(value))) return "Please choose a date.";
+      const today = new Date().toISOString().slice(0, 10);
+      const limit = new Date(Date.now() + 366 * 86_400_000).toISOString().slice(0, 10);
+      if (value < today) return "Please choose today or a later date.";
+      if (value > limit) return "Please choose a date within the next year.";
+      break;
+    }
+    case "time": {
+      const m = /^(\d{2}):(\d{2})$/.exec(value);
+      if (!m) return "Please choose a time.";
+      const minutes = Number(m[1]) * 60 + Number(m[2]);
+      if (minutes < 7 * 60 || minutes > 19 * 60) return "Please choose a time between 7:00 am and 7:00 pm.";
       break;
     }
     case "select":
