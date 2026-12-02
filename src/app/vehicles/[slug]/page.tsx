@@ -1,0 +1,293 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ArrowLeft, Check, ExternalLink, Phone } from "lucide-react";
+import { SNAPSHOT_DATE } from "@/data/vehicles";
+import { getPublicVehicle, getPublishedVehicles, getSimilarCards } from "@/lib/stock/queries";
+import { isFeatured, vehicleTitle } from "@/lib/stock/types";
+import { business, siteUrl, whatsappUrl } from "@/lib/site";
+import { formatKES, formatKm, formatNumber } from "@/lib/format";
+import { VehicleGallery } from "@/components/vehicles/VehicleGallery";
+import { VehicleCard } from "@/components/vehicles/VehicleCard";
+import { EnquiryForm } from "@/components/forms/EnquiryForm";
+import { vehicleEnquiryFields } from "@/lib/forms/definitions";
+import { Reveal } from "@/components/ui/Reveal";
+import { Tag } from "@/components/ui/Notice";
+import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
+import { ShareButtons } from "@/components/vehicles/ShareButtons";
+import { SaveButton } from "@/components/vehicles/SaveButton";
+import { RecentTracker, RecentlyViewed } from "@/components/vehicles/RecentlyViewed";
+import { VehicleStickyBar } from "@/components/vehicles/VehicleStickyBar";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { breadcrumbLd, vehicleLd } from "@/lib/seo";
+import { Notice } from "@/components/ui/Notice";
+import { formatDate } from "@/lib/format";
+
+export async function generateStaticParams() {
+  const slugs = (await getPublishedVehicles()).map((v) => ({ slug: v.slug }));
+  return slugs.length ? slugs : [{ slug: "no-stock-yet" }]; // Cache Components needs one; it renders "not found"
+}
+
+export async function generateMetadata({ params }: PageProps<"/vehicles/[slug]">): Promise<Metadata> {
+  const { slug } = await params;
+  const v = await getPublicVehicle(slug);
+  if (!v) return {};
+  const title = vehicleTitle(v);
+  return {
+    title,
+    description: `${title} — ${v.colour}, ${v.transmission.toLowerCase()}, ${v.fuel.toLowerCase()}${
+      v.price ? `, listed at ${formatKES(v.price)}` : ""
+    }. Enquire with Maridady Motors, Ridgeways, Nairobi.`,
+    openGraph: { images: [{ url: v.images[0] }] },
+  };
+}
+
+export default async function VehiclePage({ params }: PageProps<"/vehicles/[slug]">) {
+  const { slug } = await params;
+  const v = await getPublicVehicle(slug);
+  if (!v) notFound();
+
+  const title = vehicleTitle(v);
+  const similar = await getSimilarCards(v.slug, 3);
+  const sold = v.status === "sold";
+  const reserved = v.status === "reserved";
+  const pageUrl = `${siteUrl}/vehicles/${v.slug}`;
+  const specs: [string, string][] = [
+    ["Year", String(v.year)],
+    ["Mileage", v.mileage !== null ? formatKm(v.mileage) : "Not stated"],
+    ["Transmission", v.transmission],
+    ["Fuel type", v.fuel],
+    ["Body type", v.body],
+    ["Engine size", v.engineCc ? `${formatNumber(v.engineCc)} cc` : "Not stated"],
+    ["Colour", v.colour || "Not stated"],
+    ["Seats", v.seats ? String(v.seats) : "Not stated"],
+    ["Condition", v.condition],
+    ["Duty", v.duty ?? "Not stated"],
+    ["Interior", v.interior ?? "Not stated"],
+    ...(v.location ? ([["Location", v.location]] as [string, string][]) : []),
+    ["Listed by", v.source === "maridady" ? "Maridady Motors (imported listing)" : v.source === "dealer" ? "Dealer" : "Private seller"],
+  ];
+  const waMessage = `Hello Maridady Motors, I'm interested in the ${title} (${v.colour}) listed on your website: ${pageUrl}. Is it still available?`;
+
+  return (
+    <>
+      <JsonLd data={vehicleLd(v)} />
+      <JsonLd data={breadcrumbLd([["Home", "/"], ["Vehicles", "/vehicles"], [title, `/vehicles/${v.slug}`]])} />
+      <div className="container-luxe pt-32 sm:pt-36 lg:pt-40">
+        <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-4 text-xs text-silver">
+          <Link href="/vehicles" className="inline-flex items-center gap-2 hover:text-white">
+            <ArrowLeft aria-hidden className="size-3.5" /> All vehicles
+          </Link>
+          <span aria-hidden className="text-mist">/</span>
+          <span aria-current="page" className="text-white">
+            {title}
+          </span>
+        </nav>
+      </div>
+
+      <section className="container-luxe grid gap-12 py-10 lg:grid-cols-[1.45fr_1fr] lg:gap-14">
+        <div>
+          <VehicleGallery images={v.images} name={title} />
+        </div>
+
+        <div className="lg:sticky lg:top-28 lg:self-start">
+          {sold && (
+            <Notice title="This vehicle has been sold" className="mb-6">
+              It is no longer available. See similar vehicles below or ask the team to source a match.
+            </Notice>
+          )}
+          {reserved && (
+            <Notice title="This vehicle is reserved" className="mb-6">
+              A buyer has reserved it. You can still enquire in case the sale does not go through, or ask the team about similar vehicles.
+            </Notice>
+          )}
+          <div className="flex flex-wrap gap-2">
+            {reserved && <Tag className="border-amber-300 text-amber-200">Reserved</Tag>}
+            {isFeatured(v) && <Tag className="border-white text-white">Featured</Tag>}
+            {v.source !== "maridady" && <Tag className="border-white text-white">{v.source === "dealer" ? "Dealer listing" : "Private seller"}</Tag>}
+            <Tag>{v.condition}</Tag>
+            {v.duty && <Tag>{v.duty}</Tag>}
+            {v.importOffer && <Tag className="border-white text-white">Import on behalf offer</Tag>}
+          </div>
+          <p className="eyebrow mt-6 text-mist">
+            {v.year} · {v.make}
+          </p>
+          <h1 className="mt-3 font-display text-5xl leading-[1.02] tracking-tight sm:text-6xl">{v.model}</h1>
+
+          <div className="mt-8 border-y border-white/10 py-6">
+            <p className="text-xs text-mist">{v.importOffer ? "Total landing cost (as listed)" : "Listed price"}</p>
+            <p className="mt-2 text-4xl font-semibold tracking-tight">
+              {v.price !== null ? formatKES(v.price) : "Price on request"}
+            </p>
+            {v.previousPrice && (
+              <p className="mt-2 text-sm text-mist">
+                Previously <span className="line-through">{formatKES(v.previousPrice)}</span>
+              </p>
+            )}
+            <p className="mt-4 text-xs leading-relaxed text-mist">
+              {v.source === "maridady"
+                ? `As listed on maridadymotors.com on ${formatDate(SNAPSHOT_DATE)}. Confirm the current price and availability with Maridady Motors.`
+                : "Price and details were supplied by the owner and reviewed by the site owner. Confirm everything before you buy."}
+            </p>
+          </div>
+
+          <dl className="mt-6 grid grid-cols-3 gap-4 text-sm">
+            <QuickSpec label="Mileage" value={v.mileage !== null ? formatKm(v.mileage) : "—"} />
+            <QuickSpec label="Gearbox" value={v.transmission} />
+            <QuickSpec label="Fuel" value={v.fuel} />
+          </dl>
+
+          {!sold && (
+            <div className="mt-8 grid gap-3 sm:grid-cols-2">
+              <a
+                href={whatsappUrl(waMessage)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-brand-orange px-6 py-4 text-sm font-semibold text-ink transition-colors hover:bg-brand-orange-light"
+              >
+                <WhatsAppIcon className="size-4" /> Enquire on WhatsApp
+              </a>
+              <a
+                href={business.phoneHref}
+                className="inline-flex items-center justify-center gap-2 rounded-full border border-white/20 px-6 py-4 text-sm font-semibold transition-colors hover:border-white"
+              >
+                <Phone aria-hidden className="size-4" /> {business.phoneDisplay}
+              </a>
+            </div>
+          )}
+          {!sold && (
+            <a
+              href="#enquire"
+              className="mt-4 inline-flex text-sm font-semibold text-silver underline-offset-4 hover:text-white hover:underline"
+            >
+              Or send an enquiry form
+            </a>
+          )}
+          <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6">
+            <ShareButtons url={pageUrl} title={title} />
+            <div className="flex flex-wrap gap-2">
+              <SaveButton slug={v.slug} title={title} variant="detail" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="container-luxe grid gap-14 py-16 lg:grid-cols-[1.45fr_1fr] lg:gap-14">
+        <div className="space-y-16">
+          <Reveal>
+            <h2 className="font-display text-4xl">Overview</h2>
+            <div className="mt-6 space-y-4 leading-relaxed text-silver">
+              <p>
+                {v.year} {v.make} {v.model} in {v.colour.toLowerCase() || "the listed colour"}, with a{" "}
+                {v.engineCc ? `${formatNumber(v.engineCc)} cc ` : ""}
+                {v.fuel.toLowerCase()} engine and {v.transmission.toLowerCase()} transmission.
+                {v.seats ? ` It seats ${v.seats}.` : ""} The vehicle is listed as {v.condition.toLowerCase()}
+                {v.duty ? ` and ${v.duty.toLowerCase()}` : ""}.
+              </p>
+            </div>
+            {v.description && <p className="mt-4 whitespace-pre-line leading-relaxed text-silver">{v.description}</p>}
+            {v.notes.length > 0 && (
+              <figure className="mt-8 rounded-2xl border border-white/10 bg-charcoal p-6">
+                <figcaption className="eyebrow text-mist">{v.source === "maridady" ? "Listing notes from maridadymotors.com" : "Seller notes"}</figcaption>
+                <div className="mt-4 space-y-1.5 text-sm leading-relaxed text-silver">
+                  {v.notes.map((n, i) => (
+                    <p key={i}>{n}</p>
+                  ))}
+                </div>
+              </figure>
+            )}
+          </Reveal>
+
+          <Reveal>
+            <h2 className="font-display text-4xl">Specifications</h2>
+            <dl className="mt-6 grid border-t border-white/10 sm:grid-cols-2 sm:gap-x-10">
+              {specs.map(([label, value]) => (
+                <div key={label} className="flex justify-between gap-6 border-b border-white/10 py-4 text-sm">
+                  <dt className="text-mist">{label}</dt>
+                  <dd className="text-right font-medium">{value}</dd>
+                </div>
+              ))}
+            </dl>
+          </Reveal>
+
+          {v.features.length > 0 && (
+            <Reveal>
+              <h2 className="font-display text-4xl">Features</h2>
+              <ul className="mt-6 grid gap-x-8 gap-y-3 text-sm text-silver sm:grid-cols-2 lg:grid-cols-3">
+                {v.features.map((f) => (
+                  <li key={f} className="flex items-center gap-3">
+                    <Check aria-hidden className="size-4 shrink-0 text-white" /> {f}
+                  </li>
+                ))}
+              </ul>
+            </Reveal>
+          )}
+
+          {v.sourceUrl && (
+            <a
+              href={v.sourceUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 text-sm text-mist hover:text-white"
+            >
+              View the original listing on maridadymotors.com <ExternalLink aria-hidden className="size-3.5" />
+            </a>
+          )}
+        </div>
+
+        {!sold && (
+        <aside id="enquire" className="scroll-mt-28">
+          <div className="rounded-[1.25rem] border border-white/10 bg-charcoal p-6 sm:p-8 lg:sticky lg:top-28">
+            <h2 className="font-display text-3xl">Enquire about this vehicle</h2>
+            <p className="mt-2 text-sm text-mist">{title}</p>
+            <EnquiryForm
+              kind="vehicle"
+              context={{ vehicle: v.slug }}
+              className="mt-6"
+              subject={`Enquiry: ${title} (${pageUrl})`}
+              fields={vehicleEnquiryFields(title)}
+              submitLabel="Send enquiry"
+            />
+          </div>
+        </aside>
+        )}
+      </section>
+
+      <section className="border-t hairline bg-charcoal py-20 sm:py-28" aria-labelledby="similar-heading">
+        <div className="container-luxe">
+          <div className="flex flex-wrap items-end justify-between gap-6">
+            <h2 id="similar-heading" className="font-display text-4xl sm:text-5xl">
+              Similar vehicles
+            </h2>
+            <Link href={`/vehicles?body=${encodeURIComponent(v.body)}`} className="text-sm font-semibold text-silver hover:text-white">
+              More {v.body === "SUV" ? "SUVs" : `${v.body.toLowerCase()}s`} →
+            </Link>
+          </div>
+          <ul className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {similar.map((s) => (
+              <li key={s.slug}>
+                <VehicleCard vehicle={s} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+      <RecentTracker slug={v.slug} />
+      <div className="pt-20">
+        <RecentlyViewed exclude={v.slug} />
+      </div>
+      {!sold && (
+        <VehicleStickyBar slug={v.slug} title={title} priceLabel={v.price !== null ? formatKES(v.price) : "Price on request"} whatsappHref={whatsappUrl(waMessage)} />
+      )}
+    </>
+  );
+}
+
+function QuickSpec({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="rounded-xl border border-white/10 p-3">
+      <dt className="text-[0.6875rem] text-mist">{label}</dt>
+      <dd className="mt-1 truncate font-semibold">{value}</dd>
+    </div>
+  );
+}

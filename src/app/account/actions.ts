@@ -1,0 +1,139 @@
+"use server";
+
+import { updateTag } from "next/cache";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { DUMMY_HASH, hashPassword, passwordError, verifyPassword } from "@/lib/accounts/password";
+import { accountsEnabled, currentUser, endUserSession, startUserSession } from "@/lib/accounts/session";
+import { createUser, eraseUserAndData, getUserByEmail, normaliseEmail } from "@/lib/accounts/store";
+import { clientIp, rateLimit } from "@/lib/forms/ratelimit";
+import { markAllRead } from "@/lib/notify";
+import { sanitize, validateField } from "@/lib/forms/validate";
+import { readStock } from "@/lib/stock/store";
+import { isFeatured } from "@/lib/stock/types";
+import { createListing, eraseListing, setStatus, updateListing } from "@/lib/stock/service";
+import { echoValues, parseListing } from "@/lib/stock/validate";
+import type { ListingState } from "@/components/stock/ListingForm";
+
+export type AuthState = { error?: string; errors?: Record<string, string>; values?: Record<string, string> };
+
+const str = (fd: FormData, k: string) => (typeof fd.get(k) === "string" ? (fd.get(k) as string) : "");
+
+
+export async function registerAction(_prev: AuthState, fd: FormData): Promise<AuthState> {
+  if (!accountsEnabled()) return { error: "Accounts are not available right now." };
+  const ip = clientIp(await headers());
+  if (!rateLimit(`register:${ip}`, 5, 60 * 60 * 1000).ok) return { error: "Too many sign-ups from this connection. Please try again later." };
+
+  const values = { name: str(fd, "name"), email: str(fd, "email"), phone: str(fd, "phone"), type: str(fd, "type"), company: str(fd, "company") };
+  const errors: Record<string, string> = {};
+  const e = (k: string, msg?: string) => msg && (errors[k] = msg);
+  e("name", validateField({ name: "name", label: "Full name", required: true }, values.name));
+  e("email", validateField({ name: "email", label: "Email address", type: "email", required: true }, values.email));
+  e("phone", validateField({ name: "phone", label: "Phone number", type: "tel", required: true }, values.phone));
+  if (values.type !== "seller" && values.type !== "dealer") errors.type = "Please choose an account type.";
+  if (values.type === "dealer") e("company", validateField({ name: "company", label: "Dealer name", required: true }, values.company));
+  const password = str(fd, "password");
+  e("password", passwordError(password));
+  if (!errors.password && password !== str(fd, "confirm")) errors.confirm = "The passwords do not match.";
+  if (fd.get("terms") !== "on") errors.terms = "Please accept the terms of use to continue.";
+  if (Object.keys(errors).length) return { errors, values };
+
+  const user = await createUser({
+    email: values.email,
+    name: sanitize(values.name, false),
+    phone: sanitize(values.phone, false),
+    type: values.type as "seller" | "dealer",
+    company: values.type === "dealer" ? sanitize(values.company, false) : undefined,
+    passwordHash: await hashPassword(password),
+  });
+  if (user === "email-taken") return { errors: { email: "An account with this email already exists. Try signing in." }, values };
+  await startUserSession(user);
+  redirect("/account");
+}
+
+export async function loginAction(_prev: AuthState, fd: FormData): Promise<AuthState> {
+  if (!accountsEnabled()) return { error: "Accounts are not available right now." };
+  const email = normaliseEmail(str(fd, "email"));
+  const ip = clientIp(await headers());
+  if (!rateLimit(`login-user:${ip}:${email}`, 8, 15 * 60 * 1000).ok) return { error: "Too many attempts. Please wait a few minutes and try again." };
+
+  const user = email ? await getUserByEmail(email) : null;
+  const ok = await verifyPassword(str(fd, "password"), user?.passwordHash ?? DUMMY_HASH);
+  if (!user || !ok) return { error: "That email and password do not match.", values: { email } };
+  await startUserSession(user);
+  redirect("/account");
+}
+
+export async function logoutAction() {
+  await endUserSession();
+  redirect("/account");
+}
+
+/** Creates (slug = null) or edits a member's own listing. New and edited listings go to the owner for review. */
+export async function saveListingAction(slug: string | null, _prev: ListingState, fd: FormData): Promise<ListingState> {
+  const user = await currentUser();
+  if (!user) redirect("/account");
+  if (!rateLimit(`listing:${user.id}`, 20, 60 * 60 * 1000).ok) return { message: "You are saving too quickly. Please wait a little." };
+
+  const { fields, errors } = parseListing(fd, { admin: false, ownerKey: user.id });
+  const values = echoValues(fd);
+  if (!fields) return { errors, values, nonce: Date.now() };
+
+  const source = user.type === "dealer" ? "dealer" : "seller";
+  if (slug) {
+    const existing = await readStock(slug);
+    if (!existing || existing.ownerId !== user.id) return { message: "That listing could not be found." };
+    if (existing.status === "sold") return { message: "Sold listings cannot be edited." };
+    await updateListing(existing, fields, { status: "pending", ...(isFeatured(existing) && existing.featuredUntil ? {} : { featured: false }) });
+  } else {
+    await createListing(fields, { source, ownerId: user.id, status: "pending" });
+  }
+  updateTag("stock");
+  redirect(`/account?saved=${slug ? "updated" : "created"}`);
+}
+
+async function ownListing(fd: FormData) {
+  const user = await currentUser();
+  if (!user) redirect("/account");
+  const slug = str(fd, "slug");
+  const v = await readStock(slug);
+  return v && v.ownerId === user.id ? v : null;
+}
+
+/** Members can move their own live listing between available, reserved and sold. */
+export async function setOwnStatusAction(fd: FormData) {
+  const v = await ownListing(fd);
+  const next = str(fd, "status");
+  const allowed = v?.status === "published" ? ["reserved", "sold"] : v?.status === "reserved" ? ["published", "sold"] : [];
+  if (v && allowed.includes(next)) {
+    await setStatus(v.slug, next as "published" | "reserved" | "sold");
+    updateTag("stock");
+  }
+  redirect("/account");
+}
+
+export async function markNotificationsReadAction() {
+  const user = await currentUser();
+  if (user) await markAllRead(user.id);
+  redirect("/account");
+}
+
+export async function deleteListingAction(fd: FormData) {
+  const v = await ownListing(fd);
+  if (v) {
+    await eraseListing(v.slug);
+    updateTag("stock");
+  }
+  redirect("/account");
+}
+
+export async function deleteAccountAction(_prev: AuthState, fd: FormData): Promise<AuthState> {
+  const user = await currentUser();
+  if (!user) redirect("/account");
+  if (!(await verifyPassword(str(fd, "password"), user.passwordHash))) return { error: "That password is not correct." };
+  await eraseUserAndData(user.id);
+  await endUserSession();
+  updateTag("stock");
+  redirect("/account?deleted=1");
+}

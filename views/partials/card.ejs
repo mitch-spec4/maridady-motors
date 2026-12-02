@@ -1,5 +1,0 @@
-<a class="car-card" href="/car-detail/<%= c.id %>">
-  <div class="car-img"><img src="<%= photo(c) %>" alt="" loading="lazy"><span><%= money(c.price) %></span></div>
-  <h3><%= c.year %> <%= c.model ? c.make + ' ' + c.model : c.title || c.make %></h3>
-  <ul><% [c.mileage && Number(c.mileage).toLocaleString() + ' km', label('fuel_type', c.fuel_id), c.transmission].filter(Boolean).forEach(s => { %><li><%= s %></li><% }) %></ul>
-</a>

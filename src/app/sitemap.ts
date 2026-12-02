@@ -1,0 +1,28 @@
+import type { MetadataRoute } from "next";
+import { getPublishedVehicles } from "@/lib/stock/queries";
+import { getAllPosts } from "@/lib/blog";
+import { siteUrl } from "@/lib/site";
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const [vehicles, posts] = await Promise.all([getPublishedVehicles(), getAllPosts()]);
+  const pages = [
+    "",
+    "/vehicles",
+    "/about",
+    "/import-on-behalf",
+    "/sale-on-behalf",
+    "/sell",
+    "/partners",
+    "/car-loan-calculator",
+    "/blog",
+    "/contact",
+    "/privacy",
+    "/terms",
+    "/reviews",
+  ];
+  return [
+    ...pages.map((p) => ({ url: `${siteUrl}${p}` })),
+    ...vehicles.map((v) => ({ url: `${siteUrl}/vehicles/${v.slug}`, lastModified: v.updatedAt })),
+    ...posts.map((p) => ({ url: `${siteUrl}/blog/${p.slug}`, lastModified: p.date })),
+  ];
+}

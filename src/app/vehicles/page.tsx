@@ -1,0 +1,61 @@
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import { scenes } from "@/data/vehicles";
+import { getPublishedCards } from "@/lib/stock/queries";
+import type { VehicleCardData } from "@/lib/stock/types";
+import { PageHero } from "@/components/ui/PageHero";
+import { Notice } from "@/components/ui/Notice";
+import { InventoryBrowser, PAGE_SIZE } from "@/components/vehicles/InventoryBrowser";
+import { VehicleCard } from "@/components/vehicles/VehicleCard";
+
+export const metadata: Metadata = {
+  title: "All Vehicles",
+  description:
+    "Browse SUVs, saloons, hatchbacks, wagons and pickups from Maridady Motors' listings. Search and filter by make, model, price, year, transmission and fuel.",
+};
+
+export default async function VehiclesPage() {
+  const cards = await getPublishedCards();
+  return (
+    <>
+      <PageHero
+        eyebrow="All vehicles"
+        title={
+          <>
+            Vehicles for sale <em className="text-silver">in Nairobi</em>
+          </>
+        }
+        intro="Search and refine the listings by manufacturer, model, price, year, transmission and fuel type."
+        image={scenes.prestige}
+        imageAlt="Toyota Land Cruiser Prado from Maridady Motors' listings"
+        crumbs={[{ label: "Home", href: "/" }, { label: "All vehicles" }]}
+      />
+      <section className="container-luxe py-16 sm:py-20">
+        <Notice title="About these listings" className="mb-10">
+          Vehicles marked as Maridady stock were captured from maridadymotors.com on 30 November 2026; prices, mileage and
+          availability may have changed—please confirm with Maridady Motors. Dealer and private-seller listings are posted
+          by their owners and reviewed by the owner of this concept site.
+        </Notice>
+        <Suspense fallback={<StaticFallback cards={cards} />}>
+          <InventoryBrowser vehicles={cards} />
+        </Suspense>
+      </section>
+    </>
+  );
+}
+
+/** Server-rendered first page shown before filters hydrate (also indexed content). */
+function StaticFallback({ cards }: { cards: VehicleCardData[] }) {
+  return (
+    <div className="lg:pl-[calc(18rem+3.5rem)]">
+      <div className="h-13 rounded-full border border-white/10 bg-charcoal" />
+      <ul className="mt-16 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+        {cards.slice(0, PAGE_SIZE).map((v, i) => (
+          <li key={v.slug}>
+            <VehicleCard vehicle={v} priority={i < 3} />
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}

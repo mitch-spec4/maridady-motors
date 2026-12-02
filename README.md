@@ -1,33 +1,172 @@
-# Maridady Motors – website
+# Maridady Motors — Premium Website Redesign (Concept)
 
-Node.js 22 + Express + libSQL/SQLite (local file in development, Turso in production) + EJS.
+The new Maridady Motors website (concept for approval), built on the Vozilo Motors design system and adapted to
+Maridady's business, content, logo and colours. Until Maridady Motors approves it, it asks search engines not to index it.
+
+## Stack
+
+- Next.js 16 (App Router, Cache Components, all routes statically generated)
+- TypeScript, Tailwind CSS v4, Framer Motion, Lucide React
 
 ```bash
 npm install
-cp .env.example .env      # fill in, then export the values (or use your host's env settings)
-npm run seed              # copies makes, models, filters, pages and blog from the current site
-npm start                 # http://localhost:3000 – admin at /admin
+npm run dev      # http://localhost:3000
+npm run build && npm start
+npm run lint
 ```
 
-## What's where
-- `server.js` – public site: search/listing, car pages, sell-a-car, accounts, blog, content pages, every form.
-- `admin.js` – back office at `/admin`: cars (approve submitted cars: status `pending` → `available`), makes, models, blog, pages, filter lists, users, leads.
-- `views/` – templates; `public/` – CSS, JS, images, uploads.
-- Data lives in `data/maridady.db`, photos in `public/uploads/` – **back up both**.
+Set `NEXT_PUBLIC_SITE_URL` to the deployed URL so metadata and the sitemap use absolute links.
 
-Old URLs (`/car-listing/1/toyota`, `/car-detail/:id`, `/blog-detail/:id`, `/sacco`…) and form addresses are kept, so links and search rankings survive.
+## Documentation
 
-## Security
-- Logins: signed JWT (HS256) in an `HttpOnly`, `SameSite=Lax`, `Secure` cookie; re-checked against the database on protected pages, so a password change or deleted user signs out everywhere.
-- Passwords: bcrypt (cost 12), minimum 8 characters; reset links are single-use, hashed in the database and expire after 1 hour.
-- Cross-site form posts are rejected; login/sign-up and forms are rate limited; strict security headers (CSP, HSTS, no framing).
-- Uploads: images (and PDF for documents) only, 8 MB max, random file names.
-- **Secrets live only in environment variables** (see `.env.example`). `.env`, the database and uploads are git-ignored. The app refuses to start in production without `SESSION_SECRET`.
+- [`docs/ADMIN.md`](docs/ADMIN.md): running the back office: roles, leads and requests, stock and CSV, payments, content, reports, backups.
+- [`docs/OPERATIONS.md`](docs/OPERATIONS.md): configuration, email and M-Pesa integrations, deployment, backups and restore, security and data protection, launch checklist, tests.
 
-## Needed from the owners
-1. **Hosting / server access** (any host that runs Node 22) and **DNS** for maridadymotors.com.
-2. **Current database export** – cars, users and photos are not public, so they must be migrated from the old system into `cars`/`users` (same IDs keep old car links working).
-3. **Admin email + password** → `ADMIN_EMAIL`, `ADMIN_PASSWORD`.
-4. **SMTP mail account** → `SMTP_URL`, so leads are emailed to staff.
+## Pages
 
-Not rebuilt (were payment/investment flows on the old site; handled as enquiries for now): M-Pesa/card payments, Importers Club investment purchase and subscriptions, shop checkout.
+| Route | Purpose |
+| --- | --- |
+| `/` | Hero with quick search, featured vehicles, categories, recent arrivals, import, sale on behalf, why Maridady, partners, journal, contact |
+| `/about` | Who we are, what we do, mission, vision and values from the existing About Us page |
+| `/vehicles` | Searchable inventory: make, model, price, year, body, transmission and fuel filters, sorting and pagination (state kept in the URL) |
+| `/vehicles/[slug]` | Gallery with full-screen lightbox, price, specifications, features, listing notes, enquiry form, WhatsApp enquiry, similar vehicles |
+| `/import-on-behalf` | The four-step importation process, current import offers and an import enquiry form |
+| `/sale-on-behalf` | Service explanation, benefits, proposed process and a vehicle submission form |
+| `/partners` | Partner benefits, posting information and dealer registration |
+| `/car-loan-calculator` | Repayment calculator plus bank asset finance requirements and procedure |
+| `/blog`, `/blog/[slug]` | The six existing blog articles with a category filter and article layout |
+| `/account`, `/account/listings/new`, `/account/listings/[slug]/edit` | Dealer and private-seller accounts: sign up, post and edit vehicles with photo upload, mark sold, delete listings or the whole account |
+| `/search` | Search results for vehicles, articles and pages (also reachable from the header search box) |
+| `/saved` | The visitor's saved vehicles, with a single enquiry about all of them |
+| `/careers` | The old Careers posting (closed) and an expression-of-interest form |
+| `/terms`, `/privacy` | Terms of use and a privacy notice that reflects the current delivery mode |
+| `/newsletter/confirm`, `/newsletter/unsubscribe` | Signed one-click newsletter confirmation and unsubscribe |
+| `/admin` | Back office (owner + staff roles): **Leads** CRM, **Stock** (CSV import/export, statuses incl. reserved, featured), **Members**, **Payments**, **Blog**, **Reviews**, **Newsletter** campaigns, **Reports**, **Staff**, **Activity** log, **Backup**. See `docs/ADMIN.md` |
+| `/track` | Customers follow an import, sale or vehicle request with their reference and email, answer quotes and send messages |
+| `/reviews`, `/receipt/[id]` | Moderated customer reviews, private payment receipts |
+| `/contact` | Contact details, Google Maps link, WhatsApp and contact form |
+
+## Content sources and honesty rules
+
+- **Business information** (`src/lib/site.ts`): taken from the live site. Inconsistent details, such as the
+  second dealer phone number, are kept in `needsConfirmation` and shown with a label.
+- **Vehicles**: live stock is kept in the private store (`src/lib/stock`). The site starts with no stock; add vehicles
+  (with photos) in `/admin/stock`. Sections that list cars stay hidden until there is stock.
+- **Payments**: featured listing prices and the M-Pesa paybill are placeholders until Maridady Motors confirms them.
+  Both figures were verified on the live Dealers' Corner page. Partner and banner advertising prices are not
+  published, so they are marked "Needs confirmation".
+- **Sale on Behalf**: the live site has no dedicated page, so the process is shown as a proposal to confirm.
+- **Journal**: the six articles published on maridadymotors.com (2020–2024), with their original wording, dates and
+  images. Categories and reading times are added by the redesign. Rules and rates in them may be out of date.
+- **About**: Mission, vision and "what we do" come from the existing About Us page, and the company history
+  (formerly Kegeco International Limited, started 2013) from the blog. Unverifiable superlatives such as "best car
+  dealers in Kenya" were left out.
+- **Forms**: see "Backend" below. In the default demo mode, visitors are told plainly that their enquiry is
+  kept in the site owner's private inbox and was **not** sent to Maridady Motors.
+- **Images**: every image comes from the existing Maridady website: vehicle photos, logo, import and finance
+  banners, About Us photos and blog images. None are AI-generated or stock photos. See
+  `public/images/SOURCES.md`.
+
+## Backend
+
+All forms (contact, vehicle enquiry, import, sale on behalf with photos, dealer registration, careers, quick enquiry, call-back, review) post to `POST /api/enquiries`. Each enquiry also becomes a lead in the CRM.
+
+- **Validation**: the same rules (`src/lib/forms/validate.ts`) run in the browser and again on the server. The server
+  accepts only the fields each form defines, enforces select options, number ranges and length limits, and checks a
+  vehicle enquiry points at a real vehicle.
+- **Abuse protection**: same-origin check, JSON-only, 32 KB body cap, hidden honeypot field, minimum fill time, and a
+  best-effort in-memory limit of 5 submissions per IP per 10 minutes. For strict limits add a Vercel Firewall rate rule.
+- **Storage**: a **private** Vercel Blob store (`BLOB_READ_WRITE_TOKEN`). Every record is deleted automatically after
+  `FORMS_RETENTION_DAYS` (default 90). IP addresses are never stored. In local development, with no token, records
+  go to `./.data` (git-ignored); production never falls back to disk.
+- **Delivery modes** (`FORMS_DELIVERY`):
+  - `demo` (default): enquiries stay in the owner's inbox. Visitors are told they were not sent to Maridady.
+  - `live`: each enquiry is emailed through [Resend](https://resend.com) to `FORMS_TO_EMAIL`, and visitors are told it
+    was sent to Maridady **only if sending succeeded**. If email is not configured, or the send fails, the visitor sees
+    an error with phone/WhatsApp fallbacks (a failed send is still saved). It never silently falls back to demo wording.
+  - Set `live` only after Maridady Motors has authorised this site to receive enquiries on its behalf.
+- **Back office**: `/admin`. The owner signs in with `ADMIN_PASSWORD`; staff sign in with email and password and see only what their role allows
+  (signed, HttpOnly, SameSite=Strict cookie, 8 hours). Sign-in attempts are rate limited and every sign-in and change is written to the activity log.
+  CSV exports neutralise spreadsheet formulas.
+
+| Variable | Purpose |
+| --- | --- |
+| `BLOB_READ_WRITE_TOKEN` | Set automatically when a private Blob store is connected to the project |
+| `ADMIN_PASSWORD` | Password for `/admin` |
+| `SESSION_SECRET` | 32+ random characters used to sign admin, member and newsletter-link tokens. Accounts, uploads and the newsletter switch off without it |
+| `FORMS_DELIVERY` | `demo` (default) or `live` |
+| `FORMS_RETENTION_DAYS` | Days before records are deleted (default 90, max 730) |
+| `RESEND_API_KEY`, `FORMS_FROM_EMAIL`, `FORMS_TO_EMAIL` | Email delivery (comma-separate multiple recipients). In demo mode this only notifies the owner |
+| `NEXT_PUBLIC_PRIVACY_CONTACT` | Email address shown on the privacy page for data requests |
+| `NEXT_PUBLIC_SITE_URL` | Public https URL, for metadata, the sitemap and M-Pesa callbacks |
+| `ALLOW_INDEXING` | `true` lets search engines index the site. Leave unset until Maridady Motors has approved it |
+| `MPESA_CONSUMER_KEY`, `MPESA_CONSUMER_SECRET`, `MPESA_SHORTCODE`, `MPESA_PASSKEY` | Daraja credentials. Without them payments run in simulation; with them, in the Safaricom sandbox |
+| `MPESA_ENV` | `production` switches to live payments (the business's own credentials and Safaricom approval required) |
+| `CRON_SECRET` | Enables the nightly backup (`vercel.json`) |
+
+Changing any variable needs a redeploy. Forms wording is decided at build time, so `FORMS_DELIVERY` must be changed
+together with a redeploy.
+
+## Search, enquiry and saved vehicles
+
+- **Site search**: the header search opens a dialog (also `/` or Ctrl/⌘+K anywhere). It searches vehicles, articles and pages as you type
+  and is fully keyboard operable. Queries are understood in plain language: `prado diesel`, `suv under 6m`, `2018 hybrid`, `1m-2m`,
+  `auto toyota` (prices, years, and words like *auto*, *sedan*, *4x4*). The same matching powers `/search` and the catalogue's search
+  box (`src/lib/search`). Recent searches stay in the visitor's browser.
+- **Enquiry panel**: a floating "Enquire" button (and buttons across the site) opens a slide-over with WhatsApp, a phone link, a quick
+  message form and a "call me back" request. Opened from a vehicle it becomes a vehicle enquiry. On phones, vehicle pages get a sticky
+  bar with Enquire, WhatsApp and call. All forms use the same honest demo/live wording as before.
+- **Saved vehicles**: a heart on every card and vehicle page saves to the visitor's own browser (no account). `/saved` lists them and
+  can enquire about all of them at once or send the list on WhatsApp.
+- **Polish**: hero photo settles in with a light parallax, cards fade to a second photo on hover, galleries swipe and respond to arrow
+  keys, a hairline reading-progress bar, and a "shop by manufacturer" index on the home page. All motion respects *reduce motion*.
+
+## Stock, accounts and the newsletter
+
+- **Stock admin** (`/admin/stock`): add and edit vehicles (with photos), approve or reject
+  member listings with a reason, mark sold, relist, feature on the homepage, or delete.
+- **Member accounts** (`/account`): private sellers and dealers sign up, post vehicles (3–12 photos) and manage them. New
+  and edited listings stay **pending** until the owner approves them; nothing a member posts is public before that. Names,
+  emails and phone numbers are never shown on listings. Passwords are hashed with scrypt, sessions are signed HttpOnly
+  cookies, sign-up and sign-in are rate limited, and members can delete their account, listings and photos themselves.
+  Members can reset a forgotten password by email link when an email provider is configured; otherwise the owner resets it in `/admin/users`.
+- **Photos**: resized to 1600 px in the browser, checked on the server (type, magic bytes, size), stored privately and served
+  through `/media/...` with random names and a five-minute cache, so deleted photos vanish quickly. They are deleted with their listing or account.
+- **Newsletter**: footer sign-up, confirmation by signed link, one-click unsubscribe, suppression list, and a CSV export of
+  **confirmed** addresses only. Without an email provider, sign-ups stay *pending* and the form says so. Campaigns (draft, test, send once to confirmed
+  subscribers, with each person's unsubscribe link) are sent from `/admin/subscribers` when an email provider is configured.
+- **Careers / Terms**: Careers reproduces the old posting (now closed) with an interest form. The terms of use were written for
+  this concept site (the old site publishes none) and must be reviewed by a lawyer before real use.
+
+## Structure
+
+```
+src/
+  app/                 routes: public pages, /account, /admin, /track, /receipt, /api (enquiries, newsletter, uploads, payments, mpesa, cron), /media,
+                       /newsletter, sitemap, robots, page transition template
+  components/
+    layout/            header (desktop dropdown + mobile menu), footer, newsletter form, wordmark
+    ui/                buttons, section headings, page hero, reveal animation, timeline, notices
+    vehicles/          vehicle card, inventory browser, gallery, share buttons
+    forms/             enquiry form and context
+    enquiry/           enquiry panel, floating launcher, provider
+    search/            search dialog and its shortcuts
+    stock/             listing form (photo upload, reorder, validation echo)
+    blog/              post card, blog index
+    LoanCalculator.tsx
+  data/                stock snapshot, make list, blog articles
+  lib/
+    search/            query parser/matcher, page index, site-wide search
+    stock/             types, snapshot seed, store, cached queries, validation, service
+    accounts/          password hashing, signed sessions, user store
+    forms/             validation, definitions, storage, email, rate limiting
+    admin/             owner session
+    storage.ts         one private-storage layer (Vercel Blob in production, ./.data in development)
+    newsletter.ts, email.ts, origin.ts, site.ts, format.ts
+```
+
+## Maridady content
+
+- Blog: the 113 articles from maridadymotors.com (`src/data/posts.ts`, images in `public/images/blog/`).
+- Service pages: SACCO, Importers Club, Smart Cab and Driving Academy (`src/data/pages.ts`, route `src/app/[page]`).
+- Old maridadymotors.com links (`/about-us`, `/car-listing/...`, `/blog-detail/<id>`, ...) redirect to the new pages (`next.config.ts`).

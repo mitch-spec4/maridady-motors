@@ -1,0 +1,94 @@
+import type { Metadata, Viewport } from "next";
+import { Instrument_Serif, Manrope } from "next/font/google";
+import { Suspense } from "react";
+import { Header, HeaderFallback } from "@/components/layout/Header";
+import { Footer } from "@/components/layout/Footer";
+import { MotionProvider } from "@/components/ui/MotionProvider";
+import { SearchProvider } from "@/components/search/SearchProvider";
+import { SavedProvider } from "@/components/vehicles/SavedProvider";
+import { EnquiryProvider } from "@/components/enquiry/EnquiryProvider";
+import { EnquiryLauncher } from "@/components/enquiry/EnquiryLauncher";
+import { ScrollProgress } from "@/components/ui/ScrollProgress";
+import { FormsConfigProvider } from "@/components/forms/FormsConfig";
+import { getDeliveryMode } from "@/lib/forms/config";
+import { allowIndexing, business, siteUrl } from "@/lib/site";
+import "./globals.css";
+
+const manrope = Manrope({
+  variable: "--font-manrope",
+  subsets: ["latin"],
+  display: "swap",
+});
+
+const instrument = Instrument_Serif({
+  variable: "--font-instrument",
+  subsets: ["latin"],
+  weight: "400",
+  style: ["normal", "italic"],
+  display: "swap",
+});
+
+export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: "Maridady Motors — Premium Vehicles, Importation & Sale on Behalf | Concept",
+    template: "%s | Maridady Motors (Concept)",
+  },
+  description:
+    "An independent concept redesign for Maridady Motors, Ridgeways, Nairobi: vehicles for sale, importation on behalf, sale on behalf and bank asset finance guidance.",
+  applicationName: "Maridady Motors Concept",
+  alternates: { canonical: "./" },
+  openGraph: {
+    type: "website",
+    locale: "en_KE",
+    siteName: "Maridady Motors (Concept Redesign)",
+    images: [{ url: "/og.jpg", width: 1200, height: 630, alt: "White Toyota Land Cruiser Prado with the Maridady mark" }],
+  },
+  twitter: { card: "summary_large_image", images: ["/og.jpg"] },
+  // Unofficial concept: stays out of search engines until ALLOW_INDEXING=true.
+  robots: allowIndexing ? { index: true, follow: true } : { index: false, follow: false },
+  other: {
+    "concept-notice": `Concept redesign prepared for ${business.legalName}.`,
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#101010",
+  colorScheme: "dark",
+};
+
+export default function RootLayout({ children }: LayoutProps<"/">) {
+  return (
+    <html lang="en-KE" className={`${manrope.variable} ${instrument.variable} antialiased`}>
+      <body className="flex min-h-dvh flex-col bg-ink text-white">
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:bg-white focus:px-4 focus:py-2 focus:text-ink"
+        >
+          Skip to content
+        </a>
+        <MotionProvider>
+          <FormsConfigProvider mode={getDeliveryMode()}>
+          <SearchProvider>
+          <SavedProvider>
+          <EnquiryProvider>
+          <ScrollProgress />
+          <Suspense fallback={<HeaderFallback />}>
+            <Header />
+          </Suspense>
+          <main id="main" className="flex-1">
+            {children}
+          </main>
+          <Footer />
+          <Suspense fallback={null}>
+            <EnquiryLauncher />
+          </Suspense>
+          </EnquiryProvider>
+          </SavedProvider>
+          </SearchProvider>
+          </FormsConfigProvider>
+        </MotionProvider>
+      </body>
+    </html>
+  );
+}

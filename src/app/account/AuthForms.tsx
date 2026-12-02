@@ -1,0 +1,168 @@
+"use client";
+
+import Link from "next/link";
+import { useActionState, useState } from "react";
+import { Loader2 } from "lucide-react";
+import { cn } from "@/lib/format";
+import { loginAction, registerAction, type AuthState } from "./actions";
+
+const input =
+  "h-12 w-full rounded-xl border border-white/10 bg-ink px-4 text-sm text-white placeholder:text-mist focus:border-white/50 focus:outline-none aria-[invalid=true]:border-red-400";
+
+function Field({ id, label, error, children }: { id: string; label: string; error?: string; children: React.ReactNode }) {
+  return (
+    <div>
+      <label htmlFor={id} className="mb-2 block text-xs font-semibold text-silver">
+        {label}
+      </label>
+      {children}
+      {error && (
+        <p id={`${id}-error`} className="mt-1.5 text-xs text-red-300">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
+
+const a11y = (id: string, error?: string) => ({ id, "aria-invalid": error ? true : undefined, "aria-describedby": error ? `${id}-error` : undefined });
+
+function Submit({ pending, children }: { pending: boolean; children: React.ReactNode }) {
+  return (
+    <button
+      type="submit"
+      disabled={pending}
+      className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-brand-orange px-6 py-4 text-sm font-semibold text-ink transition-colors hover:bg-brand-orange-light disabled:opacity-70"
+    >
+      {pending && <Loader2 aria-hidden className="size-4 animate-spin" />}
+      {children}
+    </button>
+  );
+}
+
+export function AuthForms({ initialTab = "login" }: { initialTab?: "login" | "register" }) {
+  const [tab, setTab] = useState<"login" | "register">(initialTab);
+  return (
+    <div className="mx-auto max-w-lg">
+      <div role="tablist" aria-label="Account" className="grid grid-cols-2 rounded-full border border-white/15 p-1">
+        {(["login", "register"] as const).map((t) => (
+          <button
+            key={t}
+            role="tab"
+            type="button"
+            aria-selected={tab === t}
+            aria-controls={`panel-${t}`}
+            onClick={() => setTab(t)}
+            className={cn("rounded-full py-3 text-sm font-semibold transition-colors", tab === t ? "bg-white text-ink" : "text-silver hover:text-white")}
+          >
+            {t === "login" ? "Sign in" : "Create account"}
+          </button>
+        ))}
+      </div>
+      <div id="panel-login" role="tabpanel" hidden={tab !== "login"} className="mt-8">
+        <LoginForm />
+      </div>
+      <div id="panel-register" role="tabpanel" hidden={tab !== "register"} className="mt-8">
+        <RegisterForm />
+      </div>
+    </div>
+  );
+}
+
+function LoginForm() {
+  const [state, action, pending] = useActionState<AuthState, FormData>(loginAction, {});
+  return (
+    <form action={action} className="space-y-5">
+      {state.error && (
+        <p role="alert" className="rounded-xl border border-red-400/40 bg-red-500/10 px-4 py-3 text-sm text-red-200">
+          {state.error}
+        </p>
+      )}
+      <Field id="login-email" label="Email address">
+        <input {...a11y("login-email")} name="email" type="email" autoComplete="email" required defaultValue={state.values?.email} className={input} />
+      </Field>
+      <Field id="login-password" label="Password">
+        <input {...a11y("login-password")} name="password" type="password" autoComplete="current-password" required className={input} />
+      </Field>
+      <Submit pending={pending}>Sign in</Submit>
+      <p className="text-center text-xs text-mist">
+        <Link href="/account/forgot" className="underline underline-offset-4 hover:text-white">
+          Forgotten your password?
+        </Link>
+      </p>
+    </form>
+  );
+}
+
+function RegisterForm() {
+  const [state, action, pending] = useActionState<AuthState, FormData>(registerAction, {});
+  const [type, setType] = useState(state.values?.type ?? "seller");
+  const e = state.errors ?? {};
+  const v = state.values ?? {};
+  return (
+    <form action={action} noValidate className="space-y-5">
+      {state.error && (
+        <p role="alert" className="rounded-xl border border-red-400/40 bg-red-500/10 px-4 py-3 text-sm text-red-200">
+          {state.error}
+        </p>
+      )}
+      <fieldset>
+        <legend className="mb-2 text-xs font-semibold text-silver">I am a</legend>
+        <div className="grid grid-cols-2 gap-3">
+          {[
+            ["seller", "Private seller"],
+            ["dealer", "Dealer"],
+          ].map(([value, text]) => (
+            <label key={value} className={cn("cursor-pointer rounded-xl border px-4 py-3 text-center text-sm font-semibold transition-colors", type === value ? "border-white bg-white text-ink" : "border-white/15 text-silver hover:border-white/40")}>
+              <input type="radio" name="type" value={value} checked={type === value} onChange={() => setType(value)} className="sr-only" />
+              {text}
+            </label>
+          ))}
+        </div>
+        {e.type && <p className="mt-1.5 text-xs text-red-300">{e.type}</p>}
+      </fieldset>
+      <Field id="reg-name" label="Full name" error={e.name}>
+        <input {...a11y("reg-name", e.name)} name="name" autoComplete="name" required defaultValue={v.name} className={input} />
+      </Field>
+      {type === "dealer" && (
+        <Field id="reg-company" label="Dealer name" error={e.company}>
+          <input {...a11y("reg-company", e.company)} name="company" autoComplete="organization" defaultValue={v.company} className={input} />
+        </Field>
+      )}
+      <div className="grid gap-5 sm:grid-cols-2">
+        <Field id="reg-email" label="Email address" error={e.email}>
+          <input {...a11y("reg-email", e.email)} name="email" type="email" autoComplete="email" required defaultValue={v.email} className={input} />
+        </Field>
+        <Field id="reg-phone" label="Phone number" error={e.phone}>
+          <input {...a11y("reg-phone", e.phone)} name="phone" type="tel" autoComplete="tel" placeholder="07XX XXX XXX" required defaultValue={v.phone} className={input} />
+        </Field>
+      </div>
+      <div className="grid gap-5 sm:grid-cols-2">
+        <Field id="reg-password" label="Password (10+ characters)" error={e.password}>
+          <input {...a11y("reg-password", e.password)} name="password" type="password" autoComplete="new-password" required className={input} />
+        </Field>
+        <Field id="reg-confirm" label="Confirm password" error={e.confirm}>
+          <input {...a11y("reg-confirm", e.confirm)} name="confirm" type="password" autoComplete="new-password" required className={input} />
+        </Field>
+      </div>
+      <div>
+        <label className="flex items-start gap-3 text-sm text-silver">
+          <input type="checkbox" name="terms" className="mt-0.5 size-4 accent-white" />
+          <span>
+            I have read and accept the{" "}
+            <Link href="/terms" className="underline underline-offset-4" target="_blank">
+              terms of use
+            </Link>{" "}
+            and{" "}
+            <Link href="/privacy" className="underline underline-offset-4" target="_blank">
+              privacy notice
+            </Link>
+            .
+          </span>
+        </label>
+        {e.terms && <p className="mt-1.5 text-xs text-red-300">{e.terms}</p>}
+      </div>
+      <Submit pending={pending}>Create account</Submit>
+    </form>
+  );
+}

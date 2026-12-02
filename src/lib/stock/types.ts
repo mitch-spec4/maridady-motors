@@ -1,0 +1,135 @@
+export type Transmission = "Automatic" | "Semi-automatic" | "Manual";
+export type FuelType = "Petrol" | "Diesel" | "Hybrid" | "Electric";
+export const bodyOptions = ["SUV", "Saloon", "Hatchback", "Wagon", "Pickup", "Van", "Coupé", "Convertible", "Truck", "Other"] as const;
+export type BodyType = (typeof bodyOptions)[number];
+
+export type ListingStatus = "pending" | "published" | "reserved" | "rejected" | "sold";
+export type ListingSource = "maridady" | "dealer" | "seller";
+
+export const transmissionOptions: Transmission[] = ["Automatic", "Semi-automatic", "Manual"];
+export const fuelOptions: FuelType[] = ["Petrol", "Diesel", "Hybrid", "Electric"];
+export const conditionOptions = ["Foreign used", "Locally used", "New"] as const;
+export const dutyOptions = ["Duty paid", "Duty not paid"] as const;
+export const interiorOptions = ["Cloth", "Half leather", "Full leather"] as const;
+
+/** The equipment checklist used on the existing Maridady listings. */
+export const featureOptions = [
+  "4WD",
+  "360 Degree Cameras",
+  "AM/FM Radio",
+  "Air Conditioning",
+  "Airbags",
+  "Alloy Wheels",
+  "Anti-Lock Brakes",
+  "Armrests",
+  "CD Player",
+  "Cup Holders",
+  "Electric Mirrors",
+  "Electric Windows",
+  "Fog Lights",
+  "Keyless Entry",
+  "Lane assist",
+  "Power Steering",
+  "Rear Camera",
+  "Sun Roof",
+  "Tinted Windows",
+  "Traction Control",
+  "Turbo Charged",
+  "Wheel Locks",
+  "Xenon Lights",
+] as const;
+
+export type Vehicle = {
+  slug: string;
+  /** Address of the original listing on maridadymotors.com (only for the imported snapshot). */
+  sourceUrl?: string;
+  make: string;
+  model: string;
+  year: number;
+  /** Listed price in KES, or null when no price is shown. */
+  price: number | null;
+  previousPrice: number | null;
+  mileage: number | null;
+  transmission: Transmission;
+  fuel: FuelType;
+  body: BodyType;
+  colour: string;
+  engineCc: number | null;
+  seats: number | null;
+  condition: string;
+  duty: string | null;
+  interior: string | null;
+  features: string[];
+  /** Free-text notes (the original listing's own wording for imported stock). */
+  notes: string[];
+  description?: string;
+  location?: string;
+  /** Listing quotes a total landing cost (import on behalf offer). */
+  importOffer: boolean;
+  images: string[];
+  status: ListingStatus;
+  source: ListingSource;
+  ownerId?: string;
+  featured?: boolean;
+  /** A paid or scheduled feature ends at this time; empty means featured until switched off. */
+  featuredUntil?: string;
+  rejectionReason?: string;
+  listedAt: string;
+  updatedAt: string;
+  /** Position on the original site (0 = newest); used only to order the imported snapshot. */
+  rank?: number;
+};
+
+/** The small subset of a listing needed to draw a card; keeps list pages light. */
+export type VehicleCardData = Pick<
+  Vehicle,
+  | "slug"
+  | "make"
+  | "model"
+  | "year"
+  | "price"
+  | "previousPrice"
+  | "mileage"
+  | "transmission"
+  | "fuel"
+  | "body"
+  | "colour"
+  | "condition"
+  | "importOffer"
+  | "listedAt"
+  | "source"
+> & { image: string; image2?: string; featured: boolean; location: string | null; status: "published" | "reserved" | "sold" };
+
+/** The locations the original site filters by. A listing may state any place; these match by name (for example "Westlands, Nairobi" is in Nairobi). */
+export const locationOptions = ["Nairobi", "On Ship", "At Port Clearing", "Imports"] as const;
+
+export const vehicleTitle = (v: Pick<Vehicle, "year" | "make" | "model">) => `${v.year} ${v.make} ${v.model}`;
+
+/** Featured and not past its end date. Cached lists may lag by up to an hour. */
+export const isFeatured = (v: Pick<Vehicle, "featured" | "featuredUntil">) =>
+  Boolean(v.featured) && (!v.featuredUntil || v.featuredUntil > new Date().toISOString());
+
+export function toCard(v: Vehicle): VehicleCardData {
+  return {
+    slug: v.slug,
+    make: v.make,
+    model: v.model,
+    year: v.year,
+    price: v.price,
+    previousPrice: v.previousPrice,
+    mileage: v.mileage,
+    transmission: v.transmission,
+    fuel: v.fuel,
+    body: v.body,
+    colour: v.colour,
+    condition: v.condition,
+    importOffer: v.importOffer,
+    listedAt: v.listedAt,
+    source: v.source,
+    image: v.images[0] ?? "",
+    image2: v.images[1],
+    featured: isFeatured(v),
+    location: v.location ?? null,
+    status: v.status === "reserved" ? "reserved" : v.status === "sold" ? "sold" : "published",
+  };
+}

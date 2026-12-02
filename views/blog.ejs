@@ -1,8 +1,0 @@
-<%- include('partials/top') %>
-<%- include('partials/banner') %>
-<section class="section"><div class="wrap">
-  <p>Cars, life and business – tips and news from Kenya's trusted car dealer.</p>
-  <div class="posts"><% posts.forEach(p => { %><a class="post" href="/blog-detail/<%= p.id %>"><img src="<%= p.image %>" alt="" loading="lazy"><h3><%= p.title %></h3></a><% }) %></div>
-  <% if (pages > 1) { %><nav class="pager"><% for (let i = 1; i <= pages; i++) { %><a class="<%= i === page ? 'on' : '' %>" href="/blog/<%= i %>"><%= i %></a><% } %></nav><% } %>
-</div></section>
-<%- include('partials/bottom') %>

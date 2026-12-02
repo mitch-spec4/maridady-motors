@@ -1,0 +1,193 @@
+// Payments: simulated M-Pesa flow, receipts, refunds, callback safety, products, subscriptions.
+const { chromium } = require('playwright');
+const crypto = require('crypto');
+const fs = require('fs');
+const path = require('path');
+const base = process.env.VZ_BASE || 'http://localhost:3101';
+const DATA = path.join(process.cwd(), '.data');
+const OWNER = 'test-password-for-local-run';
+const SECRET = 'local-test-secret-0123456789abcdef0123456789';
+const results = [];
+const check = (n, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'} ${n} ${extra}`);
+const step = async (name, fn) => { try { await fn(); } catch (e) { check(name, false, String(e.message).split('\n')[0]); } };
+const cbSecret = crypto.createHmac('sha256', SECRET).update('mpesa-callback').digest('hex').slice(0, 32);
+const readJson = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
+
+(async () => {
+  const browser = await chromium.launch();
+  const mk = async () => { const c = await browser.newContext({ viewport: { width: 1440, height: 900 } }); const p = await c.newPage(); p.setDefaultTimeout(25000); return { c, p }; };
+  const errs = [];
+  const O = await mk(); O.p.on('pageerror', (e) => errs.push('owner: ' + e.message));
+  const M = await mk(); M.p.on('pageerror', (e) => errs.push('member: ' + e.message));
+
+  // owner: sign in, import stock, create a finance and a sales staff account
+  await O.p.goto(base + '/admin', { waitUntil: 'networkidle' });
+  await O.p.locator('#admin-password').fill(OWNER);
+  await O.p.getByRole('button', { name: 'Sign in' }).click();
+  await O.p.getByRole('heading', { name: 'Leads' }).waitFor();
+  await O.p.goto(base + '/admin/stock', { waitUntil: 'networkidle' });
+  if (await O.p.getByRole('button', { name: /^Import 28 listings/ }).count()) { await O.p.getByRole('button', { name: /^Import 28 listings/ }).click(); await O.p.getByText('The listing snapshot was imported').waitFor(); }
+  await O.p.goto(base + '/admin/staff', { waitUntil: 'networkidle' });
+  for (const [name, email, role] of [['Fin Finance', 'fin@test.local', 'finance'], ['Sam Sales', 'sam@test.local', 'sales']]) {
+    const f = O.p.locator('form', { has: O.p.locator('input[placeholder^="Initial"]') });
+    await f.locator('input[name=name]').fill(name); await f.locator('input[name=email]').fill(email);
+    await f.locator('select[name=role]').selectOption(role); await f.locator('input[name=password]').fill('staff-pass-12345');
+    await f.getByRole('button', { name: 'Add staff member' }).click(); await O.p.getByText(`Added ${name}.`).waitFor();
+  }
+
+  // member with a live listing
+  await M.p.goto(base + '/account', { waitUntil: 'networkidle' });
+  await M.p.getByRole('tab', { name: 'Create account' }).click();
+  const reg = M.p.locator('#panel-register');
+  await reg.getByText('Dealer', { exact: true }).click();
+  await reg.locator('input[name=name]').fill('Dealer Dan'); await reg.locator('input[name=company]').fill('Dan Motors');
+  await reg.locator('input[name=email]').fill('dan@test.local'); await reg.locator('input[name=phone]').fill('0712345678');
+  await reg.locator('input[name=password]').fill('member-pass-12345'); await reg.locator('input[name=confirm]').fill('member-pass-12345');
+  await reg.locator('input[name=terms]').check(); await reg.getByRole('button', { name: 'Create account' }).click();
+  await M.p.getByRole('heading', { name: /Hello, Dealer/ }).waitFor();
+  const user = fs.readdirSync(path.join(DATA, 'users')).map((f) => readJson(path.join(DATA, 'users', f))).find((u) => u.email === 'dan@test.local');
+  const slug = 'dan-live-listing-abc123';
+  const src = readJson(path.join(DATA, 'stock', 'nissan-sylphy-43218657.json'));
+  fs.writeFileSync(path.join(DATA, 'stock', slug + '.json'), JSON.stringify({ ...src, slug, ownerId: user.id, source: 'dealer', status: 'published', featured: false, featuredUntil: undefined }));
+  await O.p.goto(base + '/admin/stock', { waitUntil: 'networkidle' }); // refresh caches via an admin action below
+  await O.p.locator('li', { hasText: 'Sylphy' }).filter({ hasText: 'Dealer' }).first().getByRole('button', { name: 'Reserve' }).click();
+  await O.p.waitForURL(/\/admin\/stock$/);
+  await O.p.locator('li', { hasText: 'Sylphy' }).filter({ hasText: 'Dealer' }).first().getByRole('button', { name: 'Make available' }).click();
+  await O.p.waitForURL(/\/admin\/stock$/);
+
+  let payId = '';
+  await step('pay for a featured listing', async () => {
+    const p = M.p;
+    await p.goto(base + '/account', { waitUntil: 'networkidle' });
+    const row = p.locator('li', { has: p.getByText('Feature this listing') }).first();
+    await row.getByText('Feature this listing').click();
+    check('panel states test mode honestly', /Test mode: no M-Pesa prompt is sent and nothing is charged/.test(await row.innerText()));
+    const opts = await row.locator('select option').allInnerTexts();
+    check('published featured prices offered (15 days KES 900, 30 days KES 1,200)', opts.some((o) => /15 days.*900/.test(o)) && opts.some((o) => /30 days.*1,200/.test(o)), opts.join(' | '));
+    await row.locator('select').selectOption({ label: opts.find((o) => /15 days/.test(o)) });
+    await row.getByRole('button', { name: 'Pay with M-Pesa' }).click();
+    await row.getByRole('button', { name: /Waiting for your payment/ }).waitFor();
+    const pay = fs.readdirSync(path.join(DATA, 'payments')).map((f) => readJson(path.join(DATA, 'payments', f)))[0];
+    payId = pay.id;
+    check('pending simulated payment stored for the right amount', pay.status === 'pending' && pay.mode === 'simulated' && pay.amount === 900 && pay.listingSlug === slug && pay.phone === '254712345678', JSON.stringify({ s: pay.status, a: pay.amount, p: pay.phone }));
+    const again = await M.c.request.post(base + '/api/payments', { headers: { 'Content-Type': 'application/json' }, data: { productId: 'feature-15', phone: '0712345678', slug } });
+    check('pressing pay twice reuses the pending payment', (await again.json()).id === payId);
+    const bad = await M.c.request.post(base + '/api/payments', { headers: { 'Content-Type': 'application/json' }, data: { productId: 'feature-15', phone: '12345', slug } });
+    check('invalid phone number rejected', bad.status() === 422);
+    check('anonymous cannot start a payment', (await fetch(base + '/api/payments', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })).status === 401);
+  });
+
+  await step('staff confirm the test payment', async () => {
+    await O.p.goto(base + '/admin/payments', { waitUntil: 'networkidle' });
+    check('admin sees the simulation notice', /Simulation: no M-Pesa credentials are set/.test(await O.p.locator('main').innerText()));
+    const row = O.p.locator('li', { hasText: payId });
+    await row.locator('summary').click();
+    await row.getByRole('button', { name: 'Simulate: customer paid' }).click();
+    await row.getByText('Paid', { exact: true }).first().waitFor();
+    check('payment marked paid by staff', true);
+    await M.p.getByText('Payment received.').waitFor({ timeout: 15000 });
+    check('member page notices the confirmation without reloading', true);
+    const d = await (await fetch(base + `/vehicles/${slug}`)).text();
+    check('listing is now featured on its public page', d.includes('Featured'));
+    const list = await (await fetch(base + '/vehicles')).text();
+    check('featured badge shows in the catalogue', list.includes('Featured'));
+  });
+
+  await step('receipt', async () => {
+    await M.p.getByRole('link', { name: 'View receipt' }).click();
+    await M.p.getByRole('heading', { name: 'Payment receipt' }).waitFor();
+    const t = await M.p.locator('main').innerText();
+    check('receipt is marked as a test, with the amount and number', /TEST RECEIPT/.test(t) && /KES 900/.test(t) && t.includes(payId));
+    check('receipt hides the full phone number', !t.includes('254712345678') && /254\d\d•••678/.test(t));
+    const anon = await browser.newContext(); const ap = await anon.newPage();
+    await ap.goto(base + `/receipt/${payId}`, { waitUntil: 'networkidle' });
+    check('receipt is private to its owner (404 page, no receipt data)', /error 404/i.test(await ap.locator('body').innerText()) && !(await ap.content()).includes('Payment receipt'));
+  });
+
+  await step('refund tracking', async () => {
+    await M.p.locator('#refund-reason').fill('Listed the wrong car');
+    await M.p.getByRole('button', { name: 'Request a refund' }).click();
+    await M.p.getByText(/Refund requested on/).waitFor();
+    await O.p.goto(base + '/admin/payments?status=refund', { waitUntil: 'networkidle' });
+    const row = O.p.locator('li', { hasText: payId });
+    await row.locator('summary').click();
+    check('staff see the refund request and its reason', /Listed the wrong car/.test(await row.innerText()));
+    await row.locator('input[name=amount]').fill('400');
+    await row.locator('input[name=reference]').fill('REV123');
+    await row.getByRole('button', { name: 'Record refund' }).click();
+    await O.p.goto(base + '/admin/payments', { waitUntil: 'networkidle' });
+    check('partial refund recorded', /Part refunded/.test(await O.p.locator('li', { hasText: payId }).innerText()));
+    const row2 = O.p.locator('li', { hasText: payId });
+    await row2.locator('summary').click();
+    await row2.locator('input[name=amount]').fill('500');
+    await row2.getByRole('button', { name: 'Record refund' }).click();
+    await O.p.goto(base + '/admin/payments', { waitUntil: 'networkidle' });
+    check('full refund recorded', /Refunded/.test(await O.p.locator('li', { hasText: payId }).first().innerText()));
+    await row2.locator('summary').click().catch(() => undefined);
+    const over = await O.p.locator('li', { hasText: payId }).locator('input[name=amount]').count();
+    check('nothing left to refund once fully refunded', over === 0);
+    await M.p.goto(base + '/account', { waitUntil: 'networkidle' });
+    check('member was notified about the refund', /refund of KES 400/i.test(await M.p.locator('main').innerText()));
+  });
+
+  await step('callback safety', async () => {
+    const mkPay = (id, extra) => { const p = { id, productId: 'feature-15', productName: 'Featured listing — 15 days', kind: 'feature', amount: 900, days: 15, ownerId: user.id, email: 'dan@test.local', phone: '254712345678', listingSlug: slug, mode: 'sandbox', status: 'pending', createdAt: new Date().toISOString(), refunds: [], ...extra }; fs.writeFileSync(path.join(DATA, 'payments', id + '.json'), JSON.stringify(p)); fs.mkdirSync(path.join(DATA, 'payment-index'), { recursive: true }); fs.writeFileSync(path.join(DATA, 'payment-index', p.checkoutRequestId + '.json'), JSON.stringify({ id })); };
+    mkPay('AAAAAAAAA1', { checkoutRequestId: 'ws_CO_TEST_0001' });
+    mkPay('AAAAAAAAA2', { checkoutRequestId: 'ws_CO_TEST_0002' });
+    mkPay('AAAAAAAAA3', { checkoutRequestId: 'ws_CO_TEST_0003' });
+    const body = (id, code, amount) => JSON.stringify({ Body: { stkCallback: { CheckoutRequestID: id, ResultCode: code, ResultDesc: code ? 'Request cancelled by user' : 'ok', CallbackMetadata: { Item: [{ Name: 'Amount', Value: amount }, { Name: 'MpesaReceiptNumber', Value: 'TEST123456' }] } } } });
+    const post = (secret, b) => fetch(base + `/api/mpesa/callback/${secret}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: b });
+    check('callback with a wrong secret is refused', (await post('0'.repeat(32), body('ws_CO_TEST_0001', 0, 900))).status === 404);
+    const ok = await post(cbSecret, body('ws_CO_TEST_0001', 0, 900));
+    check('callback acknowledged', ok.status === 200 && (await ok.json()).ResultCode === 0);
+    check('success is not trusted until Safaricom confirms it', readJson(path.join(DATA, 'payments', 'AAAAAAAAA1.json')).status === 'pending');
+    await post(cbSecret, body('ws_CO_TEST_0002', 0, 1));
+    check('a callback with a different amount is ignored', readJson(path.join(DATA, 'payments', 'AAAAAAAAA2.json')).status === 'pending');
+    await post(cbSecret, body('ws_CO_TEST_0003', 1032, 900));
+    const failed = readJson(path.join(DATA, 'payments', 'AAAAAAAAA3.json'));
+    check('a cancelled prompt marks the payment failed', failed.status === 'failed' && /cancelled/i.test(failed.failureReason || ''));
+    check('unknown checkout ids are acknowledged and ignored', (await post(cbSecret, body('ws_CO_UNKNOWN_X', 0, 900))).status === 200);
+  });
+
+  await step('products and subscriptions', async () => {
+    await O.p.goto(base + '/admin/payments', { waitUntil: 'networkidle' });
+    const f = O.p.locator('form', { has: O.p.locator('input[name=price]') }).last();
+    await f.locator('input[name=name]').fill('Dealer plan — 30 days'); await f.locator('select[name=kind]').selectOption('subscription');
+    await f.locator('input[name=price]').fill('5000'); await f.locator('input[name=days]').fill('30');
+    await f.getByRole('button', { name: 'Add product' }).click();
+    await O.p.getByText('Product saved.').waitFor();
+    await M.p.goto(base + '/account', { waitUntil: 'networkidle' });
+    const panel = M.p.locator('section[aria-labelledby=plans-heading]');
+    await panel.locator('select').selectOption({ index: 0 });
+    await panel.getByRole('button', { name: 'Pay with M-Pesa' }).click();
+    await panel.getByRole('button', { name: /Waiting/ }).waitFor();
+    await O.p.goto(base + '/admin/payments?status=pending', { waitUntil: 'networkidle' });
+    const row = O.p.locator('li', { hasText: 'Dealer plan' }).first();
+    await row.locator('summary').click();
+    await row.getByRole('button', { name: 'Simulate: customer paid' }).click();
+    await row.getByText('Paid', { exact: true }).first().waitFor();
+    await M.p.goto(base + '/account', { waitUntil: 'networkidle' });
+    check('paid subscription shows as the current plan', /Current plan: Dealer plan — 30 days until/.test(await M.p.locator('main').innerText()));
+  });
+
+  await step('permissions and export', async () => {
+    const F = await mk(); await F.p.goto(base + '/admin', { waitUntil: 'networkidle' });
+    await F.p.locator('#admin-email').fill('fin@test.local'); await F.p.locator('#admin-password').fill('staff-pass-12345'); await F.p.getByRole('button', { name: 'Sign in' }).click();
+    await F.p.getByRole('heading', { name: 'Leads' }).waitFor().catch(() => undefined);
+    await F.p.goto(base + '/admin/payments', { waitUntil: 'networkidle' });
+    check('finance staff can open payments', (await F.p.getByRole('heading', { name: 'Payments' }).count()) === 1);
+    const csv = await F.c.request.get(base + '/admin/payments/export');
+    check('finance staff can export payments CSV', csv.status() === 200 && (await csv.text()).includes(payId));
+    const S = await mk(); await S.p.goto(base + '/admin', { waitUntil: 'networkidle' });
+    await S.p.locator('#admin-email').fill('sam@test.local'); await S.p.locator('#admin-password').fill('staff-pass-12345'); await S.p.getByRole('button', { name: 'Sign in' }).click();
+    await S.p.getByRole('heading', { name: 'Leads' }).waitFor();
+    await S.p.goto(base + '/admin/payments', { waitUntil: 'networkidle' });
+    check('sales staff are turned away from payments', S.p.url().endsWith('/admin') && (await S.p.getByRole('heading', { name: 'Payments' }).count()) === 0);
+    check('sales staff cannot export payments', (await S.c.request.get(base + '/admin/payments/export')).status() === 401);
+  });
+
+  console.log(results.join('\n'));
+  console.log(errs.length ? 'PAGE ERRORS:\n' + errs.join('\n') : 'no page errors');
+  console.log(`\nPASS ${results.filter((r) => r.startsWith('PASS')).length}  FAIL ${results.filter((r) => r.startsWith('FAIL')).length}`);
+  await browser.close();
+})();
