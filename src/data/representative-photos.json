@@ -1,0 +1,79 @@
+{
+ "Volkswagen|Golf": {
+  "file": "/images/representative/volkswagen-golf.jpg",
+  "author": "JamesYoung8167",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Volkswagen_Golf_VII_Shishi_01_2022-09-06.jpg"
+ },
+ "Subaru|Impreza": {
+  "file": "/images/representative/subaru-impreza.jpg",
+  "author": "EurovisionNim",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:2017_Subaru_Impreza_(GT7)_2.0i-S_hatchback_(2017-07-15)_01.jpg"
+ },
+ "Toyota|Vitz": {
+  "file": "/images/representative/toyota-vitz.jpg",
+  "author": "Tokumeigakarinoaoshima",
+  "license": "CC0",
+  "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "source": "https://commons.wikimedia.org/wiki/File:Toyota_Vitz_1.3F_(XP130)_front.JPG"
+ },
+ "Toyota|Voxy": {
+  "file": "/images/representative/toyota-voxy.jpg",
+  "author": "TTTNIS",
+  "license": "CC0",
+  "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "source": "https://commons.wikimedia.org/wiki/File:2017-2019_Toyota_Voxy_ZS_Kirameki.jpg"
+ },
+ "Mazda|Demio": {
+  "file": "/images/representative/mazda-demio.jpg",
+  "author": "Tokumeigakarinoaoshima",
+  "license": "CC0",
+  "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "source": "https://commons.wikimedia.org/wiki/File:Mazda_DEMIO_XD_(DJ)_front.JPG"
+ },
+ "Nissan|NV200": {
+  "file": "/images/representative/nissan-nv200.jpg",
+  "author": "TTTNIS",
+  "license": "CC0",
+  "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "source": "https://commons.wikimedia.org/wiki/File:Nissan_NV200_Vanette_Premium_GX.jpg"
+ },
+ "Nissan|Note": {
+  "file": "/images/representative/nissan-note.jpg",
+  "author": "TTTNIS",
+  "license": "CC0",
+  "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "source": "https://commons.wikimedia.org/wiki/File:2014-2016_Nissan_Note_X.jpg"
+ },
+ "Toyota|Land Cruiser Prado": {
+  "file": "/images/representative/toyota-land-cruiser-prado.jpg",
+  "author": "EurovisionNim",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:2018_Toyota_Land_Cruiser_Prado_(GDJ150R)_GXL_wagon_(2018-08-06)_01.jpg"
+ },
+ "Toyota|Fortuner": {
+  "file": "/images/representative/toyota-fortuner.jpg",
+  "author": "NZ Car Freak",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:2015_Toyota_Fortuner_(New_Zealand).jpg"
+ },
+ "Toyota|Probox": {
+  "file": "/images/representative/toyota-probox.jpg",
+  "author": "TTTNIS",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "source": "https://commons.wikimedia.org/wiki/File:Toyota_Probox_Van_DX.jpg"
+ },
+ "Toyota|Vellfire": {
+  "file": "/images/representative/toyota-vellfire.jpg",
+  "author": "User3204",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:2015_Toyota_Vellfire_ZA_(pre-facelift).jpg"
+ }
+}

@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowLeftRight, ArrowUpRight, BookmarkCheck, CalendarCheck, Calculator, Check, ExternalLink, HandCoins, Phone, Ship } from "lucide-react";
 import { SNAPSHOT_DATE } from "@/data/vehicles";
 import { getPublicVehicle, getPublishedVehicles, getSimilarCards } from "@/lib/stock/queries";
-import { isFeatured, stockIdOf, vehicleTitle } from "@/lib/stock/types";
+import { isFeatured, isRepresentative, knownColour, stockIdOf, vehicleTitle } from "@/lib/stock/types";
 import { business, siteUrl, whatsappUrl } from "@/lib/site";
 import { formatKES, formatKm, formatNumber } from "@/lib/format";
 import { VehicleGallery } from "@/components/vehicles/VehicleGallery";
@@ -36,10 +36,10 @@ export async function generateMetadata({ params }: PageProps<"/vehicles/[slug]">
   const title = vehicleTitle(v);
   return {
     title,
-    description: `${title} — ${v.colour}, ${v.transmission.toLowerCase()}, ${v.fuel.toLowerCase()}${
+    description: `${title} — ${knownColour(v) ? `${knownColour(v)}, ` : ""}${v.transmission.toLowerCase()}, ${v.fuel.toLowerCase()}${
       v.price ? `, listed at ${formatKES(v.price)}` : ""
     }. Enquire with Maridady Motors, Ridgeways, Nairobi.`,
-    openGraph: { images: [{ url: v.images[0] }] },
+    ...(isRepresentative(v) ? {} : { openGraph: { images: [{ url: v.images[0] }] } }),
   };
 }
 
@@ -70,7 +70,7 @@ export default async function VehiclePage({ params }: PageProps<"/vehicles/[slug
   ];
   const stockId = stockIdOf(v);
   const waMessage = [
-    `Hello Maridady Motors, I'm interested in the ${title} (${v.colour})`,
+    `Hello Maridady Motors, I'm interested in the ${title}${knownColour(v) ? ` (${knownColour(v)})` : ""}`,
     v.price !== null ? ` listed at ${formatKES(v.price)}` : "",
     stockId ? `, stock ID ${stockId}` : "",
     `. ${pageUrl}\nIs it still available?`,
@@ -106,7 +106,7 @@ export default async function VehiclePage({ params }: PageProps<"/vehicles/[slug
 
       <section className="container-luxe grid gap-12 py-10 lg:grid-cols-[1.45fr_1fr] lg:gap-14">
         <div>
-          <VehicleGallery images={v.images} name={title} />
+          <VehicleGallery images={v.images} name={title} credit={isRepresentative(v) ? v.photoCredit : undefined} />
         </div>
 
         <div className="lg:sticky lg:top-28 lg:self-start">
@@ -219,7 +219,7 @@ export default async function VehiclePage({ params }: PageProps<"/vehicles/[slug
             <h2 className="font-display text-4xl">Overview</h2>
             <div className="mt-6 space-y-4 leading-relaxed text-silver">
               <p>
-                {v.year} {v.make} {v.model} in {v.colour.toLowerCase() || "the listed colour"}, with a{" "}
+                {v.year} {v.make} {v.model}{knownColour(v) ? ` in ${knownColour(v)!.toLowerCase()}` : ""}, with a{" "}
                 {v.engineCc ? `${formatNumber(v.engineCc)} cc ` : ""}
                 {v.fuel.toLowerCase()} engine and {v.transmission.toLowerCase()} transmission.
                 {v.seats ? ` It seats ${v.seats}.` : ""} The vehicle is listed as {v.condition.toLowerCase()}

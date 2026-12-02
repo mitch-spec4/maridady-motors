@@ -1,12 +1,14 @@
 "use client";
 
+import type { PhotoCredit } from "@/lib/stock/types";
+
 import Image from "next/image";
 import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronLeft, ChevronRight, Expand, X } from "lucide-react";
 import { cn } from "@/lib/format";
 
-export function VehicleGallery({ images, name }: { images: string[]; name: string }) {
+export function VehicleGallery({ images, name, credit }: { images: string[]; name: string; credit?: PhotoCredit }) {
   const [index, setIndex] = useState(0);
   const [open, setOpen] = useState(false);
   const count = images.length;
@@ -115,7 +117,22 @@ export function VehicleGallery({ images, name }: { images: string[]; name: strin
           ))}
         </ul>
       )}
-      <p className="mt-3 text-xs text-mist">Photographs from the vehicle&apos;s listing on maridadymotors.com.</p>
+      {credit ? (
+        <p className="mt-3 text-xs leading-relaxed text-mist">
+          <span className="font-semibold text-amber-200">Representative photo</span> of this model, not the actual vehicle. Ask the team for
+          photos of this car. Photo:{" "}
+          <a href={credit.source} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-white">
+            {credit.author || "Wikimedia Commons"}
+          </a>
+          ,{" "}
+          <a href={credit.licenseUrl || credit.source} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-white">
+            {credit.license}
+          </a>
+          , via Wikimedia Commons.
+        </p>
+      ) : (
+        <p className="mt-3 text-xs text-mist">Photographs from the vehicle&apos;s listing on maridadymotors.com.</p>
+      )}
 
       <AnimatePresence>
         {open && (

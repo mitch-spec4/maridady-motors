@@ -64,7 +64,9 @@ Set `NEXT_PUBLIC_SITE_URL` to the deployed URL so metadata and the sitemap use a
   - One listing (2021 RAV4) has no fuel type; it is shown as petrol with a note asking buyers to confirm.
   - Body style and seat count are inferred from the model (the old site does not publish them); no equipment list was invented.
   - Condition is "Foreign used" for cars the old site marks as imported from Japan, "Locally used" for Kenyan-registered ones.
-  - **Photos** are not yet included (see "Vehicle photos" below), so listings show the branded "Photos coming soon" image.
+  - **Photos**: until the dealership's own photos are added (see "Vehicle photos" below), each listing shows a freely licensed
+    photo of the same model from Wikimedia Commons, labelled "Representative photo" on the card and credited (photographer and
+    licence) under the gallery. Adding a listing's real photos removes the label automatically.
 - **Payments**: featured listing prices and the M-Pesa paybill are placeholders until Maridady Motors confirms them.
   Both figures were verified on the live Dealers' Corner page. Partner and banner advertising prices are not
   published, so they are marked "Needs confirmation".
@@ -81,8 +83,8 @@ Set `NEXT_PUBLIC_SITE_URL` to the deployed URL so metadata and the sitemap use a
   reviews appear only after the owner approves them.
 - **Trade-in**: the old site links to a trade-in page with no content, so the trade-in process is shown as a proposal to confirm.
 - **Images**: every image comes from the existing Maridady website: vehicle photos, logo, import and finance
-  banners, About Us photos and blog images. None are AI-generated or stock photos. See
-  `public/images/SOURCES.md`.
+  banners, About Us photos and blog images. None are AI-generated. Until the listings' own photos are added, vehicles show labelled, credited model photos from
+  Wikimedia Commons. See `public/images/SOURCES.md`.
 
 ## Backend
 

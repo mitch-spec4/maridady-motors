@@ -1,6 +1,11 @@
 import stock from "@/data/stock.json";
+import representative from "@/data/representative-photos.json";
 import { PLACEHOLDER_IMAGE } from "./validate";
-import type { BodyType, FuelType, Transmission, Vehicle } from "./types";
+import type { BodyType, FuelType, PhotoCredit, Transmission, Vehicle } from "./types";
+
+/** Freely licensed photos of each model (Wikimedia Commons), used until a listing's own photos are added. */
+const modelPhotos = representative as Record<string, PhotoCredit & { file: string }>;
+const creditFor = (p: PhotoCredit): PhotoCredit => ({ author: p.author, license: p.license, licenseUrl: p.licenseUrl, source: p.source });
 
 /**
  * Optional starting listings (src/data/stock.json, photos in public/images/stock/<id>/). Used as the starting point
@@ -47,8 +52,12 @@ function normalise(r: Raw): Vehicle {
     features: r.features,
     notes: r.notes,
     importOffer: r.notes.some((n) => /total landing cost/i.test(n)),
-    // Listings whose photos have not been copied yet show the branded "photos coming soon" card.
-    images: r.photoCount > 0 ? Array.from({ length: r.photoCount }, (_, i) => `/images/stock/${r.id}/${i}.jpg`) : [PLACEHOLDER_IMAGE],
+    // Listings whose photos have not been copied yet show a labelled photo of the model, or the "photos coming soon" card.
+    images:
+      r.photoCount > 0
+        ? Array.from({ length: r.photoCount }, (_, i) => `/images/stock/${r.id}/${i}.jpg`)
+        : [modelPhotos[`${r.make}|${r.model}`]?.file ?? PLACEHOLDER_IMAGE],
+    ...(r.photoCount === 0 && modelPhotos[`${r.make}|${r.model}`] ? { photoCredit: creditFor(modelPhotos[`${r.make}|${r.model}`]) } : {}),
     status: "published",
     source: "maridady",
     listedAt,

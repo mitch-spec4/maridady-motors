@@ -1,6 +1,6 @@
 import type { Post } from "@/data/posts";
 import { allowIndexing, business, siteUrl } from "./site";
-import { vehicleTitle, type Vehicle } from "./stock/types";
+import { isRepresentative, vehicleTitle, type Vehicle } from "./stock/types";
 
 /** Structured data (schema.org). Only facts that are on the page or in the listing are included; nothing is invented. */
 const abs = (path: string) => new URL(path, siteUrl).toString();
@@ -40,11 +40,12 @@ export const vehicleLd = (v: Vehicle) => ({
   model: v.model,
   vehicleModelDate: String(v.year),
   bodyType: v.body,
-  color: v.colour || undefined,
+  color: v.colour && v.colour !== "Not stated" ? v.colour : undefined,
   fuelType: v.fuel,
   vehicleTransmission: v.transmission,
   itemCondition: `https://schema.org/${v.condition === "New" ? "NewCondition" : "UsedCondition"}`,
-  image: v.images.slice(0, 6).map(abs),
+  // A representative model photo is not a picture of this car, so it is not offered as one.
+  ...(isRepresentative(v) ? {} : { image: v.images.slice(0, 6).map(abs) }),
   ...(v.mileage !== null ? { mileageFromOdometer: { "@type": "QuantitativeValue", value: v.mileage, unitCode: "KMT" } } : {}),
   ...(v.engineCc ? { vehicleEngine: { "@type": "EngineSpecification", engineDisplacement: { "@type": "QuantitativeValue", value: v.engineCc, unitCode: "CMQ" } } } : {}),
   ...(v.price !== null ? { offers: { "@type": "Offer", price: v.price, priceCurrency: "KES", availability: `https://schema.org/${availability[v.status]}`, url: abs(`/vehicles/${v.slug}`) } } : {}),
