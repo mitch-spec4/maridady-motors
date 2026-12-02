@@ -1,7 +1,7 @@
 <%- include('../partials/top') %>
 <section class="section"><div class="wrap">
   <%- include('nav') %>
-  <div class="head"><h1><%= R.title %></h1><a class="btn" href="/admin/<%= r %>/new">+ Add</a></div>
+  <div class="head"><h1><%= R.title %></h1><% if (!["users", "leads"].includes(r)) { %><a class="btn" href="/admin/<%= r %>/new">+ Add</a><% } %></div>
   <table class="table">
     <tr><% R.cols.forEach(c => { %><th><%= c %></th><% }) %><th></th></tr>
     <% rows.forEach(row => { %><tr><% R.cols.forEach(c => { %><td><%= row[c] %></td><% }) %><td><a class="link" href="/admin/<%= r %>/<%= row[key] %>">Edit</a></td></tr><% }) %>

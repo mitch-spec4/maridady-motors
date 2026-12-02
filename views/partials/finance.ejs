@@ -1,0 +1,31 @@
+<section class="section soft" id="financing"><div class="wrap">
+  <div class="head reveal"><h2>Finance Options</h2></div>
+    <div class="cards four reveal">
+      <div class="card"><h3>Bank Finance</h3><p>10–30% deposit, repay the balance in up to 60 months. For salaried, business and self-employed clients.</p></div>
+      <div class="card"><h3>SACCO Purchase</h3><p>Save with Maridady SACCO and get up to 50% of the car's value financed, repaid over up to 24 months.</p></div>
+      <div class="card"><h3>Hire Purchase</h3><p>Pay a minimum 50% deposit, drive out your choice car and upgrade easily later via trade-in.</p></div>
+      <div class="card"><h3>Flexi-Pay</h3><p>None of the above fits? We sit down with you and tailor-make a flexible plan.</p></div>
+    </div>
+
+    <div class="calc reveal" id="calculator">
+      <form id="loan">
+        <h3>Car Finance Calculator</h3>
+        <label>Car selling price (KSh)<input type="number" name="price" value="2000000" min="0" step="10000"></label>
+        <label>Deposit (KSh)<input type="number" name="deposit" value="600000" min="0" step="10000"></label>
+        <label>Interest rate per annum
+          <select name="rate"><option>10</option><option>11</option><option>12</option><option>13</option><option selected>14</option><option>15</option><option>16</option><option>17</option><option>18</option><option>19</option><option>20</option><option>21</option><option>22</option><option>23</option><option>24</option><option>25</option></select>
+        </label>
+        <label>Loan period
+          <select name="months"><option value="3">3 Months</option><option value="6">6 Months</option><option value="9">9 Months</option><option value="12">12 Months</option><option value="24">24 Months</option><option value="36" selected>36 Months</option><option value="48">48 Months</option><option value="60">60 Months</option></select>
+        </label>
+      </form>
+      <div class="calc-out">
+        <p>Estimated monthly payment</p>
+        <strong id="monthly">KSh 0</strong>
+        <p id="loan-summary"></p>
+        <ol class="mini-steps"><li>Complete the loan enquiry</li><li>Credential check &amp; approval</li><li>Buy your new vehicle</li></ol>
+        <button type="button" class="btn btn-light" data-open="finance">Apply For Finance</button>
+        <small>Estimate only. Final terms depend on the financier.</small>
+      </div>
+    </div>
+</div></section>
