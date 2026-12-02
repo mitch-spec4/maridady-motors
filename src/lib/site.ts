@@ -40,7 +40,10 @@ export const needsConfirmation = {
  */
 export const allowIndexing = process.env.ALLOW_INDEXING === "true";
 
-export const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+/** Public address for links in metadata, WhatsApp messages and emails. On Vercel it falls back to the production domain. */
+export const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL ??
+  (process.env.NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000");
 
 export type NavItem = { label: string; href: string; description?: string };
 
