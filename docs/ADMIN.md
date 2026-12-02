@@ -33,7 +33,7 @@ Every form (contact, vehicle enquiry, import, sale on behalf, dealer, careers, q
 - **Assigned to** and **Follow up on**: pick a colleague and a date. *Follow-ups due* lists everything due today or earlier (a customer reply sets it to today).
 - **Save internal note**: only staff ever see it.
 - **Message customer**: appears on the customer's tracking page, in their account (if their email matches) and is emailed when email is configured.
-- **Send quote** (import, sale and vehicle leads): amount and terms. The customer accepts or declines on the tracking page; accepting sets the lead to *Approved*.
+- **Send quote** (import, sale, vehicle, trade-in and finance leads): amount and terms (for a trade-in, the valuation offered; for finance, the proposed plan). The customer accepts or declines on the tracking page; accepting sets the lead to *Approved*.
 - **Photos** sent with a sale-on-behalf request are shown on the lead and deleted with it.
 - Customers follow their request at **`/track`** with the reference and the email they used. A signed-in member keeps a request in their account when they made it while signed in, or after tracking it with its reference and email. Having the same email address as someone else's request is never enough, so nobody can read another person's request by registering with their email.
 - Leads and their timeline are deleted automatically `FORMS_RETENTION_DAYS` (default 90) days after the last update; photos sent with a request are deleted that many days after they were uploaded.

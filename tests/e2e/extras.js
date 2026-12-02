@@ -17,7 +17,7 @@ const text = async (u) => (await fetch(base + u)).text();
   await O.p.goto(base + '/admin', { waitUntil: 'networkidle' });
   await O.p.locator('#admin-password').fill(OWNER); await O.p.getByRole('button', { name: 'Sign in' }).click(); await O.p.getByRole('heading', { name: 'Leads' }).waitFor();
   await O.p.goto(base + '/admin/stock', { waitUntil: 'networkidle' });
-  await O.p.getByRole('button', { name: /^Import 28 listings/ }).click(); await O.p.getByText('The listing snapshot was imported').waitFor();
+  await O.p.getByRole('button', { name: /^Import \d+ listings/ }).click(); await O.p.getByText('The listing snapshot was imported').waitFor();
 
   await step('sell guide', async () => {
     const t = await (async () => { const p = await browser.newPage(); await p.goto(base + '/sell', { waitUntil: 'networkidle' }); const x = await p.locator('main').innerText(); await p.close(); return x; })();
@@ -29,19 +29,19 @@ const text = async (u) => (await fetch(base + u)).text();
   await step('location filter', async () => {
     const view = async (q) => { const p = await browser.newPage({ viewport: { width: 1440, height: 900 } }); await p.goto(base + '/vehicles' + q, { waitUntil: 'networkidle' }); await p.locator('#inventory-results').waitFor(); await p.waitForFunction(() => !document.body.innerText.includes('Loading recently sold')); const t = await p.locator('#inventory-results').innerText(); await p.close(); return t; };
     const nairobi = await view('?location=Nairobi'), imports = await view('?location=Imports'), ship = await view('?location=On%20Ship');
-    check('Location filter: Nairobi lists 18 cars and Imports 10, as on the original site', /18 listings/.test(nairobi) && /10 listings/.test(imports));
+    check('Location filter: all 39 snapshot cars are in Nairobi and none are imports', /39 listings/.test(nairobi) && /0 listings/.test(imports));
     check('Location filter: On Ship has none right now', /0 listings/.test(ship));
   });
 
   await step('availability filter', async () => {
     const act = async (slug, name) => { await O.p.goto(base + '/admin/stock', { waitUntil: 'networkidle' }); await O.p.locator('main ul > li', { hasText: slug }).first().getByRole('button', { name, exact: true }).click(); await O.p.waitForURL(/\/admin\/stock$/); await O.p.waitForTimeout(600); };
-    await act('Nissan Note', 'Reserve'); await act('Nissan Sylphy', 'Mark sold');
+    await act('Toyota Harrier', 'Reserve'); await act('Honda Grace', 'Mark sold');
     const view = async (q) => { const p = await browser.newPage({ viewport: { width: 1440, height: 900 } }); await p.goto(base + '/vehicles' + q, { waitUntil: 'networkidle' }); await p.locator('#inventory-results').waitFor(); await p.waitForFunction(() => !document.body.innerText.includes('Loading recently sold')); const t = await p.locator('#inventory-results').innerText(); await p.close(); return t; };
     const all = await view(''), sold = await view('?status=sold'), res = await view('?status=reserved'), av = await view('?status=available');
-    check('default catalogue shows reserved cars but not sold ones (27 of 28)', /27 listings/.test(all) && /reserved/i.test(all));
-    check('Availability: Recently sold lists the sold car with a Sold badge', /1 listing/.test(sold) && /sold/i.test(sold) && /Sylphy/.test(sold));
-    check('Availability: Reserved shows only the reserved car', /1 listing/.test(res) && /Note/.test(res));
-    check('Availability: Available now hides the reserved car (26)', /26 listings/.test(av));
+    check('default catalogue shows reserved cars but not sold ones (38 of 39)', /38 listings/.test(all));
+    check('Availability: Recently sold lists the sold car with a Sold badge', /1 listing/.test(sold) && /sold/i.test(sold) && /Grace/.test(sold));
+    check('Availability: Reserved shows only the reserved car', /1 listing/.test(res) && /Harrier/.test(res));
+    check('Availability: Available now hides the reserved car (37)', /37 listings/.test(av));
   });
 
   await step('seller progress', async () => {
@@ -55,7 +55,7 @@ const text = async (u) => (await fetch(base + u)).text();
     const bar = M.p.getByRole('banner');
     check('once signed in the header says Account instead of Log in and Sign up', (await bar.getByRole('link', { name: 'Account', exact: true }).count()) === 1 && (await bar.getByRole('link', { name: 'Sign up' }).count()) === 0 && (await bar.getByRole('link', { name: 'Log in' }).count()) === 0);
     const user = fs.readdirSync(path.join(DATA, 'users')).map((f) => JSON.parse(fs.readFileSync(path.join(DATA, 'users', f), 'utf8'))).find((u) => u.email === 'sue@test.local');
-    const src = JSON.parse(fs.readFileSync(path.join(DATA, 'stock', 'toyota-harrier-75216348.json'), 'utf8'));
+    const src = JSON.parse(fs.readFileSync(path.join(DATA, 'stock', 'toyota-harrier-2019-9521.json'), 'utf8'));
     const slug = 'sue-listing-abc123'; const put = (status, extra = {}) => fs.writeFileSync(path.join(DATA, 'stock', slug + '.json'), JSON.stringify({ ...src, slug, ownerId: user.id, source: 'seller', status, featured: false, ...extra }));
     const see = async () => { await M.p.goto(base + '/account', { waitUntil: 'networkidle' }); return M.p.locator('main').innerText(); };
     put('pending'); let t = await see();

@@ -17,7 +17,15 @@ const sortOptions = [
   { value: "price-asc", label: "Price: low to high" },
   { value: "price-desc", label: "Price: high to low" },
   { value: "year-desc", label: "Year: newest first" },
+  { value: "mileage-asc", label: "Mileage: lowest first" },
 ] as const;
+
+const mileageOptions = [
+  { value: "30000", label: "Under 30,000 km" },
+  { value: "60000", label: "Under 60,000 km" },
+  { value: "100000", label: "Under 100,000 km" },
+  { value: "150000", label: "Under 150,000 km" },
+];
 
 type Filters = {
   q: string;
@@ -25,6 +33,7 @@ type Filters = {
   model: string;
   price: string;
   year: string;
+  mileage: string;
   transmission: string;
   fuel: string;
   body: string;
@@ -34,7 +43,7 @@ type Filters = {
   page: number;
 };
 
-const filterKeys = ["q", "make", "model", "price", "year", "transmission", "fuel", "body", "status", "location"] as const;
+const filterKeys = ["q", "make", "model", "price", "year", "mileage", "transmission", "fuel", "body", "status", "location"] as const;
 
 function readFilters(params: URLSearchParams): Filters {
   const get = (k: string) => params.get(k) ?? "";
@@ -44,6 +53,7 @@ function readFilters(params: URLSearchParams): Filters {
     model: get("model"),
     price: get("price"),
     year: get("year"),
+    mileage: get("mileage"),
     transmission: get("transmission"),
     fuel: get("fuel"),
     body: get("body"),
@@ -65,6 +75,8 @@ export function applyFilters(list: VehicleCardData[], f: Filters) {
     if (minP !== undefined && v.price !== null && v.price < minP) return false;
     if (maxP !== undefined && v.price !== null && v.price > maxP) return false;
     if (f.year && v.year < Number(f.year)) return false;
+    // Listings without a stated mileage cannot be shown as meeting a mileage limit.
+    if (f.mileage && (v.mileage === null || v.mileage > Number(f.mileage))) return false;
     if (f.transmission && v.transmission !== f.transmission) return false;
     if (f.fuel && v.fuel !== f.fuel) return false;
     if (f.body && v.body !== f.body) return false;
@@ -85,8 +97,12 @@ export function applyFilters(list: VehicleCardData[], f: Filters) {
     case "year-desc":
       sorted.sort((a, b) => b.year - a.year || b.listedAt.localeCompare(a.listedAt));
       break;
+    case "mileage-asc":
+      sorted.sort((a, b) => (a.mileage ?? Infinity) - (b.mileage ?? Infinity));
+      break;
     default:
-      sorted.sort((a, b) => b.listedAt.localeCompare(a.listedAt));
+      // Featured listings stay at the top of the default order, as promised to sellers who pay to feature.
+      sorted.sort((a, b) => Number(b.featured) - Number(a.featured) || b.listedAt.localeCompare(a.listedAt));
   }
   return sorted;
 }
@@ -130,6 +146,7 @@ export function InventoryBrowser({ vehicles }: { vehicles: VehicleCardData[] }) 
     [vehicles, filters.make],
   );
   const presentTransmissions = transmissionOptions.filter((t) => vehicles.some((v) => v.transmission === t));
+  const presentLocations = locationOptions.filter((l) => vehicles.some((v) => v.location?.toLowerCase().includes(l.toLowerCase())));
   const presentFuels = fuelOptions.filter((f) => vehicles.some((v) => v.fuel === f));
   const activeCount = filterKeys.filter((k) => filters[k]).length;
 
@@ -187,12 +204,21 @@ export function InventoryBrowser({ vehicles }: { vehicles: VehicleCardData[] }) 
         placeholder="Any year"
       />
       <Select
-        label="Location"
-        value={filters.location}
-        onChange={(location) => update({ location })}
-        options={locationOptions.map((l) => ({ value: l, label: l }))}
-        placeholder="Anywhere"
+        label="Mileage"
+        value={filters.mileage}
+        onChange={(mileage) => update({ mileage })}
+        options={mileageOptions}
+        placeholder="Any mileage"
       />
+      {(presentLocations.length > 1 || filters.location) && (
+        <Select
+          label="Location"
+          value={filters.location}
+          onChange={(location) => update({ location })}
+          options={(presentLocations.length ? presentLocations : locationOptions).map((l) => ({ value: l, label: l }))}
+          placeholder="Anywhere"
+        />
+      )}
       <Select
         label="Availability"
         value={filters.status}
@@ -242,7 +268,7 @@ export function InventoryBrowser({ vehicles }: { vehicles: VehicleCardData[] }) 
         </div>
       </aside>
 
-      <div id="inventory-results" className="scroll-mt-28">
+      <div id="inventory-results" className="min-w-0 scroll-mt-28">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
           <form
             role="search"
@@ -274,11 +300,11 @@ export function InventoryBrowser({ vehicles }: { vehicles: VehicleCardData[] }) 
               Search
             </button>
           </form>
-          <div className="flex gap-3">
+          <div className="flex min-w-0 gap-3">
             <button
               type="button"
               onClick={() => setPanelOpen(true)}
-              className="inline-flex h-13 items-center gap-2 rounded-full border border-white/15 px-5 text-sm font-semibold lg:hidden"
+              className="inline-flex h-13 shrink-0 items-center gap-2 rounded-full border border-white/15 px-5 text-sm font-semibold lg:hidden"
               aria-controls="filter-panel"
               aria-expanded={panelOpen}
             >
@@ -289,12 +315,12 @@ export function InventoryBrowser({ vehicles }: { vehicles: VehicleCardData[] }) 
                 </span>
               )}
             </button>
-            <label className="relative">
+            <label className="relative min-w-0 flex-1 sm:flex-none">
               <span className="sr-only">Sort by</span>
               <select
                 value={filters.sort}
                 onChange={(e) => update({ sort: e.target.value })}
-                className="h-13 appearance-none rounded-full border border-white/15 bg-charcoal pl-5 pr-10 text-sm font-semibold text-white focus:border-white/40 focus:outline-none"
+                className="h-13 w-full min-w-0 appearance-none truncate rounded-full border border-white/15 bg-charcoal pl-5 pr-10 text-sm font-semibold text-white focus:border-white/40 focus:outline-none"
               >
                 {sortOptions.map((o) => (
                   <option key={o.value} value={o.value}>
@@ -488,6 +514,7 @@ const filterLabels: Record<(typeof filterKeys)[number], string> = {
   model: "Model",
   price: "Price",
   year: "From",
+  mileage: "Mileage",
   transmission: "Transmission",
   fuel: "Fuel",
   body: "Body",
@@ -505,7 +532,11 @@ function ActiveFilters({
   const active = filterKeys.filter((k) => filters[k]);
   if (!active.length) return null;
   const display = (k: (typeof filterKeys)[number]) =>
-    k === "price" ? priceRanges.find((p) => p.value === filters.price)?.label ?? filters.price : filters[k];
+    k === "price"
+      ? priceRanges.find((p) => p.value === filters.price)?.label ?? filters.price
+      : k === "mileage"
+        ? mileageOptions.find((m) => m.value === filters.mileage)?.label ?? filters.mileage
+        : filters[k];
   return (
     <ul className="flex flex-wrap gap-2" aria-label="Active filters">
       {active.map((k) => (

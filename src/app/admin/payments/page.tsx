@@ -17,7 +17,7 @@ export default function PaymentsPage({ searchParams }: PageProps<"/admin/payment
       eyebrow="Revenue"
       title="Payments"
       actions={
-        <a href="/admin/payments/export" className={ghostBtn}>
+        <a href="/admin/payments/export" download className={ghostBtn}>
           <Download aria-hidden className="size-4" /> Export CSV
         </a>
       }

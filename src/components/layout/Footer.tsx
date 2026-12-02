@@ -9,6 +9,7 @@ const services = [
   { label: "All Vehicles", href: "/vehicles" },
   { label: "Import on Behalf", href: "/import-on-behalf" },
   { label: "Sale on Behalf", href: "/sale-on-behalf" },
+  { label: "Trade-in", href: "/trade-in" },
   { label: "Sell your car", href: "/sell" },
   { label: "Car Loan Calculator", href: "/car-loan-calculator" },
   { label: "Saved vehicles", href: "/saved" },

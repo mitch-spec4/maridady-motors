@@ -38,7 +38,7 @@ export default function ContactPage() {
         }
         intro="Speak with the sales team about a vehicle, importation, sale on behalf or bank asset finance."
         image={scenes.pajeroWhite}
-        imageAlt="White Mitsubishi Pajero from a Maridady Motors listing"
+        imageAlt="Mitsubishi Outlander from the Maridady Motors Importers Club"
         crumbs={[{ label: "Home", href: "/" }, { label: "Contact" }]}
       />
 

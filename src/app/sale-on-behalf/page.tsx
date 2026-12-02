@@ -52,7 +52,7 @@ export default function SalePage() {
         }
         intro="Maridady Motors sells vehicles on behalf of their owners. Share your car's details and the team will be in touch to discuss listing it."
         image={scenes.landCruiserBeige}
-        imageAlt="Toyota Land Cruiser ZX from a Maridady Motors listing"
+        imageAlt="A Maridady Motors client handing over keys at the showroom"
         crumbs={[{ label: "Home", href: "/" }, { label: "Sale on behalf" }]}
       >
         <div className="flex flex-wrap gap-3">

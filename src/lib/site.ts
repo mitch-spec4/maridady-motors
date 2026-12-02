@@ -55,6 +55,8 @@ export const primaryNav: NavItem[] = [
 export const serviceNav: NavItem[] = [
   { label: "Import on Behalf", href: "/import-on-behalf", description: "Have a car imported for you" },
   { label: "Sale on Behalf", href: "/sale-on-behalf", description: "Have your car sold for you" },
+  { label: "Trade-in", href: "/trade-in", description: "Put your car's value towards the next one" },
+  { label: "Car Financing", href: "/car-loan-calculator#apply", description: "Bank asset finance and Flexi-Pay" },
   { label: "Importers Club", href: "/importers-club", description: "Invest in imports and earn on every resale" },
   { label: "Smart Cab", href: "/smart-cab", description: "Import to lease a car that works for you" },
   { label: "SACCO", href: "/sacco", description: "Save for your car and get up to 50% financed" },

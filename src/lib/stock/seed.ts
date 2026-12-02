@@ -1,11 +1,12 @@
 import stock from "@/data/stock.json";
+import { PLACEHOLDER_IMAGE } from "./validate";
 import type { BodyType, FuelType, Transmission, Vehicle } from "./types";
 
 /**
  * Optional starting listings (src/data/stock.json, photos in public/images/stock/<id>/). Used as the starting point
- * for live stock (imported once from the admin) and as a read-only fallback until then. Empty: stock is added in the admin.
+ * for live stock (imported once from the admin) and as a read-only fallback until then. Imported from maridadymotors.com on SNAPSHOT_DATE (see scripts in README).
  */
-export const SNAPSHOT_DATE = "2026-11-30";
+export const SNAPSHOT_DATE = "2026-12-02";
 
 type Raw = {
   id: string; sourceUrl: string; location: string; order: number; year: number; make: string; model: string; colour: string;
@@ -15,7 +16,7 @@ type Raw = {
 };
 const listings = stock as Raw[];
 
-const bodyMap: Record<string, BodyType> = { suv: "SUV", sedan: "Saloon", hatchback: "Hatchback", wagon: "Wagon", "pickup truck": "Pickup" };
+const bodyMap: Record<string, BodyType> = { suv: "SUV", sedan: "Saloon", hatchback: "Hatchback", wagon: "Wagon", van: "Van", "pickup truck": "Pickup" };
 const transmissionMap: Record<string, Transmission> = { automatic: "Automatic", "semi-automatic": "Semi-automatic", manual: "Manual" };
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -46,7 +47,8 @@ function normalise(r: Raw): Vehicle {
     features: r.features,
     notes: r.notes,
     importOffer: r.notes.some((n) => /total landing cost/i.test(n)),
-    images: Array.from({ length: r.photoCount }, (_, i) => `/images/stock/${r.id}/${i}.jpg`),
+    // Listings whose photos have not been copied yet show the branded "photos coming soon" card.
+    images: r.photoCount > 0 ? Array.from({ length: r.photoCount }, (_, i) => `/images/stock/${r.id}/${i}.jpg`) : [PLACEHOLDER_IMAGE],
     status: "published",
     source: "maridady",
     listedAt,

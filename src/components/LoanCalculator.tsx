@@ -5,6 +5,7 @@ import { animate, motion, useMotionValue, useTransform } from "framer-motion";
 import { useEffect } from "react";
 import { formatKES, formatNumber } from "@/lib/format";
 import { whatsappUrl } from "@/lib/site";
+import { monthlyRepayment } from "@/lib/finance";
 import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
 
 type Field = {
@@ -23,12 +24,6 @@ const fields: Field[] = [
   { key: "months", label: "Loan duration", min: 6, max: 84, step: 6, suffix: "months" },
 ];
 
-export function monthlyRepayment(principal: number, annualRate: number, months: number) {
-  if (principal <= 0 || months <= 0) return 0;
-  const r = annualRate / 100 / 12;
-  if (r === 0) return principal / months;
-  return (principal * r) / (1 - Math.pow(1 + r, -months));
-}
 
 function AnimatedKES({ value }: { value: number }) {
   const mv = useMotionValue(value);

@@ -23,7 +23,7 @@ export default async function BlogPage() {
         }
         intro="Importation, bank asset finance and car care, from the Maridady Motors blog."
         image={scenes.harrier}
-        imageAlt="Toyota Harrier from a Maridady Motors listing"
+        imageAlt="Toyota RAV4 from the Maridady Motors Importers Club"
         crumbs={[{ label: "Home", href: "/" }, { label: "Journal" }]}
       />
       <section className="py-16 sm:py-24">

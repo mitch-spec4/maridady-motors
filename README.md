@@ -1,6 +1,6 @@
 # Maridady Motors — Premium Website Redesign (Concept)
 
-The new Maridady Motors website (concept for approval), built on the Vozilo Motors design system and adapted to
+The new Maridady Motors website (concept for approval), built on an existing dealership design system and adapted to
 Maridady's business, content, logo and colours. Until Maridady Motors approves it, it asks search engines not to index it.
 
 ## Stack
@@ -26,14 +26,15 @@ Set `NEXT_PUBLIC_SITE_URL` to the deployed URL so metadata and the sitemap use a
 
 | Route | Purpose |
 | --- | --- |
-| `/` | Hero with quick search, featured vehicles, categories, recent arrivals, import, sale on behalf, why Maridady, partners, journal, contact |
+| `/` | Hero with quick search and live stock count, dealership introduction with key figures, featured vehicles, services (imports, financing, trade-ins, selling), categories, makes, recent arrivals, import, sell or trade in, #NewestOwners client deliveries and approved reviews, partners, journal, contact |
 | `/about` | Who we are, what we do, mission, vision and values from the existing About Us page |
-| `/vehicles` | Searchable inventory: make, model, price, year, body, transmission and fuel filters, sorting and pagination (state kept in the URL) |
-| `/vehicles/[slug]` | Gallery with full-screen lightbox, price, specifications, features, listing notes, enquiry form, WhatsApp enquiry, similar vehicles |
+| `/vehicles` | Searchable inventory: make, model, price, year, mileage, body, transmission and fuel filters, sorting (incl. lowest mileage) and pagination (state kept in the URL) |
+| `/vehicles/[slug]` | Gallery with full-screen lightbox, price and illustrative monthly payment, stock ID, specifications, listing notes, enquiry form, WhatsApp enquiry (vehicle, price, stock ID and link), apply for finance, trade in, similar vehicles, loading skeleton |
+| `/trade-in` | Trade-in benefits, proposed process and a valuation form with photos; opened from a vehicle page it is linked to that car |
 | `/import-on-behalf` | The four-step importation process, current import offers and an import enquiry form |
 | `/sale-on-behalf` | Service explanation, benefits, proposed process and a vehicle submission form |
 | `/partners` | Partner benefits, posting information and dealer registration |
-| `/car-loan-calculator` | Repayment calculator plus bank asset finance requirements and procedure |
+| `/car-loan-calculator` | Finance highlights, repayment calculator, finance application (bank asset finance or Flexi-Pay; prefilled from a vehicle page), bank requirements and procedure |
 | `/blog`, `/blog/[slug]` | The six existing blog articles with a category filter and article layout |
 | `/account`, `/account/listings/new`, `/account/listings/[slug]/edit` | Dealer and private-seller accounts: sign up, post and edit vehicles with photo upload, mark sold, delete listings or the whole account |
 | `/search` | Search results for vehicles, articles and pages (also reachable from the header search box) |
@@ -50,8 +51,14 @@ Set `NEXT_PUBLIC_SITE_URL` to the deployed URL so metadata and the sitemap use a
 
 - **Business information** (`src/lib/site.ts`): taken from the live site. Inconsistent details, such as the
   second dealer phone number, are kept in `needsConfirmation` and shown with a label.
-- **Vehicles**: live stock is kept in the private store (`src/lib/stock`). The site starts with no stock; add vehicles
-  (with photos) in `/admin/stock`. Sections that list cars stay hidden until there is stock.
+- **Vehicles**: `src/data/stock.json` is a snapshot of the 39 listings on maridadymotors.com (2 December 2026): make, model,
+  year, price, mileage, fuel, transmission, engine, colour, duty, drive type and stock ID, in the site's own order. It is served
+  read-only until the owner imports it into live storage from `/admin/stock`. Honesty rules for the snapshot:
+  - Mileage figures under 1,000 km on the old site (e.g. "85") are clearly placeholders and are shown as "Not stated".
+  - One listing (2021 RAV4) has no fuel type; it is shown as petrol with a note asking buyers to confirm.
+  - Body style and seat count are inferred from the model (the old site does not publish them); no equipment list was invented.
+  - Condition is "Foreign used" for cars the old site marks as imported from Japan, "Locally used" for Kenyan-registered ones.
+  - **Photos** are not yet included (see "Vehicle photos" below), so listings show the branded "Photos coming soon" image.
 - **Payments**: featured listing prices and the M-Pesa paybill are placeholders until Maridady Motors confirms them.
   Both figures were verified on the live Dealers' Corner page. Partner and banner advertising prices are not
   published, so they are marked "Needs confirmation".
@@ -63,13 +70,17 @@ Set `NEXT_PUBLIC_SITE_URL` to the deployed URL so metadata and the sitemap use a
   dealers in Kenya" were left out.
 - **Forms**: see "Backend" below. In the default demo mode, visitors are told plainly that their enquiry is
   kept in the site owner's private inbox and was **not** sent to Maridady Motors.
+- **Client deliveries**: the six #NewestOwners stories in `src/data/deliveries.ts` are the "Reviews" carousel from the
+  maridadymotors.com home page, paired with the matching photographs. No testimonials were written for the redesign; visitor
+  reviews appear only after the owner approves them.
+- **Trade-in**: the old site links to a trade-in page with no content, so the trade-in process is shown as a proposal to confirm.
 - **Images**: every image comes from the existing Maridady website: vehicle photos, logo, import and finance
   banners, About Us photos and blog images. None are AI-generated or stock photos. See
   `public/images/SOURCES.md`.
 
 ## Backend
 
-All forms (contact, vehicle enquiry, import, sale on behalf with photos, dealer registration, careers, quick enquiry, call-back, review) post to `POST /api/enquiries`. Each enquiry also becomes a lead in the CRM.
+All forms (contact, vehicle enquiry, import, sale on behalf with photos, trade-in with photos, finance application, dealer registration, careers, quick enquiry, call-back, review) post to `POST /api/enquiries`. Trade-in and finance requests started from a vehicle page are linked to that listing. Each enquiry also becomes a lead in the CRM.
 
 - **Validation**: the same rules (`src/lib/forms/validate.ts`) run in the browser and again on the server. The server
   accepts only the fields each form defines, enforces select options, number ranges and length limits, and checks a
@@ -106,6 +117,14 @@ All forms (contact, vehicle enquiry, import, sale on behalf with photos, dealer 
 
 Changing any variable needs a redeploy. Forms wording is decided at build time, so `FORMS_DELIVERY` must be changed
 together with a redeploy.
+
+## Vehicle photos
+
+The old site blocks image requests that do not come from its own pages (hotlink protection), so the snapshot's photos were
+not downloaded. To add them, either upload photos per listing in `/admin/stock` after importing the snapshot, or, with
+Maridady's permission, copy each listing's gallery into `public/images/stock/<listing id>/0.jpg, 1.jpg, …` and set
+`photoCount` for that listing in `src/data/stock.json`. Cards, galleries, search results and category tiles then use them
+automatically (resize to 1600 px wide first).
 
 ## Search, enquiry and saved vehicles
 

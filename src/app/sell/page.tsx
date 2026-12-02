@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { Check } from "lucide-react";
 import { scenes } from "@/data/vehicles";
@@ -35,7 +36,7 @@ export default function SellPage() {
         }
         intro="Post it yourself for free and follow its progress, or let the team present it for you."
         image={scenes.prestige}
-        imageAlt="Toyota Land Cruiser Prado from a Maridady Motors listing"
+        imageAlt="Mercedes-Benz S-Class from the Maridady Motors Importers Club"
         crumbs={[{ label: "Home", href: "/" }, { label: "Sell your car" }]}
       />
       <section className="container-luxe py-16 sm:py-24">
@@ -84,13 +85,13 @@ export default function SellPage() {
         </div>
         <Notice className="mt-14 max-w-3xl" title="On this concept site">
           Listings appear on this independent site only, not on maridadymotors.com, and are reviewed by the site owner first. See the{" "}
-          <a href="/terms" className="underline underline-offset-4">
+          <Link href="/terms" className="underline underline-offset-4">
             terms
-          </a>{" "}
+          </Link>{" "}
           and{" "}
-          <a href="/privacy" className="underline underline-offset-4">
+          <Link href="/privacy" className="underline underline-offset-4">
             privacy notice
-          </a>
+          </Link>
           .
         </Notice>
       </section>

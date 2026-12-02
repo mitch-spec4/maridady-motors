@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Check, ExternalLink, Phone } from "lucide-react";
+import { ArrowLeft, ArrowLeftRight, ArrowUpRight, Calculator, Check, ExternalLink, Phone } from "lucide-react";
 import { SNAPSHOT_DATE } from "@/data/vehicles";
 import { getPublicVehicle, getPublishedVehicles, getSimilarCards } from "@/lib/stock/queries";
 import { isFeatured, vehicleTitle } from "@/lib/stock/types";
@@ -22,6 +22,7 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { breadcrumbLd, vehicleLd } from "@/lib/seo";
 import { Notice } from "@/components/ui/Notice";
 import { formatDate } from "@/lib/format";
+import { ESTIMATE, estimateMonthly } from "@/lib/finance";
 
 export async function generateStaticParams() {
   const slugs = (await getPublishedVehicles()).map((v) => ({ slug: v.slug }));
@@ -67,7 +68,16 @@ export default async function VehiclePage({ params }: PageProps<"/vehicles/[slug
     ...(v.location ? ([["Location", v.location]] as [string, string][]) : []),
     ["Listed by", v.source === "maridady" ? "Maridady Motors (imported listing)" : v.source === "dealer" ? "Dealer" : "Private seller"],
   ];
-  const waMessage = `Hello Maridady Motors, I'm interested in the ${title} (${v.colour}) listed on your website: ${pageUrl}. Is it still available?`;
+  const stockId = v.notes.map((n) => /^Stock ID (\S+)/.exec(n)?.[1]).find(Boolean);
+  const waMessage = [
+    `Hello Maridady Motors, I'm interested in the ${title} (${v.colour})`,
+    v.price !== null ? ` listed at ${formatKES(v.price)}` : "",
+    stockId ? `, stock ID ${stockId}` : "",
+    `. ${pageUrl}\nIs it still available?`,
+  ].join("");
+  const monthly = v.price ? estimateMonthly(v.price) : null;
+  const financeHref = `/car-loan-calculator?vehicle=${encodeURIComponent(v.slug)}#apply`;
+  const tradeInHref = `/trade-in?vehicle=${encodeURIComponent(v.slug)}#trade-in-form`;
 
   return (
     <>
@@ -111,6 +121,7 @@ export default async function VehiclePage({ params }: PageProps<"/vehicles/[slug
           </div>
           <p className="eyebrow mt-6 text-mist">
             {v.year} · {v.make}
+            {stockId && <span className="ml-3 text-silver">· Stock {stockId}</span>}
           </p>
           <h1 className="mt-3 font-display text-5xl leading-[1.02] tracking-tight sm:text-6xl">{v.model}</h1>
 
@@ -122,6 +133,14 @@ export default async function VehiclePage({ params }: PageProps<"/vehicles/[slug
             {v.previousPrice && (
               <p className="mt-2 text-sm text-mist">
                 Previously <span className="line-through">{formatKES(v.previousPrice)}</span>
+              </p>
+            )}
+            {monthly && !sold && (
+              <p className="mt-3 text-sm text-silver">
+                Or about <span className="font-semibold text-white">{formatKES(Math.round(monthly / 100) * 100)}/month</span>{" "}
+                <span className="text-mist">
+                  with a {ESTIMATE.deposit * 100}% deposit over {ESTIMATE.months} months at {ESTIMATE.rate}% p.a. (illustrative)
+                </span>
               </p>
             )}
             <p className="mt-4 text-xs leading-relaxed text-mist">
@@ -156,11 +175,29 @@ export default async function VehiclePage({ params }: PageProps<"/vehicles/[slug
             </div>
           )}
           {!sold && (
+            <ul className="mt-4 grid gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 text-sm sm:grid-cols-2">
+              <li className="bg-ink">
+                <Link href={financeHref} className="group flex items-center gap-3 px-5 py-4 transition-colors hover:bg-white/[0.04]">
+                  <Calculator aria-hidden className="size-4 text-brand-orange-light" />
+                  <span className="font-semibold">Apply for finance</span>
+                  <ArrowUpRight aria-hidden className="ml-auto size-4 text-mist transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                </Link>
+              </li>
+              <li className="bg-ink">
+                <Link href={tradeInHref} className="group flex items-center gap-3 px-5 py-4 transition-colors hover:bg-white/[0.04]">
+                  <ArrowLeftRight aria-hidden className="size-4 text-brand-orange-light" />
+                  <span className="font-semibold">Trade in your car</span>
+                  <ArrowUpRight aria-hidden className="ml-auto size-4 text-mist transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                </Link>
+              </li>
+            </ul>
+          )}
+          {!sold && (
             <a
               href="#enquire"
               className="mt-4 inline-flex text-sm font-semibold text-silver underline-offset-4 hover:text-white hover:underline"
             >
-              Or send an enquiry form
+              Book a test drive or make an offer
             </a>
           )}
           <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6">

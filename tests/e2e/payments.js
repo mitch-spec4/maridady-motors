@@ -26,7 +26,7 @@ const readJson = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
   await O.p.getByRole('button', { name: 'Sign in' }).click();
   await O.p.getByRole('heading', { name: 'Leads' }).waitFor();
   await O.p.goto(base + '/admin/stock', { waitUntil: 'networkidle' });
-  if (await O.p.getByRole('button', { name: /^Import 28 listings/ }).count()) { await O.p.getByRole('button', { name: /^Import 28 listings/ }).click(); await O.p.getByText('The listing snapshot was imported').waitFor(); }
+  if (await O.p.getByRole('button', { name: /^Import \d+ listings/ }).count()) { await O.p.getByRole('button', { name: /^Import \d+ listings/ }).click(); await O.p.getByText('The listing snapshot was imported').waitFor(); }
   await O.p.goto(base + '/admin/staff', { waitUntil: 'networkidle' });
   for (const [name, email, role] of [['Fin Finance', 'fin@test.local', 'finance'], ['Sam Sales', 'sam@test.local', 'sales']]) {
     const f = O.p.locator('form', { has: O.p.locator('input[placeholder^="Initial"]') });
@@ -47,12 +47,12 @@ const readJson = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
   await M.p.getByRole('heading', { name: /Hello, Dealer/ }).waitFor();
   const user = fs.readdirSync(path.join(DATA, 'users')).map((f) => readJson(path.join(DATA, 'users', f))).find((u) => u.email === 'dan@test.local');
   const slug = 'dan-live-listing-abc123';
-  const src = readJson(path.join(DATA, 'stock', 'nissan-sylphy-43218657.json'));
+  const src = readJson(path.join(DATA, 'stock', 'honda-grace-2019-9546.json'));
   fs.writeFileSync(path.join(DATA, 'stock', slug + '.json'), JSON.stringify({ ...src, slug, ownerId: user.id, source: 'dealer', status: 'published', featured: false, featuredUntil: undefined }));
   await O.p.goto(base + '/admin/stock', { waitUntil: 'networkidle' }); // refresh caches via an admin action below
-  await O.p.locator('li', { hasText: 'Sylphy' }).filter({ hasText: 'Dealer' }).first().getByRole('button', { name: 'Reserve' }).click();
+  await O.p.locator('li', { hasText: 'Grace' }).filter({ hasText: 'Dealer' }).first().getByRole('button', { name: 'Reserve' }).click();
   await O.p.waitForURL(/\/admin\/stock$/);
-  await O.p.locator('li', { hasText: 'Sylphy' }).filter({ hasText: 'Dealer' }).first().getByRole('button', { name: 'Make available' }).click();
+  await O.p.locator('li', { hasText: 'Grace' }).filter({ hasText: 'Dealer' }).first().getByRole('button', { name: 'Make available' }).click();
   await O.p.waitForURL(/\/admin\/stock$/);
 
   let payId = '';

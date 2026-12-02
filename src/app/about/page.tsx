@@ -107,7 +107,7 @@ export default function AboutPage() {
             <p className="eyebrow text-mist">Our mission</p>
             <p className="mt-6 font-display text-3xl leading-snug">
               To deliver high quality cars and auto solutions at the lowest prices possible, while creating a win-for-all
-              business that improves people's lives.
+              business that improves people&apos;s lives.
             </p>
           </Reveal>
           <Reveal delay={0.16} className="rounded-[1.5rem] border border-white/10 bg-ink p-8 sm:p-10">

@@ -40,7 +40,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/subsc
             {n("confirmed")} confirmed · {n("pending")} pending · {n("unsubscribed")} unsubscribed
           </p>
         </div>
-        <a href="/admin/subscribers/export" className="inline-flex items-center gap-2 rounded-full border border-white/20 px-5 py-3 text-sm font-semibold hover:border-white">
+        <a href="/admin/subscribers/export" download className="inline-flex items-center gap-2 rounded-full border border-white/20 px-5 py-3 text-sm font-semibold hover:border-white">
           <Download aria-hidden className="size-4" /> Export confirmed (CSV)
         </a>
       </div>

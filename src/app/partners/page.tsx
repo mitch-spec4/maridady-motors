@@ -43,7 +43,7 @@ export default function PartnersPage() {
         }
         intro="As a partner you enjoy a range of benefits, from unlimited postings to being listed as an importer on behalf of customers."
         image={scenes.wheel}
-        imageAlt="Alloy wheel of a Toyota Land Cruiser from a Maridady Motors listing"
+        imageAlt="A Maridady Motors handover at the showroom"
         crumbs={[{ label: "Home", href: "/" }, { label: "Dealers" }, { label: "Partners" }]}
       >
         <div className="flex flex-wrap gap-3">
