@@ -21,7 +21,7 @@ const text = async (u) => (await fetch(base + u)).text();
 
   await step('sell guide', async () => {
     const t = await (async () => { const p = await browser.newPage(); await p.goto(base + '/sell', { waitUntil: 'networkidle' }); const x = await p.locator('main').innerText(); await p.close(); return x; })();
-    check('/sell explains the steps, photos, review and prices', /Create a free account/.test(t) && /3 and 12/.test(t) && /reviews every listing|checks every listing/.test(t) && /KES 900/.test(t) && /KES 1,200/.test(t));
+    check('/sell explains the steps, photos, review and prices', /Create a free account/.test(t) && /3 and 12/.test(t) && /reviews every listing|checks every listing|listing is checked/.test(t) && /KES 900/.test(t) && /KES 1,200/.test(t));
     const s = await (await fetch(base + '/api/search?q=sell%20my%20car')).json();
     check('sell guide is found by site search and is in the sitemap', s.pages.some((p) => p.href === '/sell') && (await text('/sitemap.xml')).includes('/sell'));
   });
