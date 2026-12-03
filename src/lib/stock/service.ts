@@ -21,7 +21,7 @@ export function newSlug(f: Pick<ListingFields, "year" | "make" | "model">) {
 
 export async function createListing(
   fields: ListingFields,
-  meta: { source: ListingSource; ownerId?: string; status: ListingStatus; featured?: boolean; importOffer?: boolean },
+  meta: { source: ListingSource; ownerId?: string; status: ListingStatus; featured?: boolean; importOffer?: boolean; listingFee?: Vehicle["listingFee"] },
 ) {
   const now = new Date().toISOString();
   const v: Vehicle = {
@@ -34,6 +34,7 @@ export async function createListing(
     source: meta.source,
     ownerId: meta.ownerId,
     featured: meta.featured ?? false,
+    ...(meta.listingFee ? { listingFee: meta.listingFee } : {}),
     listedAt: now,
     updatedAt: now,
   };

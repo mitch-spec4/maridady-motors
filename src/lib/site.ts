@@ -15,6 +15,8 @@ export const business = {
     accountNumber: "Your phone number",
     featured30Days: 1200,
     featured15Days: 900,
+    /** Starting listing fee for members posting a vehicle. The owner sets the real price (or switches it off) in Admin → Payments. */
+    listingFee: 500,
   },
 } as const;
 

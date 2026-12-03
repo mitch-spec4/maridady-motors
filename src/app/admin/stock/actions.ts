@@ -3,13 +3,14 @@
 import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { requirePerm } from "@/lib/admin/session";
-import { audit } from "@/lib/audit";
+import { actorName, audit } from "@/lib/audit";
+import { listingFeeProduct } from "@/lib/payments/store";
 import { parseCsv } from "@/lib/csv";
 import { notify } from "@/lib/notify";
-import { importSnapshot, isInitialised, readStock } from "@/lib/stock/store";
+import { importSnapshot, isInitialised, readStock, writeStock } from "@/lib/stock/store";
 import { createListing, eraseListing, setStatus, updateListing } from "@/lib/stock/service";
 import { echoValues, parseListing, PLACEHOLDER_IMAGE } from "@/lib/stock/validate";
-import { vehicleTitle, type ListingStatus } from "@/lib/stock/types";
+import { feeDue, vehicleTitle, type ListingStatus } from "@/lib/stock/types";
 import type { ListingState } from "@/components/stock/ListingForm";
 
 const STATUSES: ListingStatus[] = ["pending", "published", "reserved", "rejected", "sold"];
@@ -34,7 +35,10 @@ export async function adminSaveListingAction(slug: string | null, _prev: Listing
   if (slug) {
     const existing = await readStock(slug);
     if (!existing) return { message: "That listing could not be found." };
-    await updateListing(existing, fields, patch);
+    // Publishing a listing whose fee is unpaid from this form waives the fee, and says so in the activity log.
+    const waive = status !== "pending" && status !== "rejected" && feeDue(existing, (await listingFeeProduct()).active);
+    await updateListing(existing, fields, waive ? { ...patch, listingFee: { status: "waived", by: actorName(admin), at: new Date().toISOString() } } : patch);
+    if (waive) await audit(admin, "Waived listing fee", vehicleTitle(existing));
     await audit(admin, "Edited listing", vehicleTitle(existing), `${existing.status} → ${status}`);
   } else {
     const v = await createListing(fields, { source: "maridady", ...patch });
@@ -54,6 +58,10 @@ const verdict: Partial<Record<ListingStatus, string>> = {
 export async function setStatusAction(fd: FormData) {
   const admin = await requirePerm("stock");
   const status = str(fd, "status") as ListingStatus;
+  if (status === "published") {
+    const v = await readStock(str(fd, "slug"));
+    if (v && feeDue(v, (await listingFeeProduct()).active)) redirect("/admin/stock?fee=unpaid");
+  }
   if (STATUSES.includes(status)) {
     const reason = status === "rejected" ? str(fd, "reason").slice(0, 300) || undefined : undefined;
     const v = await setStatus(str(fd, "slug"), status, status === "rejected" ? { rejectionReason: reason } : {});
@@ -61,6 +69,20 @@ export async function setStatusAction(fd: FormData) {
       await audit(admin, `Marked listing ${status}`, vehicleTitle(v), reason ?? "");
       if (verdict[status]) await notify(v.ownerId, `Your listing ${vehicleTitle(v)} ${verdict[status]}${reason ? `: ${reason}` : "."}`, "/account");
     }
+    updateTag("stock");
+  }
+  redirect("/admin/stock");
+}
+
+/** Lets a member's listing be approved without its listing fee (for example paid in cash, or a goodwill gesture). */
+export async function waiveFeeAction(fd: FormData) {
+  const admin = await requirePerm("stock");
+  const v = await readStock(str(fd, "slug"));
+  if (v?.listingFee?.status === "unpaid") {
+    const now = new Date().toISOString();
+    await writeStock({ ...v, listingFee: { status: "waived", by: actorName(admin), at: now }, updatedAt: now });
+    await audit(admin, "Waived listing fee", vehicleTitle(v));
+    await notify(v.ownerId, `The listing fee for ${vehicleTitle(v)} was waived. Your listing is now waiting for review.`, "/account");
     updateTag("stock");
   }
   redirect("/admin/stock");

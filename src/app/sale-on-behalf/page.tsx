@@ -71,7 +71,7 @@ export default async function SalePage() {
           <SectionHeading
             eyebrow="Why sell through a dealer"
             title="Less hassle, better presentation"
-            intro="The live Maridady website advertises that you can sell your car for free. Featured placement is available at an extra cost."
+            intro="Hand the car to the team and they present it to buyers for you, or post it yourself from your account."
           />
           <ul className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {benefits.map((b, i) => (

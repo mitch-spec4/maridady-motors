@@ -1,9 +1,11 @@
 "use server";
 
+import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { requirePerm } from "@/lib/admin/session";
 import { actorName, audit } from "@/lib/audit";
-import { applyPayment, completePayment, failPayment, getPayment, isBuiltIn, listProducts, reconcile, refundedTotal, savePayment, saveProduct, type ProductKind } from "@/lib/payments/store";
+import { applyPayment, completePayment, failPayment, getPayment, isBuiltIn, listingFeeProduct, listProducts, reconcile, refundedTotal, savePayment, saveProduct, type ProductKind } from "@/lib/payments/store";
+import { recordPayout, removePayout } from "@/lib/payments/share";
 import { notify } from "@/lib/notify";
 
 const str = (fd: FormData, k: string) => (typeof fd.get(k) === "string" ? (fd.get(k) as string).trim() : "");
@@ -99,4 +101,34 @@ export async function toggleProductAction(fd: FormData) {
     await audit(admin, p.active ? "Switched product off" : "Switched product on", p.id);
   }
   back();
+}
+
+/** The fee members pay to post a vehicle. Switching it off lets every new listing go straight for review. */
+export async function saveListingFeeAction(fd: FormData) {
+  const admin = await requirePerm("payments");
+  const price = Number(str(fd, "price").replace(/[,\s]/g, ""));
+  if (!Number.isInteger(price) || price < 1 || price > 1_000_000) back("Enter a listing fee between KES 1 and KES 1,000,000.");
+  const active = fd.get("active") === "on";
+  await saveProduct({ ...(await listingFeeProduct()), price, active });
+  updateTag("products");
+  await audit(admin, "Set listing fee", "Listing fee", `KES ${price} · ${active ? "on" : "off"}`);
+  back("Listing fee saved.");
+}
+
+/** Records money paid to the website developer from their share (the payment itself is made outside this site). */
+export async function recordPayoutAction(fd: FormData) {
+  const admin = await requirePerm("payments");
+  const amount = Number(str(fd, "amount").replace(/[,\s]/g, ""));
+  if (!Number.isInteger(amount) || amount < 1 || amount > 100_000_000) back("Enter the amount paid to the developer in KES.");
+  const p = await recordPayout({ by: actorName(admin), amount, reference: str(fd, "reference").slice(0, 60), note: str(fd, "note").slice(0, 200) });
+  await audit(admin, "Recorded developer payout", p.id, `KES ${amount}`);
+  back("Payout recorded.");
+}
+
+export async function removePayoutAction(fd: FormData) {
+  const admin = await requirePerm("payments");
+  const id = str(fd, "id");
+  await removePayout(id);
+  await audit(admin, "Removed developer payout", id);
+  back("Payout removed.");
 }

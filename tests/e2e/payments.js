@@ -1,4 +1,4 @@
-// Payments: simulated M-Pesa flow, receipts, refunds, callback safety, products, subscriptions.
+// Payments: simulated M-Pesa flow, receipts, refunds, callback safety, listing fee, products, subscriptions, developer share.
 const { chromium } = require('playwright');
 const crypto = require('crypto');
 const fs = require('fs');
@@ -149,6 +149,77 @@ const readJson = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
     check('unknown checkout ids are acknowledged and ignored', (await post(cbSecret, body('ws_CO_UNKNOWN_X', 0, 900))).status === 200);
   });
 
+  const IMG = path.join(__dirname, 'fixtures');
+  const p2 = path.join(require('os').tmpdir(), 'vz-fee-p2.jpg');
+  fs.copyFileSync(path.join(IMG, 'p0.jpg'), p2);
+  const stockFor = (model) => fs.readdirSync(path.join(DATA, 'stock')).map((f) => readJson(path.join(DATA, 'stock', f))).find((v) => v.ownerId === user.id && v.model === model);
+  async function postListing(p, model, submit) {
+    await p.goto(base + '/account/listings/new', { waitUntil: 'networkidle' });
+    const f = p.locator('main form').first();
+    await f.locator('#f-make').fill('Toyota'); await f.locator('#f-model').fill(model); await f.locator('#f-year').fill('2018'); await f.locator('#f-price').fill('2450000');
+    for (const [n, v] of [['transmission', 'Automatic'], ['fuel', 'Petrol'], ['body', 'SUV'], ['condition', 'Foreign used']]) await f.locator(`#f-${n}`).selectOption(v);
+    await f.locator('input[type=file]').setInputFiles([path.join(IMG, 'p0.jpg'), path.join(IMG, 'p1.jpg'), p2]);
+    await p.waitForFunction(() => JSON.parse(document.querySelector('input[name=images]').value).length === 3, null, { timeout: 30000 });
+    await f.getByRole('button', { name: submit }).click();
+  }
+
+  await step('listing fee', async () => {
+    await O.p.goto(base + '/admin/payments', { waitUntil: 'networkidle' });
+    const feeForm = O.p.locator('form', { has: O.p.getByRole('button', { name: 'Save listing fee' }) });
+    check('listing fee starts at KES 500 and is switched on', (await feeForm.locator('input[name=price]').inputValue()) === '500' && (await feeForm.locator('input[name=active]').isChecked()));
+    await feeForm.locator('input[name=price]').fill('750');
+    await feeForm.getByRole('button', { name: 'Save listing fee' }).click();
+    await O.p.getByText('Listing fee saved.').waitFor();
+    const sell = await (await fetch(base + '/sell')).text();
+    check('sell page states the new listing fee', sell.includes('KES 750') && sell.includes('Pay the listing fee'));
+
+    await postListing(M.p, 'Harrier FeeTest', 'Continue to payment');
+    await M.p.waitForURL(/\/account\/listings\/[^/]+\/pay$/);
+    await M.p.getByRole('button', { name: 'Pay KES 750 with M-Pesa' }).waitFor();
+    const t = await M.p.locator('main').innerText();
+    check('member is asked to pay KES 750 before review', /Pay the listing fee/.test(t) && /KES 750/.test(t));
+    const v = stockFor('Harrier FeeTest');
+    check('new listing waits for its fee', Boolean(v && v.status === 'pending' && v.listingFee && v.listingFee.status === 'unpaid'), JSON.stringify(v && v.listingFee));
+
+    await O.p.goto(base + '/admin/stock?status=pending', { waitUntil: 'networkidle' });
+    const row = O.p.locator('li', { hasText: 'Harrier FeeTest' });
+    check('stock shows the fee is unpaid and offers no Approve', /Listing fee not paid/i.test(await row.innerText()) && (await row.getByRole('button', { name: 'Approve' }).count()) === 0);
+    const bad = await M.c.request.post(base + '/api/payments', { headers: { 'Content-Type': 'application/json' }, data: { productId: 'listing-fee', phone: '0712345678', slug } });
+    check('a fee cannot be paid for a listing that has nothing to pay', bad.status() === 422);
+
+    await M.p.getByRole('button', { name: 'Pay KES 750 with M-Pesa' }).click();
+    await M.p.getByRole('button', { name: /Waiting for your payment/ }).waitFor();
+    const pay = fs.readdirSync(path.join(DATA, 'payments')).map((f) => readJson(path.join(DATA, 'payments', f))).find((x) => x.kind === 'listing');
+    check('listing fee payment stored for KES 750 with the 10% share rate', Boolean(pay && pay.amount === 750 && pay.listingSlug === v.slug && pay.sharePercent === 10 && pay.status === 'pending'));
+    await O.p.goto(base + '/admin/payments?status=pending', { waitUntil: 'networkidle' });
+    const prow = O.p.locator('li', { hasText: pay.id });
+    await prow.locator('summary').click();
+    await prow.getByRole('button', { name: 'Simulate: customer paid' }).click();
+    await prow.getByText('Paid', { exact: true }).first().waitFor();
+    await M.p.getByText('Your listing is now waiting for review.').waitFor({ timeout: 15000 });
+    const after = stockFor('Harrier FeeTest');
+    check('paying the fee sends the listing for review', after.listingFee.status === 'paid' && after.listingFee.paymentId === pay.id && after.status === 'pending');
+    await O.p.goto(base + '/admin/stock?status=pending', { waitUntil: 'networkidle' });
+    const row2 = O.p.locator('li', { hasText: 'Harrier FeeTest' });
+    check('staff can approve once the fee is paid', /Fee paid/i.test(await row2.innerText()) && (await row2.getByRole('button', { name: 'Approve' }).count()) === 1);
+    await O.p.goto(base + '/admin/payments', { waitUntil: 'networkidle' });
+    const prow2 = O.p.locator('li', { hasText: pay.id });
+    await prow2.locator('summary').click();
+    check('the payment shows the developer share (10% of 750)', /Developer share \(10%\): KES 75\b/.test(await prow2.innerText()));
+
+    await postListing(M.p, 'Vitz WaiveTest', 'Continue to payment');
+    await M.p.waitForURL(/\/pay$/);
+    await M.p.goto(base + '/account', { waitUntil: 'networkidle' });
+    const mrow = M.p.locator('li', { hasText: 'Vitz WaiveTest' });
+    check('account shows the unpaid listing with a pay button', /Awaiting payment/i.test(await mrow.innerText()) && (await mrow.getByRole('link', { name: 'Pay listing fee' }).count()) === 1);
+    await O.p.goto(base + '/admin/stock?status=pending', { waitUntil: 'networkidle' });
+    const wrow = O.p.locator('li', { hasText: 'Vitz WaiveTest' });
+    await wrow.getByText('Waive fee…').click();
+    await wrow.getByRole('button', { name: 'Waive the fee and allow approval' }).click();
+    await O.p.waitForURL(/\/admin\/stock$/);
+    check('staff can waive a fee, and then approve', stockFor('Vitz WaiveTest').listingFee.status === 'waived' && (await O.p.locator('li', { hasText: 'Vitz WaiveTest' }).getByRole('button', { name: 'Approve' }).count()) === 1);
+  });
+
   await step('products and subscriptions', async () => {
     await O.p.goto(base + '/admin/payments', { waitUntil: 'networkidle' });
     const f = O.p.locator('form', { has: O.p.locator('input[name=price]') }).last();
@@ -158,7 +229,7 @@ const readJson = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
     await O.p.getByText('Product saved.').waitFor();
     await M.p.goto(base + '/account', { waitUntil: 'networkidle' });
     const panel = M.p.locator('section[aria-labelledby=plans-heading]');
-    await panel.locator('select').selectOption({ index: 0 });
+    if (await panel.locator('select').count()) await panel.locator('select').selectOption({ index: 0 });
     await panel.getByRole('button', { name: 'Pay with M-Pesa' }).click();
     await panel.getByRole('button', { name: /Waiting/ }).waitFor();
     await O.p.goto(base + '/admin/payments?status=pending', { waitUntil: 'networkidle' });
@@ -168,6 +239,33 @@ const readJson = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
     await row.getByText('Paid', { exact: true }).first().waitFor();
     await M.p.goto(base + '/account', { waitUntil: 'networkidle' });
     check('paid subscription shows as the current plan', /Current plan: Dealer plan — 30 days until/.test(await M.p.locator('main').innerText()));
+  });
+
+  await step('a plan covers the listing fee', async () => {
+    await postListing(M.p, 'Prado PlanTest', 'Submit for review');
+    await M.p.waitForURL(/\/account\?saved=created/);
+    const v = stockFor('Prado PlanTest');
+    check('plan holders list without paying (recorded as covered by the plan)', Boolean(v && v.listingFee && v.listingFee.status === 'waived' && /^Plan: Dealer plan/.test(v.listingFee.by)), JSON.stringify(v && v.listingFee));
+  });
+
+  await step('developer share and payouts', async () => {
+    // A real (live) payment of KES 1,000 with KES 200 refunded: the share is 10% of the KES 800 kept.
+    const now = new Date().toISOString();
+    const live = { id: 'BBBBBBBBB1', productId: 'feature-30', productName: 'Featured listing — 30 days', kind: 'feature', amount: 1000, days: 30, ownerId: user.id, email: 'dan@test.local', phone: '254712345678', mode: 'live', status: 'paid', applied: true, createdAt: now, paidAt: now, mpesaReceipt: 'LIVE000001', refunds: [{ at: now, by: 'Owner', amount: 200, reference: 'R1', reason: '' }], sharePercent: 10 };
+    fs.writeFileSync(path.join(DATA, 'payments', live.id + '.json'), JSON.stringify(live));
+    await O.p.goto(base + '/admin/payments', { waitUntil: 'networkidle' });
+    const sec = O.p.locator('section[aria-labelledby=share-heading]');
+    const t = await sec.innerText();
+    check('owner sees the 10% developer share of live payments, after refunds', /10% of every payment/.test(t) && /Share earned \(live\)\s*KES 80\b/.test(t) && /Still owed\s*KES 80\b/.test(t), t.slice(0, 200).replace(/\s+/g, ' '));
+    check('test payments are not counted as money owed', /Test payments would add KES/.test(t));
+    await sec.locator('input[name=amount]').fill('50');
+    await sec.locator('input[name=reference]').fill('QWE123');
+    await sec.getByRole('button', { name: 'Record payout' }).click();
+    await O.p.getByText('Payout recorded.').waitFor();
+    const t2 = await O.p.locator('section[aria-labelledby=share-heading]').innerText();
+    check('recording a payout reduces what is owed', /Paid to the developer\s*KES 50\b/.test(t2) && /Still owed\s*KES 30\b/.test(t2) && /ref QWE123/.test(t2));
+    const csv = await (await O.c.request.get(base + '/admin/payments/export')).text();
+    check('payments CSV includes the developer share', /Developer share KES/.test(csv) && csv.split('\n').some((l) => l.includes('BBBBBBBBB1') && l.includes('"10","80"')));
   });
 
   await step('permissions and export', async () => {

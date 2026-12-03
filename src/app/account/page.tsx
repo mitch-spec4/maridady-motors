@@ -8,10 +8,11 @@ import { readAllStock } from "@/lib/stock/store";
 import { listLeadsFor, statusLabel as leadStatusLabel } from "@/lib/leads";
 import { listNotifications } from "@/lib/notify";
 import { mpesaMode } from "@/lib/payments/mpesa";
+import { LISTING_FEE_ID } from "@/lib/payments/fee";
 import { listPaymentsFor, listProducts, paymentLabel } from "@/lib/payments/store";
 import { PayPanel } from "@/components/payments/PayPanel";
 import { ListingProgress } from "@/components/vehicles/ListingProgress";
-import { vehicleTitle, type ListingStatus, type Vehicle } from "@/lib/stock/types";
+import { feeDue, vehicleTitle, type ListingStatus, type Vehicle } from "@/lib/stock/types";
 import { formatDate, formatKES, cn } from "@/lib/format";
 import { Notice } from "@/components/ui/Notice";
 import { ButtonLink } from "@/components/ui/Button";
@@ -102,7 +103,9 @@ async function AccountContent({ searchParams }: { searchParams: PageProps<"/acco
   const mode = mpesaMode();
   const active = products.filter((p) => p.active);
   const featureItems = active.filter((p) => p.kind === "feature");
-  const planItems = active.filter((p) => p.kind !== "feature");
+  const planItems = active.filter((p) => p.kind === "subscription" || p.kind === "ad");
+  const fee = products.find((p) => p.id === LISTING_FEE_ID)!;
+  const hasPlan = Boolean(user.plan && user.plan.until > new Date().toISOString());
   const myPayments = payments;
 
   return (
@@ -196,6 +199,7 @@ async function AccountContent({ searchParams }: { searchParams: PageProps<"/acco
           <p className="font-display text-3xl">Let&apos;s list your first car</p>
           <ol className="mt-4 list-decimal space-y-2 pl-5 text-sm text-silver">
             <li>Post your vehicle: its details and 3 to 12 photos.</li>
+            {fee.active && <li>Pay the listing fee of {formatKES(fee.price)} by M-Pesa{hasPlan ? " (your plan covers it)" : ""}.</li>}
             <li>It is checked before it goes live. You are notified here.</li>
             <li>It goes live for buyers, and you can follow it to a sale.</li>
           </ol>
@@ -209,7 +213,7 @@ async function AccountContent({ searchParams }: { searchParams: PageProps<"/acco
       ) : (
         <ul className="mt-6 space-y-3">
           {mine.map((v) => (
-            <ListingRow key={v.slug} v={v} pay={featureItems.length > 0 && (v.status === "published" || v.status === "reserved") ? { items: featureItems, phone: user.phone, mode } : undefined} />
+            <ListingRow key={v.slug} v={v} feeDue={feeDue(v, fee.active) ? formatKES(fee.price) : undefined} pay={featureItems.length > 0 && (v.status === "published" || v.status === "reserved") ? { items: featureItems, phone: user.phone, mode } : undefined} />
           ))}
         </ul>
       )}
@@ -280,8 +284,8 @@ async function AccountContent({ searchParams }: { searchParams: PageProps<"/acco
   );
 }
 
-function ListingRow({ v, pay }: { v: Vehicle; pay?: { items: React.ComponentProps<typeof PayPanel>["items"]; phone: string; mode: React.ComponentProps<typeof PayPanel>["mode"] } }) {
-  const s = statusLabel[v.status];
+function ListingRow({ v, pay, feeDue }: { v: Vehicle; feeDue?: string; pay?: { items: React.ComponentProps<typeof PayPanel>["items"]; phone: string; mode: React.ComponentProps<typeof PayPanel>["mode"] } }) {
+  const s = feeDue ? { text: "Awaiting payment", tone: "border-amber-300/40 text-amber-200" } : statusLabel[v.status];
   return (
     <li className="rounded-[1.25rem] border border-white/10 bg-charcoal p-4 sm:p-5">
       <div className="flex flex-wrap items-center gap-4 sm:flex-nowrap">
@@ -294,9 +298,14 @@ function ListingRow({ v, pay }: { v: Vehicle; pay?: { items: React.ComponentProp
             {v.price ? formatKES(v.price) : "No price"} · updated {formatDate(v.updatedAt)}
           </p>
           <span className={cn("mt-2 inline-block rounded-full border px-2.5 py-1 text-[0.625rem] font-semibold uppercase tracking-[0.15em]", s.tone)}>{s.text}</span>
-          <ListingProgress status={v.status} reason={v.rejectionReason} />
+          <ListingProgress status={v.status} reason={v.rejectionReason} feeDue={feeDue} />
         </div>
         <div className="flex flex-wrap items-center gap-3 text-sm">
+          {feeDue && (
+            <Link href={`/account/listings/${v.slug}/pay`} className="rounded-full bg-brand-orange px-4 py-2 text-xs font-semibold text-ink hover:bg-brand-orange-light">
+              Pay listing fee
+            </Link>
+          )}
           {(v.status === "published" || v.status === "reserved") && (
             <Link href={`/vehicles/${v.slug}`} className="underline underline-offset-4 hover:text-white">
               View

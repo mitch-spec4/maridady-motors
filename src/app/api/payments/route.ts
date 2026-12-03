@@ -6,11 +6,11 @@ import { mpesaMode, normalisePhone, stkPush } from "@/lib/payments/mpesa";
 import { createPayment, failPayment, getProduct, linkCheckout, listPaymentsFor } from "@/lib/payments/store";
 import { rateLimit } from "@/lib/forms/ratelimit";
 import { readStock } from "@/lib/stock/store";
-import { vehicleTitle } from "@/lib/stock/types";
+import { feeDue, vehicleTitle } from "@/lib/stock/types";
 
 const json = (body: unknown, status = 200) => NextResponse.json(body, { status, headers: { "Cache-Control": "no-store" } });
 
-/** Starts a payment for the signed-in member: featured listing, subscription or advert. */
+/** Starts a payment for the signed-in member: listing fee, featured listing, subscription or advert. */
 export async function POST(req: NextRequest) {
   if (!sameOrigin(req)) return json({ error: "This request was not allowed." }, 403);
   const user = await currentUser();
@@ -27,6 +27,9 @@ export async function POST(req: NextRequest) {
   if (product.kind === "feature") {
     listing = typeof body?.slug === "string" ? await readStock(body.slug) : null;
     if (!listing || listing.ownerId !== user.id || (listing.status !== "published" && listing.status !== "reserved")) return json({ error: "Choose one of your live listings to feature." }, 422);
+  } else if (product.kind === "listing") {
+    listing = typeof body?.slug === "string" ? await readStock(body.slug) : null;
+    if (!listing || listing.ownerId !== user.id || !feeDue(listing, true)) return json({ error: "This listing has no fee to pay." }, 422);
   }
 
   // Pressing the button twice must not charge twice: reuse a prompt sent in the last two minutes.

@@ -8,6 +8,8 @@ import { ListingForm } from "@/components/stock/ListingForm";
 import { Notice } from "@/components/ui/Notice";
 import { saveListingAction } from "../../actions";
 import { isLaunched } from "@/lib/forms/config";
+import { listingFeeProduct } from "@/lib/payments/store";
+import { formatKES } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Post a vehicle", robots: { index: false, follow: false } };
 
@@ -33,6 +35,26 @@ export default function NewListingPage() {
 }
 
 async function Form() {
-  if (!(await currentUser())) redirect("/account");
-  return <ListingForm mode="account" action={saveListingAction.bind(null, null)} submitLabel="Submit for review" />;
+  const user = await currentUser();
+  if (!user) redirect("/account");
+  const fee = await listingFeeProduct();
+  const covered = Boolean(user.plan && user.plan.until > new Date().toISOString());
+  const pays = fee.active && !covered;
+  return (
+    <>
+      {fee.active && (
+        <p className="mb-8 max-w-2xl rounded-xl border border-white/10 px-4 py-3 text-sm text-silver">
+          {covered ? (
+            <>Your plan ({user.plan!.name}) covers the listing fee, so this listing goes straight for review.</>
+          ) : (
+            <>
+              Listing fee: <strong className="text-white">{formatKES(fee.price)}</strong>, paid by M-Pesa on the next step. If the team asks for changes,
+              you can edit the listing and send it back without paying again.
+            </>
+          )}
+        </p>
+      )}
+      <ListingForm mode="account" action={saveListingAction.bind(null, null)} submitLabel={pays ? "Continue to payment" : "Submit for review"} />
+    </>
+  );
 }

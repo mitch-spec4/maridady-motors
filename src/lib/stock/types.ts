@@ -74,6 +74,8 @@ export type Vehicle = {
   /** A paid or scheduled feature ends at this time; empty means featured until switched off. */
   featuredUntil?: string;
   rejectionReason?: string;
+  /** Members' listings posted while a listing fee applies. "unpaid" listings wait for the fee before they go for review. */
+  listingFee?: { status: "unpaid" | "paid" | "waived"; paymentId?: string; at?: string; by?: string };
   listedAt: string;
   updatedAt: string;
   /** Position on the original site (0 = newest); used only to order the imported snapshot. */
@@ -112,6 +114,10 @@ export type VehicleCardData = Pick<
 export const locationOptions = ["Nairobi", "On Ship", "At Port Clearing", "Imports"] as const;
 
 export const vehicleTitle = (v: Pick<Vehicle, "year" | "make" | "model">) => `${v.year} ${v.make} ${v.model}`;
+
+/** A listing still waiting for review whose fee is unpaid (while the fee is switched on), so it cannot be approved yet. */
+export const feeDue = (v: Pick<Vehicle, "listingFee" | "status">, feeActive: boolean) =>
+  feeActive && v.listingFee?.status === "unpaid" && (v.status === "pending" || v.status === "rejected");
 
 /** Featured and not past its end date. Cached lists may lag by up to an hour. */
 export const isFeatured = (v: Pick<Vehicle, "featured" | "featuredUntil">) =>

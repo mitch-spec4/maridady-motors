@@ -5,10 +5,11 @@ import { Suspense } from "react";
 import { Download, Plus } from "lucide-react";
 import { requirePerm } from "@/lib/admin/session";
 import { isInitialised, readAllStock, stockEditable } from "@/lib/stock/store";
-import { vehicleTitle, type ListingStatus } from "@/lib/stock/types";
+import { feeDue, vehicleTitle, type ListingStatus } from "@/lib/stock/types";
+import { listingFeeProduct } from "@/lib/payments/store";
 import { formatDate, formatKES, cn } from "@/lib/format";
 import { AdminNav } from "../AdminNav";
-import { deleteStockAction, importSnapshotAction, setStatusAction } from "./actions";
+import { deleteStockAction, importSnapshotAction, setStatusAction, waiveFeeAction } from "./actions";
 import { CsvImport } from "./CsvImport";
 
 export const metadata: Metadata = { title: "Stock admin", robots: { index: false, follow: false } };
@@ -40,7 +41,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/stock
   const sp = await searchParams;
   const filter = statuses.find((s) => s === sp.status);
   const q = (typeof sp.q === "string" ? sp.q : "").trim().toLowerCase().slice(0, 60);
-  const [all, initialised] = await Promise.all([readAllStock(), isInitialised()]);
+  const [all, initialised, fee] = await Promise.all([readAllStock(), isInitialised(), listingFeeProduct()]);
   const editable = stockEditable();
   const items = (filter ? all.filter((v) => v.status === filter) : all).filter((v) => !q || `${v.year} ${v.make} ${v.model} ${v.colour} ${v.slug} ${v.location ?? ""}`.toLowerCase().includes(q)).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
   const count = (s: ListingStatus) => all.filter((v) => v.status === s).length;
@@ -66,6 +67,11 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/stock
         )}
       </div>
 
+      {sp.fee === "unpaid" && (
+        <p role="alert" className="mt-8 rounded-xl border border-amber-300/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-100">
+          That listing&apos;s fee has not been paid yet. Waive the fee if you want to approve it anyway.
+        </p>
+      )}
       {(sp.saved || sp.imported) && (
         <p role="status" className="mt-8 rounded-xl border border-emerald-300/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-100">
           {sp.imported ? "The listing snapshot was imported. You can now edit every vehicle." : "Saved."}
@@ -120,6 +126,15 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/stock
                   {label[v.status]}
                 </span>
                 {v.featured && <span className="ml-2 text-[0.6875rem] uppercase tracking-[0.15em] text-silver">Featured</span>}
+                {feeDue(v, fee.active) ? (
+                  <span className="ml-2 inline-block rounded-full border border-amber-300/40 px-2.5 py-1 text-[0.625rem] font-semibold uppercase tracking-[0.15em] text-amber-200">Listing fee not paid</span>
+                ) : (
+                  v.listingFee &&
+                  v.listingFee.status !== "unpaid" &&
+                  (v.status === "pending" || v.status === "rejected") && (
+                    <span className="ml-2 text-[0.6875rem] uppercase tracking-[0.15em] text-silver">{v.listingFee.status === "paid" ? "Fee paid" : "Fee waived"}</span>
+                  )
+                )}
                 {v.rejectionReason && <p className="mt-2 text-sm text-red-200">Reason: {v.rejectionReason}</p>}
               </div>
               {editable && initialised && (
@@ -132,7 +147,18 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/stock
                       View
                     </Link>
                   )}
-                  {(v.status === "pending" || v.status === "rejected") && <StatusButton slug={v.slug} status="published" text="Approve" />}
+                  {(v.status === "pending" || v.status === "rejected") &&
+                    (feeDue(v, fee.active) ? (
+                      <form action={waiveFeeAction}>
+                        <input type="hidden" name="slug" value={v.slug} />
+                        <details>
+                          <summary className="cursor-pointer list-none text-mist hover:text-white">Waive fee…</summary>
+                          <button className="mt-2 rounded-full border border-white/30 px-3 py-1.5 text-xs font-semibold hover:bg-white/10">Waive the fee and allow approval</button>
+                        </details>
+                      </form>
+                    ) : (
+                      <StatusButton slug={v.slug} status="published" text="Approve" />
+                    ))}
                   {v.status === "published" && <StatusButton slug={v.slug} status="reserved" text="Reserve" />}
                   {v.status === "reserved" && <StatusButton slug={v.slug} status="published" text="Make available" />}
                   {(v.status === "published" || v.status === "reserved") && <StatusButton slug={v.slug} status="sold" text="Mark sold" />}

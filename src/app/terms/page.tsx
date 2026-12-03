@@ -54,6 +54,11 @@ const sections = (live: boolean): { title: string; body: React.ReactNode }[] => 
           {live ? "We review" : "The site owner reviews"} listings before they are published, may edit, refuse or remove any listing, and may close accounts that break
           these terms. Edited listings are reviewed again. You can delete your listings or your account at any time from your account page.
         </p>
+        <p>
+          Posting a vehicle may carry a one-off listing fee, and featured placement and dealer plans are optional paid extras. The price is always shown before you pay, and
+          payments are made by M-Pesa. A listing fee covers that listing: if it needs changes, you can edit it and send it back without paying again. You can ask for a
+          refund from the payment receipt.
+        </p>
       </>
     ),
   },

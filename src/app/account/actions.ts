@@ -8,9 +8,10 @@ import { accountsEnabled, currentUser, endUserSession, startUserSession } from "
 import { createUser, eraseUserAndData, getUserByEmail, normaliseEmail } from "@/lib/accounts/store";
 import { clientIp, rateLimit } from "@/lib/forms/ratelimit";
 import { markAllRead } from "@/lib/notify";
+import { listingFeeProduct } from "@/lib/payments/store";
 import { sanitize, validateField } from "@/lib/forms/validate";
 import { readStock } from "@/lib/stock/store";
-import { isFeatured } from "@/lib/stock/types";
+import { feeDue, isFeatured } from "@/lib/stock/types";
 import { createListing, eraseListing, setStatus, updateListing } from "@/lib/stock/service";
 import { echoValues, parseListing } from "@/lib/stock/validate";
 import type { ListingState } from "@/components/stock/ListingForm";
@@ -70,7 +71,10 @@ export async function logoutAction() {
   redirect("/account");
 }
 
-/** Creates (slug = null) or edits a member's own listing. New and edited listings go to the owner for review. */
+/**
+ * Creates (slug = null) or edits a member's own listing. New and edited listings go to the owner for review. While a
+ * listing fee is switched on, a new listing first waits for the fee (members with an active plan are covered by it).
+ */
 export async function saveListingAction(slug: string | null, _prev: ListingState, fd: FormData): Promise<ListingState> {
   const user = await currentUser();
   if (!user) redirect("/account");
@@ -86,8 +90,18 @@ export async function saveListingAction(slug: string | null, _prev: ListingState
     if (!existing || existing.ownerId !== user.id) return { message: "That listing could not be found." };
     if (existing.status === "sold") return { message: "Sold listings cannot be edited." };
     await updateListing(existing, fields, { status: "pending", ...(isFeatured(existing) && existing.featuredUntil ? {} : { featured: false }) });
+    if (feeDue(existing, (await listingFeeProduct()).active)) {
+      updateTag("stock");
+      redirect(`/account/listings/${slug}/pay`);
+    }
   } else {
-    await createListing(fields, { source, ownerId: user.id, status: "pending" });
+    const fee = await listingFeeProduct();
+    const now = new Date().toISOString();
+    const plan = user.plan && user.plan.until > now ? user.plan : undefined;
+    const listingFee = !fee.active ? undefined : plan ? { status: "waived" as const, by: `Plan: ${plan.name}`, at: now } : { status: "unpaid" as const };
+    const v = await createListing(fields, { source, ownerId: user.id, status: "pending", listingFee });
+    updateTag("stock");
+    if (listingFee?.status === "unpaid") redirect(`/account/listings/${v.slug}/pay`);
   }
   updateTag("stock");
   redirect(`/account?saved=${slug ? "updated" : "created"}`);
