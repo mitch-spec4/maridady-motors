@@ -40,7 +40,8 @@ Every form (contact, vehicle enquiry, import, sale on behalf, dealer, careers, q
 
 ## Stock
 
-- First visit: **Import** the 28-listing snapshot once. After that every vehicle is editable.
+- First visit: **Import** the 39-listing snapshot once. After that every vehicle is editable.
+- **Stand-in photos**: until a car has its own photos it shows a labelled photo of the same model (marked *Stand-in* on the edit form and *Representative photo* on the website). Add the car's own photos and save: the stand-in is removed automatically.
 - **Statuses**: Pending review, Available (shown as *Live*), Reserved, Sold, Rejected. Reserved vehicles stay visible with a badge; sold ones keep their page with a notice but leave the catalogue.
 - **Featured**: tick *Feature on the homepage*, optionally with a *Featured until* date. Paid features set the date themselves and stop automatically.
 - **Catalogue filters**: visitors can filter by *Location* (Nairobi, On Ship, At Port Clearing, Imports, the same choices as the original site) and *Availability* (available now, reserved, or recently sold: the latest 60 sold cars). Set a car's location when you add or edit it; cars without one still appear under *Anywhere*.

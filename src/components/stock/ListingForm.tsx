@@ -29,6 +29,9 @@ type Props = {
 const input =
   "h-12 w-full rounded-xl border border-white/10 bg-ink px-4 text-sm text-white placeholder:text-mist focus:border-white/50 focus:outline-none aria-[invalid=true]:border-red-400";
 
+/** The model photo or "photos coming soon" image a listing shows until its own photos are added. */
+const standIn = (src: string) => src.startsWith("/images/representative/") || src === "/images/site/photo-soon.jpg";
+
 export function ListingForm({ mode, action, initial, submitLabel }: Props) {
   const admin = mode === "admin";
   const max = admin ? 20 : 12;
@@ -134,6 +137,7 @@ export function ListingForm({ mode, action, initial, submitLabel }: Props) {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={src} alt={`Photo ${i + 1}${i === 0 ? " (cover)" : ""}`} className="size-full object-cover" />
               {i === 0 && <span className="absolute left-2 top-2 rounded-full bg-white px-2 py-0.5 text-[0.625rem] font-semibold uppercase tracking-wider text-ink">Cover</span>}
+              {standIn(src) && <span className="absolute right-2 top-2 rounded-full bg-black/75 px-2 py-0.5 text-[0.625rem] font-semibold uppercase tracking-wider text-white">Stand-in</span>}
               <div className="absolute inset-x-2 bottom-2 flex justify-between gap-2">
                 {i !== 0 ? (
                   <button
@@ -167,6 +171,11 @@ export function ListingForm({ mode, action, initial, submitLabel }: Props) {
             </li>
           )}
         </ul>
+        {images.some(standIn) && (
+          <p className="mt-3 text-sm text-mist">
+            &ldquo;Stand-in&rdquo; is a labelled photo of the same model, not this car. It is removed automatically when you add this car&rsquo;s own photos.
+          </p>
+        )}
         {(uploadError || errors.images) && (
           <p role="alert" className="mt-3 text-sm text-red-300">
             {uploadError || errors.images}
