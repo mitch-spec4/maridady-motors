@@ -46,7 +46,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/conte
   return (
     <>
       <ContentTabs active="team" sp={sp} />
-      <p className="mb-6 max-w-3xl text-sm text-silver">Shown on the Our Team page in this order. The first person is shown large at the top. People without a photo show their initials.</p>
+      <p className="mb-6 max-w-3xl text-sm text-silver">Shown on the Our Team page in this order. The first person is shown large at the top; new people are added at the end. People without a photo show their initials.</p>
       <details className="mb-8 rounded-[1.25rem] border border-white/10 bg-charcoal p-6" open={team.length === 0}>
         <summary className="cursor-pointer font-semibold">+ Add a team member</summary>
         <div className="mt-6">

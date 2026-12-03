@@ -139,7 +139,8 @@ async function upsert<T extends Item>(kind: ListKind, item: T, label: string) {
   const items = (await l.get()) as unknown as T[];
   const at = items.findIndex((i) => i.id === item.id);
   const before = at >= 0 ? items[at] : undefined;
-  const next = at >= 0 ? items.map((i, j) => (j === at ? item : i)) : [item, ...items];
+  // New team members join the end (the first person is featured); new photos and testimonials go first.
+  const next = at >= 0 ? items.map((i, j) => (j === at ? item : i)) : kind === "team" ? [...items, item] : [item, ...items];
   await (l.save as unknown as (x: T[]) => Promise<unknown>)(next);
   const photoOf = l.photo as unknown as (x: T) => string | undefined;
   const oldPhoto = before ? photoOf(before) : undefined;
