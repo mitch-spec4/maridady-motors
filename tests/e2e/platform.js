@@ -203,8 +203,11 @@ async function api(kind, fields, extra = {}) {
     await O.p.waitForFunction(() => document.querySelector('input[name=images]').value.includes('/media/uploads/'), null, { timeout: 20000 });
     await O.p.getByRole('button', { name: 'Save changes' }).click();
     await O.p.waitForURL(/\/admin\/stock\?saved=1$/);
+    // Read the saved listing: the page itself also shows related cars, which keep their own model photos.
+    const saved = JSON.parse(fs.readFileSync(path.join(DATA, 'stock', `${slug}.json`), 'utf8'));
+    check('the car\'s own photo replaces the model photo', saved.images.length === 1 && saved.images[0].startsWith('/media/uploads/'), JSON.stringify(saved.images));
     d = await (await fetch(base + `/vehicles/${slug}`)).text();
-    check('the car\'s own photo replaces the model photo', d.includes('/media/uploads/') && !d.includes('/images/representative/') && !d.includes('Representative photo'));
+    check('its page no longer credits a model photo', !d.includes('not the actual vehicle'));
   });
 
   await step('stock search', async () => {
