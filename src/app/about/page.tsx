@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { scenes } from "@/data/vehicles";
-import { business } from "@/lib/site";
+
 import { PageHero } from "@/components/ui/PageHero";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { ButtonLink } from "@/components/ui/Button";
 import { Reveal } from "@/components/ui/Reveal";
+import { getContact } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "About Us",
@@ -33,7 +34,8 @@ const photos = [
   { src: "/images/site/award-6.jpg", alt: "Diaspora award for professional excellence in imports and car dealership" },
 ];
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const contact = await getContact();
   return (
     <>
       <PageHero
@@ -139,7 +141,7 @@ export default function AboutPage() {
 
       <section className="border-t hairline py-24 text-center sm:py-28">
         <div className="container-luxe">
-          <SectionHeading align="center" eyebrow="Get in touch" title="Visit us in Ridgeways" intro={business.addressShort} />
+          <SectionHeading align="center" eyebrow="Get in touch" title="Visit us in Ridgeways" intro={contact.addressShort} />
           <div className="mt-10 flex flex-wrap justify-center gap-3">
             <ButtonLink href="/contact">Contact us</ButtonLink>
             <ButtonLink href="/vehicles" variant="outline">

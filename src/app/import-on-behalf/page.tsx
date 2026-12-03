@@ -3,7 +3,7 @@ import Image from "next/image";
 import { Mail, Phone } from "lucide-react";
 import { scenes } from "@/data/vehicles";
 import { getPublishedCards } from "@/lib/stock/queries";
-import { business } from "@/lib/site";
+
 import { PageHero } from "@/components/ui/PageHero";
 import { ProcessTimeline } from "@/components/ui/ProcessTimeline";
 import { SectionHeading } from "@/components/ui/SectionHeading";
@@ -12,6 +12,8 @@ import { Reveal } from "@/components/ui/Reveal";
 import { EnquiryForm } from "@/components/forms/EnquiryForm";
 import { importFields } from "@/lib/forms/definitions";
 import { VehicleCard } from "@/components/vehicles/VehicleCard";
+import { telHref } from "@/lib/contact";
+import { getContact } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Import on Behalf",
@@ -22,6 +24,7 @@ export const metadata: Metadata = {
 const markets = ["Japan"];
 
 export default async function ImportPage() {
+  const contact = await getContact();
   const offers = (await getPublishedCards()).filter((v) => v.importOffer).slice(0, 3);
   return (
     <>
@@ -100,12 +103,12 @@ export default async function ImportPage() {
                     </p>
                     <p>
                       To get an invoice, contact the sales team on{" "}
-                      <a className="text-white underline underline-offset-4" href={business.phoneHref}>
-                        {business.phoneDisplay}
+                      <a className="text-white underline underline-offset-4" href={telHref(contact.phone)}>
+                        {contact.phone}
                       </a>
                       , write to{" "}
-                      <a className="text-white underline underline-offset-4" href={`mailto:${business.email}`}>
-                        {business.email}
+                      <a className="text-white underline underline-offset-4" href={`mailto:${contact.email}`}>
+                        {contact.email}
                       </a>{" "}
                       or visit the Maridady Motors Limited head office on Kiambu Road, Ridgeways.
                     </p>
@@ -166,13 +169,13 @@ export default async function ImportPage() {
             />
             <ul className="mt-10 space-y-4 text-sm">
               <li>
-                <a href={business.phoneHref} className="inline-flex items-center gap-3 font-semibold hover:underline">
-                  <Phone aria-hidden className="size-4" /> {business.phoneDisplay}
+                <a href={telHref(contact.phone)} className="inline-flex items-center gap-3 font-semibold hover:underline">
+                  <Phone aria-hidden className="size-4" /> {contact.phone}
                 </a>
               </li>
               <li>
-                <a href={`mailto:${business.email}`} className="inline-flex items-center gap-3 font-semibold hover:underline">
-                  <Mail aria-hidden className="size-4" /> {business.email}
+                <a href={`mailto:${contact.email}`} className="inline-flex items-center gap-3 font-semibold hover:underline">
+                  <Mail aria-hidden className="size-4" /> {contact.email}
                 </a>
               </li>
             </ul>

@@ -5,13 +5,14 @@ import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { AlertCircle, CheckCircle2, ImagePlus, Loader2, Mail, RotateCcw, TriangleAlert, X } from "lucide-react";
-import { business, whatsappUrl } from "@/lib/site";
 import { cn } from "@/lib/format";
 import { sanitize, validateField } from "@/lib/forms/validate";
 import { resizeImage, uploadPhoto } from "@/lib/resizeImage";
 import type { EnquiryResponse, FieldConfig, FormKind } from "@/lib/forms/types";
 import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
 import { useFormsMode } from "./FormsConfig";
+import { useContact } from "@/components/site/ContactProvider";
+import { telHref, whatsappLink } from "@/lib/contact";
 
 type Props = {
   kind: FormKind;
@@ -39,6 +40,7 @@ type Status =
  * on the server. The wording always reflects how enquiries are really handled (demo inbox or live delivery).
  */
 export function EnquiryForm({ kind, subject, fields, submitLabel = "Submit enquiry", tone = "dark", className, context, photos = false }: Props) {
+  const contact = useContact();
   const uid = useId();
   const mode = useFormsMode();
   const initial = Object.fromEntries(fields.map((f) => [f.name, f.defaultValue ?? ""]));
@@ -206,11 +208,11 @@ export function EnquiryForm({ kind, subject, fields, submitLabel = "Submit enqui
               )}
             </p>
             <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-              {!isReview && kind !== "alert" && <a href={whatsappUrl(handoff)} target="_blank" rel="noopener noreferrer" className={live ? secondaryBtn : primaryBtn}>
+              {!isReview && kind !== "alert" && <a href={whatsappLink(contact, handoff)} target="_blank" rel="noopener noreferrer" className={live ? secondaryBtn : primaryBtn}>
                 <WhatsAppIcon className="size-4" /> {live ? "Also message on WhatsApp" : "Continue on WhatsApp"}
               </a>}
               {!isReview && kind !== "alert" && <a
-                href={`mailto:${business.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(summary)}`}
+                href={`mailto:${contact.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(summary)}`}
                 className={secondaryBtn}
               >
                 <Mail aria-hidden className="size-4" /> {live ? "Email as well" : "Email instead"}
@@ -274,11 +276,11 @@ export function EnquiryForm({ kind, subject, fields, submitLabel = "Submit enqui
                 <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
                 <span>
                   {status.message} You can also contact Maridady Motors on{" "}
-                  <a className="underline" href={business.phoneHref}>
-                    {business.phoneDisplay}
+                  <a className="underline" href={telHref(contact.phone)}>
+                    {contact.phone}
                   </a>{" "}
                   or{" "}
-                  <a className="underline" href={whatsappUrl(handoff)} target="_blank" rel="noopener noreferrer">
+                  <a className="underline" href={whatsappLink(contact, handoff)} target="_blank" rel="noopener noreferrer">
                     WhatsApp
                   </a>
                   .

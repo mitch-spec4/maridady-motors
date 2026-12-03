@@ -1,41 +1,14 @@
 /**
  * Business information for the concept redesign.
  *
- * Everything in `business` was taken from the public website (maridadymotors.com) at the time of the
- * redesign. Anything that could not be verified is kept in `needsConfirmation` so it can be shown
- * with a clear label instead of being presented as fact.
+ * Phone numbers, WhatsApp, emails, address, departments and social links are edited by staff in Admin → Site content
+ * (see src/lib/contact.ts and src/lib/content.ts). Anything that could not be verified is kept in `needsConfirmation`
+ * so it can be shown with a clear label instead of being presented as fact.
  */
 
 export const business = {
   name: "Maridady Motors",
   legalName: "Maridady Motors Limited",
-  phoneDisplay: "0709 888 777",
-  phoneHref: "tel:+254709888777",
-  whatsappNumber: "254709888777",
-  email: "info@maridadymotors.com",
-  dealersEmail: "info@maridadymotors.com",
-  dealersPhoneDisplay: "0709 888 777",
-  dealersPhoneHref: "tel:+254709888777",
-  addressLines: ["Maridady Motors Limited, Head Office", "Kiambu Road, Ridgeways", "Nairobi, Kenya"],
-  addressShort: "Kiambu Road, Ridgeways, Nairobi",
-  mapsUrl: "https://www.google.com/maps/search/?api=1&query=Maridady+Motors+Kiambu+Road+Ridgeways+Nairobi",
-  facebookUrl: "https://www.facebook.com/MaridadyMotors",
-  postalAddress: "P.O. Box 1893-00621, Village Market, Nairobi",
-  social: [
-    { label: "Facebook", href: "https://www.facebook.com/MaridadyMotors" },
-    { label: "Instagram", href: "https://www.instagram.com/maridadymotors" },
-    { label: "X (Twitter)", href: "https://twitter.com/MaridadyMotors" },
-    { label: "LinkedIn", href: "https://www.linkedin.com/company/maridady-motors" },
-  ],
-  /** Department contacts listed in the footer of maridadymotors.com. */
-  departments: [
-    { label: "Sales & call centre", phone: "0709 888 777", email: "info@maridadymotors.com" },
-    { label: "Investment", phone: "0709 888 222", email: "investment@maridadymotors.com" },
-    { label: "SACCO", phone: "0709 888 333", email: "sacco@maridadymotors.com" },
-    { label: "Marketing", phone: "0714 663 923", email: "marketing@maridadymotors.com" },
-    { label: "Driving Academy", email: "drivingacademy@maridadymotors.com" },
-    { label: "Complaints", email: "complaints@maridadymotors.com" },
-  ],
   liveSite: "https://www.maridadymotors.com/",
   payment: {
     paybill: "",
@@ -92,6 +65,3 @@ export const dealerNav: NavItem[] = [
   },
 ];
 
-export function whatsappUrl(message: string) {
-  return `https://wa.me/${business.whatsappNumber}?text=${encodeURIComponent(message)}`;
-}

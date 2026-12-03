@@ -24,5 +24,6 @@ export async function restoreAction(fd: FormData) {
   updateTag("stock");
   updateTag("posts");
   updateTag("reviews");
+  updateTag("content");
   back(`Restored ${result.restored} missing records; ${result.skipped} already existed and were left as they are.`);
 }

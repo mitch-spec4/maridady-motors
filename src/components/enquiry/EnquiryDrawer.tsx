@@ -3,18 +3,20 @@
 import { useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Phone, X } from "lucide-react";
-import { business, whatsappUrl } from "@/lib/site";
 import { callbackFields, quickEnquiryFields, vehicleEnquiryFields } from "@/lib/forms/definitions";
 import { useFocusTrap } from "@/lib/useFocusTrap";
 import { cn } from "@/lib/format";
 import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
 import { EnquiryForm } from "@/components/forms/EnquiryForm";
 import type { EnquiryOptions } from "./EnquiryProvider";
+import { useContact } from "@/components/site/ContactProvider";
+import { telHref, whatsappLink } from "@/lib/contact";
 
 type Props = { open: boolean; opts: EnquiryOptions; onClose: () => void };
 
 /** Slide-over panel with a quick enquiry form, a call-back request and one-tap WhatsApp / phone. */
 export function EnquiryDrawer({ open, opts, onClose }: Props) {
+  const contact = useContact();
   const panel = useRef<HTMLDivElement>(null);
   const [tab, setTab] = useState<"enquire" | "callback">(opts.tab ?? "enquire");
   useFocusTrap(open, panel, onClose);
@@ -55,10 +57,10 @@ export function EnquiryDrawer({ open, opts, onClose }: Props) {
 
             <div className="overflow-y-auto overscroll-contain p-6">
               <div className="grid grid-cols-2 gap-3">
-                <a href={whatsappUrl(waText)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 rounded-full bg-brand-orange px-4 py-3.5 text-sm font-semibold text-ink hover:bg-brand-orange-light">
+                <a href={whatsappLink(contact, waText)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 rounded-full bg-brand-orange px-4 py-3.5 text-sm font-semibold text-ink hover:bg-brand-orange-light">
                   <WhatsAppIcon className="size-4" /> WhatsApp
                 </a>
-                <a href={business.phoneHref} className="inline-flex items-center justify-center gap-2 rounded-full border border-white/20 px-4 py-3.5 text-sm font-semibold hover:border-white">
+                <a href={telHref(contact.phone)} className="inline-flex items-center justify-center gap-2 rounded-full border border-white/20 px-4 py-3.5 text-sm font-semibold hover:border-white">
                   <Phone aria-hidden className="size-4" /> Call now
                 </a>
               </div>

@@ -11,6 +11,8 @@ import { Logo } from "./Logo";
 import { useSearch } from "@/components/search/SearchProvider";
 import { useEnquiry } from "@/components/enquiry/EnquiryProvider";
 import { SavedLink } from "./SavedLink";
+import { useContact } from "@/components/site/ContactProvider";
+import { telHref } from "@/lib/contact";
 
 function isActive(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
@@ -21,6 +23,7 @@ const noSubscription = () => () => {};
 const hasMarker = () => /(?:^|; )vz_in=1/.test(document.cookie);
 
 export function Header() {
+  const contact = useContact();
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
@@ -134,11 +137,11 @@ export function Header() {
 
           <div className="flex shrink-0 items-center gap-2">
             <a
-              href={business.phoneHref}
+              href={telHref(contact.phone)}
               className="hidden shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-3 py-2 text-[0.8125rem] font-medium text-silver transition-colors hover:text-white 2xl:flex"
             >
               <Phone aria-hidden className="size-3.5" />
-              {business.phoneDisplay}
+              {contact.phone}
             </a>
             <button
               type="button"
@@ -254,10 +257,10 @@ export function Header() {
               </ul>
               <div className="mt-auto grid gap-3 pt-10 sm:grid-cols-2">
                 <a
-                  href={business.phoneHref}
+                  href={telHref(contact.phone)}
                   className="flex items-center justify-center gap-2 rounded-full border border-white/20 px-5 py-3.5 text-sm font-semibold"
                 >
-                  <Phone aria-hidden className="size-4" /> Call {business.phoneDisplay}
+                  <Phone aria-hidden className="size-4" /> Call {contact.phone}
                 </a>
                 <button
                   type="button"

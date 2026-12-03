@@ -6,7 +6,7 @@ import { formatDate } from "@/lib/format";
 import { EnquiryForm } from "@/components/forms/EnquiryForm";
 import Link from "next/link";
 import { Quote } from "lucide-react";
-import { testimonials } from "@/data/testimonials";
+import { getTestimonials } from "@/lib/content";
 import { Notice } from "@/components/ui/Notice";
 
 export const metadata: Metadata = {
@@ -15,18 +15,18 @@ export const metadata: Metadata = {
 };
 
 export default async function ReviewsPage() {
-  const reviews = await getApprovedReviews();
+  const [reviews, testimonials] = await Promise.all([getApprovedReviews(), getTestimonials()]);
   const average = reviews.length ? reviews.reduce((n, r) => n + r.rating, 0) / reviews.length : 0;
   return (
     <section className="container-luxe pb-24 pt-36 sm:pt-44">
       <p className="eyebrow text-mist">Customer reviews</p>
       <h1 className="mt-3 font-display text-5xl sm:text-6xl">What customers say</h1>
 
-      <h2 className="mt-14 font-display text-3xl sm:text-4xl">From maridadymotors.com</h2>
-      <p className="mt-2 max-w-2xl text-sm text-mist">Testimonials and delivery stories published on the current Maridady Motors website.</p>
+      <h2 className="mt-14 font-display text-3xl sm:text-4xl">Testimonials</h2>
+      <p className="mt-2 max-w-2xl text-sm text-mist">Testimonials and delivery stories shared by Maridady Motors and its clients.</p>
       <ul className="mt-8 columns-1 gap-4 md:columns-2 xl:columns-3 [&>li]:mb-4 [&>li]:break-inside-avoid">
         {testimonials.map((t) => (
-          <li key={t.name + t.date} className="rounded-[1.25rem] border border-white/10 bg-charcoal p-6">
+          <li key={t.id} className="rounded-[1.25rem] border border-white/10 bg-charcoal p-6">
             <Quote aria-hidden className="size-5 text-brand-orange-light" />
             <p className="mt-3 text-sm leading-relaxed text-silver">{t.text}</p>
             <p className="mt-4 text-xs text-mist">

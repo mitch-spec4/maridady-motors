@@ -10,6 +10,8 @@ import { EnquiryProvider } from "@/components/enquiry/EnquiryProvider";
 import { EnquiryLauncher } from "@/components/enquiry/EnquiryLauncher";
 import { ScrollProgress } from "@/components/ui/ScrollProgress";
 import { FormsConfigProvider } from "@/components/forms/FormsConfig";
+import { ContactProvider } from "@/components/site/ContactProvider";
+import { getContact } from "@/lib/content";
 import { getDeliveryMode } from "@/lib/forms/config";
 import { allowIndexing, business, siteUrl } from "@/lib/site";
 import "./globals.css";
@@ -69,6 +71,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </a>
         <MotionProvider>
           <FormsConfigProvider mode={getDeliveryMode()}>
+          <SiteContact>
           <SearchProvider>
           <SavedProvider>
           <EnquiryProvider>
@@ -86,9 +89,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </EnquiryProvider>
           </SavedProvider>
           </SearchProvider>
+          </SiteContact>
           </FormsConfigProvider>
         </MotionProvider>
       </body>
     </html>
   );
+}
+
+/** Hands the contact details saved in Admin → Site content to the browser components (header, forms, WhatsApp buttons). */
+async function SiteContact({ children }: { children: React.ReactNode }) {
+  return <ContactProvider contact={await getContact()}>{children}</ContactProvider>;
 }

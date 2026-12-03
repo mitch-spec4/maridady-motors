@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { contentPages } from "@/data/pages";
-import { whatsappUrl } from "@/lib/site";
+
 import Link from "next/link";
 import { contactFields, investmentFields, saccoFields, trainingFields } from "@/lib/forms/definitions";
 import type { FieldConfig, FormKind } from "@/lib/forms/types";
 import { PageHero } from "@/components/ui/PageHero";
 import { EnquiryForm } from "@/components/forms/EnquiryForm";
+import { whatsappLink } from "@/lib/contact";
+import { getContact } from "@/lib/content";
 
 const find = (slug: string) => contentPages.find((p) => p.slug === slug);
 
@@ -28,6 +30,7 @@ export async function generateMetadata({ params }: PageProps<"/[page]">): Promis
 }
 
 export default async function ServicePage({ params }: PageProps<"/[page]">) {
+  const contact = await getContact();
   const p = find((await params).page);
   if (!p) notFound();
   const form = forms[p.slug];
@@ -52,7 +55,7 @@ export default async function ServicePage({ params }: PageProps<"/[page]">) {
                 Or book an appointment with the team
               </Link>
             )}
-            <a href={whatsappUrl(`Hi, I'd like to know more about ${p.title}.`)} target="_blank" rel="noopener noreferrer" className="mt-6 inline-block text-sm font-semibold underline underline-offset-4">
+            <a href={whatsappLink(contact, `Hi, I'd like to know more about ${p.title}.`)} target="_blank" rel="noopener noreferrer" className="mt-6 inline-block text-sm font-semibold underline underline-offset-4">
               Or chat with us on WhatsApp
             </a>
           </aside>

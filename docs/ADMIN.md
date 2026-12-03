@@ -19,7 +19,7 @@ This guide is for the owner and staff of the site. Everything is under **`/admin
 | --- | --- |
 | Administrator | everything, including Staff, Activity and Backup |
 | Sales | Leads, Stock, Members, Reports (no payment figures) |
-| Content editor | Blog, Reviews, Newsletter, Stock |
+| Content editor | Site content, Blog, Reviews, Newsletter, Stock |
 | Finance | Payments, Reports, Members |
 
 Every sign-in (and failed sign-in) and every change made in the back office is written to **Activity** and kept for a year.
@@ -66,6 +66,13 @@ Open **Payments** for transactions, filters, CSV export, products and refunds.
 
 ## Content
 
+- **Site content** (Administrator and Content editor). Nothing here needs a developer; changes show on the website as soon as you click save.
+  - **Contact details & figures**: main phone, WhatsApp number, main email, separate dealers' phone and email, address (full, short and postal), Google Maps link, the departments listed on the contact page, social media links, the homepage figures (for example "5,000+ cars imported"; the number of cars in stock is added automatically), and the finance estimate (deposit, rate and term) used for the "about KES … per month" line on car pages and as the loan calculator's starting values. Every call button, WhatsApp button, the header, the footer, emails sent by the site and the search-engine details use these. If something is wrong (for example a phone number with letters in it), nothing is saved and the field is marked.
+  - **Team**: add, edit, reorder or remove people on the Our Team page, with an optional photo. The first person is shown large at the top; anyone without a photo shows their initials.
+  - **New owners (handover photos)**: the #NewestOwners photos on the homepage. Each needs a photo, a title and a date; a caption is optional. Post only clients who agreed to appear.
+  - **Testimonials**: the testimonials on the Reviews page. Tick "in the customer's own words" only for real quotes; those can also appear on the homepage. Visitor reviews are approved separately under **Reviews**.
+  - Replaced or deleted photos are removed from storage. Site content is included in backups.
+  - Fixed in the code on purpose: the company name, the wording of the pages, and the legal pages (Terms, Privacy), which should only change after a legal review.
 - **Blog**: write articles with a cover photo. Format: blank line between paragraphs, `## ` heading, `- ` list item, `> ` quote. Drafts are private. The six reproduced maridadymotors.com articles are read-only.
 - **Reviews**: visitors submit; nothing shows until you approve it, and only as first name + last initial. Approve only reviews you believe are genuine. There are no pre-written reviews.
 - **Newsletter**: confirmed subscribers only. Compose, save a draft, send yourself a test, then send once. Every email carries the subscriber's own unsubscribe link. Sending needs an email provider (`RESEND_API_KEY`, `FORMS_FROM_EMAIL`). A campaign cannot be sent twice at once; if the provider refuses a batch, **Retry those** re-sends only to the people who did not receive it.

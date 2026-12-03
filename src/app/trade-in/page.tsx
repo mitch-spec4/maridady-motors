@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ArrowLeftRight, BadgeCheck, Banknote, ClipboardList } from "lucide-react";
 import { scenes } from "@/data/vehicles";
-import { business, whatsappUrl } from "@/lib/site";
+
 import { PageHero } from "@/components/ui/PageHero";
 import { ProcessTimeline } from "@/components/ui/ProcessTimeline";
 import { SectionHeading } from "@/components/ui/SectionHeading";
@@ -10,6 +10,8 @@ import { ButtonLink } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Notice";
 import { Reveal } from "@/components/ui/Reveal";
 import { FormSkeleton, TradeInForm } from "@/components/forms/LinkedForms";
+import { telHref, whatsappLink } from "@/lib/contact";
+import { getContact } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Trade In Your Car",
@@ -40,8 +42,9 @@ const benefits = [
   },
 ];
 
-export default function TradeInPage({ searchParams }: PageProps<"/trade-in">) {
-  const wa = whatsappUrl("Hello Maridady Motors, I'd like to trade in my car. My car is a ");
+export default async function TradeInPage({ searchParams }: PageProps<"/trade-in">) {
+  const contact = await getContact();
+  const wa = whatsappLink(contact, "Hello Maridady Motors, I'd like to trade in my car. My car is a ");
   return (
     <>
       <PageHero
@@ -114,8 +117,8 @@ export default function TradeInPage({ searchParams }: PageProps<"/trade-in">) {
             />
             <p className="mt-8 text-sm text-graphite">
               Prefer to talk? Call{" "}
-              <a href={business.phoneHref} className="font-semibold text-ink underline underline-offset-4">
-                {business.phoneDisplay}
+              <a href={telHref(contact.phone)} className="font-semibold text-ink underline underline-offset-4">
+                {contact.phone}
               </a>{" "}
               or{" "}
               <a href={wa} target="_blank" rel="noopener noreferrer" className="font-semibold text-ink underline underline-offset-4">

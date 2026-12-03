@@ -2,16 +2,19 @@
 
 import Link from "next/link";
 import { Heart, MessageSquareText, Trash2 } from "lucide-react";
-import { siteUrl, whatsappUrl } from "@/lib/site";
+import { siteUrl } from "@/lib/site";
 import { vehicleTitle, type VehicleCardData } from "@/lib/stock/types";
 import { ButtonLink } from "@/components/ui/Button";
 import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
 import { useEnquiry } from "@/components/enquiry/EnquiryProvider";
 import { VehicleCard } from "./VehicleCard";
 import { useSaved } from "./SavedProvider";
+import { useContact } from "@/components/site/ContactProvider";
+import { whatsappLink } from "@/lib/contact";
 
 /** The visitor's shortlist, with a one-step way to enquire about everything on it. */
 export function SavedList({ cards }: { cards: VehicleCardData[] }) {
+  const contact = useContact();
   const { saved, ready, clear } = useSaved();
   const { openEnquiry } = useEnquiry();
   const bySlug = new Map(cards.map((c) => [c.slug, c]));
@@ -48,7 +51,7 @@ export function SavedList({ cards }: { cards: VehicleCardData[] }) {
           <MessageSquareText aria-hidden className="size-4" /> Enquire about {mine.length === 1 ? "this vehicle" : `these ${mine.length}`}
         </button>
         <a
-          href={whatsappUrl(`Hello Maridady Motors,\n${message}`)}
+          href={whatsappLink(contact, `Hello Maridady Motors,\n${message}`)}
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex items-center gap-2 rounded-full border border-white/20 px-6 py-3.5 text-sm font-semibold hover:border-white"

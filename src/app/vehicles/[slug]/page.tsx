@@ -5,7 +5,7 @@ import { ArrowLeft, ArrowLeftRight, ArrowUpRight, BookmarkCheck, CalendarCheck, 
 import { SNAPSHOT_DATE } from "@/data/vehicles";
 import { getPublicVehicle, getPublishedVehicles, getSimilarCards } from "@/lib/stock/queries";
 import { isFeatured, isRepresentative, knownColour, stockIdOf, vehicleTitle } from "@/lib/stock/types";
-import { business, siteUrl, whatsappUrl } from "@/lib/site";
+import { siteUrl } from "@/lib/site";
 import { formatKES, formatKm, formatNumber } from "@/lib/format";
 import { VehicleGallery } from "@/components/vehicles/VehicleGallery";
 import { VehicleCard } from "@/components/vehicles/VehicleCard";
@@ -22,7 +22,9 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { breadcrumbLd, vehicleLd } from "@/lib/seo";
 import { Notice } from "@/components/ui/Notice";
 import { formatDate } from "@/lib/format";
-import { ESTIMATE, estimateMonthly } from "@/lib/finance";
+import { estimateMonthly } from "@/lib/finance";
+import { telHref, whatsappLink } from "@/lib/contact";
+import { getContact, getSettings } from "@/lib/content";
 
 export async function generateStaticParams() {
   const slugs = (await getPublishedVehicles()).map((v) => ({ slug: v.slug }));
@@ -44,6 +46,7 @@ export async function generateMetadata({ params }: PageProps<"/vehicles/[slug]">
 }
 
 export default async function VehiclePage({ params }: PageProps<"/vehicles/[slug]">) {
+  const contact = await getContact();
   const { slug } = await params;
   const v = await getPublicVehicle(slug);
   if (!v) notFound();
@@ -75,7 +78,8 @@ export default async function VehiclePage({ params }: PageProps<"/vehicles/[slug
     stockId ? `, stock ID ${stockId}` : "",
     `. ${pageUrl}\nIs it still available?`,
   ].join("");
-  const monthly = v.price ? estimateMonthly(v.price) : null;
+  const estimate = (await getSettings()).estimate;
+  const monthly = v.price ? estimateMonthly(v.price, estimate) : null;
   const financeHref = `/car-loan-calculator?vehicle=${encodeURIComponent(v.slug)}#apply`;
   const tradeInHref = `/trade-in?vehicle=${encodeURIComponent(v.slug)}#trade-in-form`;
   const q = `vehicle=${encodeURIComponent(v.slug)}`;
@@ -148,7 +152,7 @@ export default async function VehiclePage({ params }: PageProps<"/vehicles/[slug
               <p className="mt-3 text-sm text-silver">
                 Or about <span className="font-semibold text-white">{formatKES(Math.round(monthly / 100) * 100)}/month</span>{" "}
                 <span className="text-mist">
-                  with a {ESTIMATE.deposit * 100}% deposit over {ESTIMATE.months} months at {ESTIMATE.rate}% p.a. (illustrative)
+                  with a {estimate.depositPercent}% deposit over {estimate.months} months at {estimate.rate}% p.a. (illustrative)
                 </span>
               </p>
             )}
@@ -170,7 +174,7 @@ export default async function VehiclePage({ params }: PageProps<"/vehicles/[slug
           {!sold && (
             <div className="mt-8 grid gap-3 sm:grid-cols-2">
               <a
-                href={whatsappUrl(waMessage)}
+                href={whatsappLink(contact, waMessage)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center gap-2 rounded-full bg-brand-orange px-6 py-4 text-sm font-semibold text-ink transition-colors hover:bg-brand-orange-light"
@@ -178,10 +182,10 @@ export default async function VehiclePage({ params }: PageProps<"/vehicles/[slug
                 <WhatsAppIcon className="size-4" /> Enquire on WhatsApp
               </a>
               <a
-                href={business.phoneHref}
+                href={telHref(contact.phone)}
                 className="inline-flex items-center justify-center gap-2 rounded-full border border-white/20 px-6 py-4 text-sm font-semibold transition-colors hover:border-white"
               >
-                <Phone aria-hidden className="size-4" /> {business.phoneDisplay}
+                <Phone aria-hidden className="size-4" /> {contact.phone}
               </a>
             </div>
           )}
@@ -320,7 +324,7 @@ export default async function VehiclePage({ params }: PageProps<"/vehicles/[slug
         <RecentlyViewed exclude={v.slug} />
       </div>
       {!sold && (
-        <VehicleStickyBar slug={v.slug} title={title} priceLabel={v.price !== null ? formatKES(v.price) : "Price on request"} whatsappHref={whatsappUrl(waMessage)} />
+        <VehicleStickyBar slug={v.slug} title={title} priceLabel={v.price !== null ? formatKES(v.price) : "Price on request"} whatsappHref={whatsappLink(contact, waMessage)} />
       )}
     </>
   );

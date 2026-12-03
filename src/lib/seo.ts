@@ -1,4 +1,5 @@
 import type { Post } from "@/data/posts";
+import type { Contact } from "./contact";
 import { allowIndexing, business, siteUrl } from "./site";
 import { isRepresentative, vehicleTitle, type Vehicle } from "./stock/types";
 
@@ -15,17 +16,17 @@ export const websiteLd = () => ({
 });
 
 /** Describes the dealership itself, so it is only published once the owner has switched indexing on (i.e. Maridady approved this site). */
-export const dealerLd = () =>
+export const dealerLd = (c: Contact) =>
   allowIndexing
     ? {
         ...ctx,
         "@type": "AutoDealer",
         name: business.name,
         url: siteUrl,
-        telephone: business.phoneDisplay,
-        email: business.email,
-        address: { "@type": "PostalAddress", streetAddress: business.addressLines[0], addressLocality: "Ridgeways, Nairobi", addressCountry: "KE" },
-        sameAs: [business.facebookUrl],
+        telephone: c.phone,
+        email: c.email,
+        address: { "@type": "PostalAddress", streetAddress: c.addressLines.join(", "), addressCountry: "KE" },
+        sameAs: c.social.map((s) => s.href),
       }
     : null;
 

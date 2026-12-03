@@ -6,7 +6,7 @@ import { getFeaturedCards, getPublishedCards, getRecentCards } from "@/lib/stock
 import { getAllPosts } from "@/lib/blog";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { dealerLd, websiteLd } from "@/lib/seo";
-import { business, whatsappUrl } from "@/lib/site";
+
 import { ButtonLink } from "@/components/ui/Button";
 import { Reveal } from "@/components/ui/Reveal";
 import { HeroMedia } from "@/components/ui/HeroMedia";
@@ -15,13 +15,14 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 import { VehicleCard } from "@/components/vehicles/VehicleCard";
 import { PostCard } from "@/components/blog/PostCard";
 import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
-import { deliveries } from "@/data/deliveries";
-import { testimonials } from "@/data/testimonials";
 import { getApprovedReviews } from "@/lib/reviews";
 import { PLACEHOLDER_IMAGE } from "@/lib/stock/validate";
 import { formatDate } from "@/lib/format";
+import { telHref, whatsappLink } from "@/lib/contact";
+import { getContact, getDeliveries, getSettings, getTestimonials } from "@/lib/content";
 
 export default async function HomePage() {
+  const contact = await getContact();
   const [featured, recent, all] = await Promise.all([getFeaturedCards(6), getRecentCards(4), getPublishedCards()]);
   const makes = [...new Set(all.map((v) => v.make))].sort();
   const makeCounts = makes.map((m) => ({ make: m, count: all.filter((v) => v.make === m).length })).sort((a, b) => b.count - a.count || a.make.localeCompare(b.make));
@@ -36,15 +37,18 @@ export default async function HomePage() {
     })
     .filter((b) => b.count > 0);
   // Short testimonials in the customers' own words, from the current Maridady website.
+  const [testimonials, deliveries] = await Promise.all([getTestimonials(), getDeliveries()]);
   const quotes = testimonials.filter((t) => t.client && t.text.length > 120 && t.text.length < 400).slice(0, 3);
+  // Staff edit the other figures in Admin → Site content; the stock count is always live.
+  const [first, second, ...rest] = (await getSettings()).figures;
   const stats = [
-    { value: "5,000+", label: "Cars imported and delivered" },
-    { value: "Since 2012", label: "Selling and importing cars" },
+    first,
+    second,
     { value: String(all.length), label: all.length === 1 ? "Vehicle in stock now" : "Vehicles in stock now" },
-    { value: "60 months", label: "Longest finance term" },
-  ];
+    ...rest,
+  ].filter(Boolean);
 
-  const dealer = dealerLd();
+  const dealer = dealerLd(contact);
   return (
     <>
       <JsonLd data={websiteLd()} />
@@ -409,7 +413,7 @@ export default async function HomePage() {
           className="mt-14 flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-px-5 px-5 pb-4 [scrollbar-width:thin] md:scroll-px-10 md:px-10 xl:scroll-px-14 xl:px-[max(3.5rem,calc((100vw-88rem)/2+3.5rem))]"
         >
           {deliveries.map((d) => (
-            <li key={d.title} className="w-[82vw] max-w-[24rem] shrink-0 snap-start">
+            <li key={d.id} className="w-[82vw] max-w-[24rem] shrink-0 snap-start">
               <figure className="flex h-full flex-col overflow-hidden rounded-[1.25rem] border border-white/10 bg-ink">
                 <div className="relative aspect-square">
                   <Image src={d.image} alt={`${d.title}: a Maridady Motors client at the handover`} fill sizes="(min-width: 640px) 24rem, 82vw" className="object-cover" />
@@ -556,28 +560,28 @@ export default async function HomePage() {
             />
             <Reveal className="flex flex-col justify-end gap-3">
               <a
-                href={business.phoneHref}
+                href={telHref(contact.phone)}
                 className="flex items-center justify-between rounded-2xl border border-white/10 px-6 py-5 transition-colors hover:border-white/40"
               >
                 <span>
-                  <span className="block text-xs text-mist">Call or WhatsApp</span>
-                  <span className="mt-1 block text-lg font-semibold">{business.phoneDisplay}</span>
+                  <span className="block text-xs text-mist">{contact.whatsapp === contact.phone ? "Call or WhatsApp" : "Call"}</span>
+                  <span className="mt-1 block text-lg font-semibold">{contact.phone}</span>
                 </span>
                 <ArrowUpRight aria-hidden className="size-5" />
               </a>
               <a
-                href={`mailto:${business.email}`}
+                href={`mailto:${contact.email}`}
                 className="flex items-center justify-between rounded-2xl border border-white/10 px-6 py-5 transition-colors hover:border-white/40"
               >
                 <span>
                   <span className="block text-xs text-mist">Email</span>
-                  <span className="mt-1 block text-lg font-semibold">{business.email}</span>
+                  <span className="mt-1 block text-lg font-semibold">{contact.email}</span>
                 </span>
                 <ArrowUpRight aria-hidden className="size-5" />
               </a>
               <div className="mt-3 flex flex-wrap gap-3">
                 <a
-                  href={whatsappUrl("Hello Maridady Motors, I would like to make an enquiry.")}
+                  href={whatsappLink(contact, "Hello Maridady Motors, I would like to make an enquiry.")}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 rounded-full bg-brand-orange px-6 py-3.5 text-sm font-semibold text-ink hover:bg-brand-orange-light"
@@ -585,7 +589,7 @@ export default async function HomePage() {
                   <WhatsAppIcon className="size-4" /> WhatsApp us
                 </a>
                 <a
-                  href={business.mapsUrl}
+                  href={contact.mapsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 rounded-full border border-white/20 px-6 py-3.5 text-sm font-semibold hover:border-white"

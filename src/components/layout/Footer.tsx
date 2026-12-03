@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { ArrowUpRight, Mail, MapPin, Phone } from "lucide-react";
-import { business, dealerNav, primaryNav, whatsappUrl } from "@/lib/site";
+import { business, dealerNav, primaryNav } from "@/lib/site";
 import { Logo } from "./Logo";
 import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
 import { NewsletterForm } from "./NewsletterForm";
+import { telHref, whatsappLink } from "@/lib/contact";
+import { getContact } from "@/lib/content";
 
 const services = [
   { label: "All Vehicles", href: "/vehicles" },
@@ -23,7 +25,8 @@ const services = [
   { label: "Our team", href: "/team" },
 ];
 
-export function Footer() {
+export async function Footer() {
+  const contact = await getContact();
   return (
     <footer className="border-t hairline bg-ink">
       <div className="container-luxe">
@@ -35,14 +38,14 @@ export function Footer() {
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <a
-                href={whatsappUrl("Hello Maridady Motors, I would like to make an enquiry.")}
+                href={whatsappLink(contact, "Hello Maridady Motors, I would like to make an enquiry.")}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 rounded-full bg-brand-orange px-5 py-3 text-[0.8125rem] font-semibold text-ink transition-colors hover:bg-brand-orange-light"
               >
                 <WhatsAppIcon className="size-4" /> WhatsApp
               </a>
-              {business.social.map((sn) => (
+              {contact.social.map((sn) => (
                 <a
                   key={sn.href}
                   href={sn.href}
@@ -65,8 +68,8 @@ export function Footer() {
             <ul className="mt-6 space-y-4 text-sm text-silver">
               <li className="flex gap-3">
                 <MapPin aria-hidden className="mt-0.5 size-4 shrink-0 text-mist" />
-                <a href={business.mapsUrl} target="_blank" rel="noopener noreferrer" className="hover:text-white">
-                  {business.addressLines.map((l) => (
+                <a href={contact.mapsUrl} target="_blank" rel="noopener noreferrer" className="hover:text-white">
+                  {contact.addressLines.map((l) => (
                     <span key={l} className="block">
                       {l}
                     </span>
@@ -75,14 +78,14 @@ export function Footer() {
               </li>
               <li className="flex gap-3">
                 <Phone aria-hidden className="mt-0.5 size-4 shrink-0 text-mist" />
-                <a href={business.phoneHref} className="hover:text-white">
-                  {business.phoneDisplay}
+                <a href={telHref(contact.phone)} className="hover:text-white">
+                  {contact.phone}
                 </a>
               </li>
               <li className="flex gap-3">
                 <Mail aria-hidden className="mt-0.5 size-4 shrink-0 text-mist" />
-                <a href={`mailto:${business.email}`} className="hover:text-white">
-                  {business.email}
+                <a href={`mailto:${contact.email}`} className="hover:text-white">
+                  {contact.email}
                 </a>
               </li>
             </ul>

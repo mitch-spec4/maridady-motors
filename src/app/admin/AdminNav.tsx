@@ -11,6 +11,7 @@ const items: { href: string; label: string; key: string; perm: Perm }[] = [
   { href: "/admin/blog", label: "Blog", key: "blog", perm: "content" },
   { href: "/admin/reviews", label: "Reviews", key: "reviews", perm: "content" },
   { href: "/admin/subscribers", label: "Newsletter", key: "subscribers", perm: "content" },
+  { href: "/admin/content", label: "Site content", key: "content", perm: "content" },
   { href: "/admin/reports", label: "Reports", key: "reports", perm: "reports" },
   { href: "/admin/staff", label: "Staff", key: "staff", perm: "staff" },
   { href: "/admin/activity", label: "Activity", key: "activity", perm: "staff" },

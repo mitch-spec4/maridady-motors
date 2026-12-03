@@ -144,12 +144,101 @@ const text = async (url) => (await fetch(base + url)).text();
     check('sales role sees reports without the payments card', /Leads/.test(st) && !/Live revenue/.test(st));
   });
 
+  // ---------- site content: contact details, figures, team, new owners, testimonials ----------
+  await step('site content', async () => {
+    const P = C.p;
+    const nav = await P.locator('nav[aria-label=Admin]').innerText();
+    check('content role sees Site content', /Site content/.test(nav));
+    const settingsFile = path.join(DATA, 'content', 'settings.json');
+    await P.goto(base + '/admin/content', { waitUntil: 'networkidle' });
+    await P.locator('input[name=phone]').fill('0711 222 333');
+    await P.locator('input[name=whatsapp]').fill('0722 444 555');
+    await P.locator('input[name=figValue]').first().fill('6,000+');
+    await P.locator('input[name=rate]').fill('12');
+    await P.getByRole('button', { name: 'Save changes' }).click();
+    await P.getByText('Saved. The website now shows these details.').waitFor();
+    const home = await text('/');
+    check('new phone shows on the homepage (header, footer, call links)', home.includes('0711 222 333') && home.includes('tel:+254711222333') && !home.includes('tel:+254709888777'));
+    check('new WhatsApp number is used for WhatsApp links', home.includes('wa.me/254722444555') && !home.includes('wa.me/254709888777'));
+    check('edited homepage figure shows', home.includes('6,000+'));
+    const contactPage = await text('/contact');
+    check('contact page shows the new numbers', contactPage.includes('0711 222 333') && contactPage.includes('0722 444 555') && contactPage.includes('tel:+254711222333'));
+    const car = await text('/vehicles/toyota-v8-2017-9527');
+    check('car pages use the new numbers', car.includes('tel:+254711222333') && car.includes('wa.me/254722444555'));
+    check('finance estimate saved', JSON.parse(fs.readFileSync(settingsFile, 'utf8')).estimate.rate === 12);
+    // a mistake is caught and nothing is saved
+    await P.locator('input[name=phone]').fill('call us');
+    await P.getByRole('button', { name: 'Save changes' }).click();
+    await P.getByText('Nothing was saved yet').waitFor();
+    check('invalid phone is rejected and the old details stay live', (await P.getByText('Enter a phone number').count()) > 0 && JSON.parse(fs.readFileSync(settingsFile, 'utf8')).contact.phone === '0711 222 333' && (await P.locator('input[name=whatsapp]').inputValue()) === '0722 444 555');
+
+    // team
+    await P.goto(base + '/admin/content/team', { waitUntil: 'networkidle' });
+    const addTeam = P.locator('details', { has: P.locator('summary', { hasText: '+ Add a team member' }) });
+    await addTeam.locator('summary').click();
+    await addTeam.locator('input[name=name]').fill('Tess Tester');
+    await addTeam.locator('input[name=role]').fill('Service Advisor');
+    await addTeam.locator('textarea[name=bio]').fill('Looks after clients after they collect their cars.');
+    await addTeam.locator('input[type=file]').setInputFiles(path.join(IMG, 'p1.jpg'));
+    await P.waitForFunction(() => document.querySelector('details[open] input[name=photo]').value.startsWith('/media/uploads/maridady/'), null, { timeout: 20000 });
+    await addTeam.getByRole('button', { name: 'Add team member' }).click();
+    await P.getByText('Added Tess Tester.').waitFor();
+    const teamFile = () => JSON.parse(fs.readFileSync(path.join(DATA, 'content', 'team.json'), 'utf8')).items;
+    const photo = teamFile()[0].photo;
+    const teamHtml = await text('/team');
+    check('new team member with photo appears first on the team page', teamFile()[0].name === 'Tess Tester' && teamHtml.includes('Tess Tester') && teamHtml.includes('Service Advisor') && teamHtml.includes(encodeURIComponent(photo)));
+    await P.getByRole('button', { name: 'Move Tess Tester down' }).click();
+    await P.getByText('Order saved.').waitFor();
+    check('team order can be changed', teamFile()[1].name === 'Tess Tester');
+    const row = P.locator('li', { hasText: 'Tess Tester' });
+    await row.locator('summary', { hasText: 'Edit' }).click();
+    await row.locator('input[name=role]').fill('Head of Aftersales');
+    await row.getByRole('button', { name: 'Save', exact: true }).click();
+    await P.getByText('Saved Tess Tester.').waitFor();
+    check('team member can be edited', (await text('/team')).includes('Head of Aftersales'));
+    const photoPath = path.join(DATA, photo.replace(/^\/media\//, ''));
+    const hadPhoto = fs.existsSync(photoPath);
+    await row.locator('summary', { hasText: 'Delete' }).click();
+    await P.getByRole('button', { name: 'Delete Tess Tester' }).click();
+    await P.getByText('Deleted.').waitFor();
+    check('deleted team member disappears and the photo file is removed', !(await text('/team')).includes('Tess Tester') && hadPhoto && !fs.existsSync(photoPath));
+
+    // new owners
+    await P.goto(base + '/admin/content/owners', { waitUntil: 'networkidle' });
+    const addOwner = P.locator('details', { has: P.locator('summary', { hasText: '+ Add a handover photo' }) });
+    await addOwner.locator('summary').click();
+    await addOwner.locator('input[name=title]').fill('Mazda CX-5 handover test');
+    await addOwner.locator('input[name=date]').fill('2026-11-20');
+    await addOwner.getByRole('button', { name: 'Add photo' }).click();
+    await P.waitForTimeout(1000);
+    check('a handover cannot be saved without a photo (typed details are kept)', !(await addOwner.locator('input[type=file]').evaluate((el) => el.validity.valid)) && !fs.existsSync(path.join(DATA, 'content', 'deliveries.json')) && (await addOwner.locator('input[name=title]').inputValue()) === 'Mazda CX-5 handover test');
+    await addOwner.locator('input[type=file]').setInputFiles(path.join(IMG, 'p0.jpg'));
+    await P.waitForFunction(() => document.querySelector('details[open] input[name=image]').value.startsWith('/media/uploads/maridady/'), null, { timeout: 20000 });
+    await addOwner.getByRole('button', { name: 'Add photo' }).click();
+    await P.getByText('Added Mazda CX-5 handover test.').waitFor();
+    check('new handover photo shows on the homepage', (await text('/')).includes('Mazda CX-5 handover test'));
+
+    // testimonials
+    await P.goto(base + '/admin/content/testimonials', { waitUntil: 'networkidle' });
+    const first = P.locator('li', { has: P.locator('summary', { hasText: 'Edit' }) }).first();
+    await first.locator('summary', { hasText: 'Edit' }).click();
+    await first.locator('textarea[name=text]').fill('Edited testimonial text for the automated check, thank you Maridady.');
+    await first.getByRole('button', { name: 'Save', exact: true }).click();
+    await P.getByText(/^Saved /).first().waitFor();
+    check('edited testimonial shows on the reviews page', (await text('/reviews')).includes('Edited testimonial text for the automated check'));
+
+    // permissions
+    const S = await mk(); await signIn(S, 'sam@test.local', 'staff-pass-12345');
+    await S.p.goto(base + '/admin/content', { waitUntil: 'networkidle' });
+    check('sales role cannot open Site content', S.p.url().endsWith('/admin'));
+  });
+
   // ---------- backup and restore ----------
   await step('backup', async () => {
     await O.p.goto(base + '/admin/backup', { waitUntil: 'networkidle' });
     const res = await O.c.request.get(base + '/admin/backup/download');
     const file = await res.json();
-    check('backup download contains stock, staff and articles', res.status() === 200 && file.app === 'maridady-concept' && Object.keys(file.documents).some((k) => k.startsWith('stock/')) && Object.keys(file.documents).some((k) => k.startsWith('staff/')) && Object.keys(file.documents).some((k) => k.startsWith('posts/')), String(Object.keys(file.documents).length));
+    check('backup download contains stock, staff, articles and site content', res.status() === 200 && file.app === 'maridady-concept' && Object.keys(file.documents).some((k) => k.startsWith('stock/')) && Object.keys(file.documents).some((k) => k.startsWith('staff/')) && Object.keys(file.documents).some((k) => k.startsWith('posts/')) && Object.keys(file.documents).some((k) => k.startsWith('content/')), String(Object.keys(file.documents).length));
     const anon = await fetch(base + '/admin/backup/download');
     check('backup download refuses anonymous visitors', anon.status === 401);
     const victim = path.join(DATA, 'stock', 'toyota-harrier-2019-9521.json');

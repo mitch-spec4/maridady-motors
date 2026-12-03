@@ -3,7 +3,7 @@ import Image from "next/image";
 import { Suspense } from "react";
 import { CalendarClock, FileText, Percent, Sparkles } from "lucide-react";
 import { scenes } from "@/data/vehicles";
-import { business, whatsappUrl } from "@/lib/site";
+
 import { PageHero } from "@/components/ui/PageHero";
 import { ButtonLink } from "@/components/ui/Button";
 import { SectionHeading } from "@/components/ui/SectionHeading";
@@ -11,6 +11,8 @@ import { ProcessTimeline } from "@/components/ui/ProcessTimeline";
 import { Reveal } from "@/components/ui/Reveal";
 import { LoanCalculator } from "@/components/LoanCalculator";
 import { FinanceForm, FormSkeleton } from "@/components/forms/LinkedForms";
+import { whatsappLink } from "@/lib/contact";
+import { getContact, getSettings } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Car Loan Calculator & Bank Asset Finance",
@@ -61,7 +63,8 @@ const highlights = [
   { icon: FileText, title: "Up to 100% finance", body: "For employed applicants, depending on net salary; up to 80% for business people." },
 ];
 
-export default function LoanPage({ searchParams }: PageProps<"/car-loan-calculator">) {
+export default async function LoanPage({ searchParams }: PageProps<"/car-loan-calculator">) {
+  const contact = await getContact();
   return (
     <>
       <PageHero
@@ -100,7 +103,7 @@ export default function LoanPage({ searchParams }: PageProps<"/car-loan-calculat
 
       <section id="calculator" className="scroll-mt-24 py-20 sm:py-28">
         <div className="container-luxe">
-          <LoanCalculator />
+          <LoanCalculator start={(await getSettings()).estimate} />
         </div>
       </section>
 
@@ -170,12 +173,12 @@ export default function LoanPage({ searchParams }: PageProps<"/car-loan-calculat
             intro={
               <>
                 Send all documents to WhatsApp{" "}
-                <a href={whatsappUrl("Hello Maridady Motors, I'd like to send my documents for bank asset finance.")} target="_blank" rel="noopener noreferrer" className="text-white underline underline-offset-4">
-                  {business.phoneDisplay}
+                <a href={whatsappLink(contact, "Hello Maridady Motors, I'd like to send my documents for bank asset finance.")} target="_blank" rel="noopener noreferrer" className="text-white underline underline-offset-4">
+                  {contact.whatsapp}
                 </a>{" "}
                 or email{" "}
-                <a href={`mailto:${business.email}`} className="text-white underline underline-offset-4">
-                  {business.email}
+                <a href={`mailto:${contact.email}`} className="text-white underline underline-offset-4">
+                  {contact.email}
                 </a>
                 .
               </>

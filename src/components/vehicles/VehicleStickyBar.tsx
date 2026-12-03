@@ -3,14 +3,16 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { MessageSquareText, Phone } from "lucide-react";
-import { business } from "@/lib/site";
 import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
 import { useEnquiry } from "@/components/enquiry/EnquiryProvider";
+import { useContact } from "@/components/site/ContactProvider";
+import { telHref } from "@/lib/contact";
 
 type Props = { slug: string; title: string; priceLabel: string; whatsappHref: string };
 
 /** Phone-only bar that keeps "Enquire", WhatsApp and call within reach once the visitor has scrolled past the header. */
 export function VehicleStickyBar({ slug, title, priceLabel, whatsappHref }: Props) {
+  const contact = useContact();
   const { openEnquiry } = useEnquiry();
   const [scrolled, setScrolled] = useState(false);
   const [formVisible, setFormVisible] = useState(false);
@@ -44,7 +46,7 @@ export function VehicleStickyBar({ slug, title, priceLabel, whatsappHref }: Prop
               <p className="truncate text-xs text-mist">{title}</p>
               <p className="truncate text-base font-semibold">{priceLabel}</p>
             </div>
-            <a href={business.phoneHref} aria-label="Call Maridady Motors" className="grid size-12 shrink-0 place-items-center rounded-full border border-white/20">
+            <a href={telHref(contact.phone)} aria-label="Call Maridady Motors" className="grid size-12 shrink-0 place-items-center rounded-full border border-white/20">
               <Phone aria-hidden className="size-5" />
             </a>
             <a href={whatsappHref} target="_blank" rel="noopener noreferrer" aria-label="Enquire on WhatsApp" className="grid size-12 shrink-0 place-items-center rounded-full border border-white/20">
