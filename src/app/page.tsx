@@ -433,7 +433,7 @@ export default async function HomePage() {
         <div className="container-luxe mt-14">
           <ul className="grid gap-4 md:grid-cols-3">
             {quotes.map((t) => (
-              <li key={t.name} className="flex flex-col rounded-[1.25rem] border border-white/10 bg-ink p-6">
+              <li key={t.id} className="flex flex-col rounded-[1.25rem] border border-white/10 bg-ink p-6">
                 <Quote aria-hidden className="size-5 text-brand-orange-light" />
                 <blockquote className="mt-4 flex-1 text-sm leading-relaxed text-silver">&ldquo;{t.text}&rdquo;</blockquote>
                 <p className="mt-4 text-xs text-mist">
