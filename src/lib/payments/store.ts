@@ -9,7 +9,6 @@ import { AlreadyExistsError, getJson, listPaths, putJson, readAllJson, remove } 
 import { readStock, writeStock } from "@/lib/stock/store";
 import { LISTING_FEE_ID, listingFeeDefault } from "./fee";
 import { stkQuery, type Mode } from "./mpesa";
-import { developerSharePercent } from "./share";
 
 export type ProductKind = "feature" | "subscription" | "ad" | "listing";
 export type Product = { id: string; name: string; kind: ProductKind; price: number; days: number; description: string; active: boolean };
@@ -37,8 +36,6 @@ export type Payment = {
   applied?: boolean;
   refundRequest?: { at: string; reason: string };
   refunds: { at: string; by: string; amount: number; reference: string; reason: string }[];
-  /** The developer's share (per cent) in force when the payment was made. See ./share.ts. */
-  sharePercent?: number;
 };
 
 export const PAYMENT_ID = /^[0-9A-F]{10}$/;
@@ -75,7 +72,7 @@ export async function listPaymentsFor(ownerId: string) {
 export const listPayments = async () => (await readAllJson<Payment>("payments/", 3000)).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 
 export async function createPayment(i: Pick<Payment, "productId" | "productName" | "kind" | "amount" | "days" | "ownerId" | "email" | "phone" | "listingSlug" | "listingTitle" | "mode">) {
-  const p: Payment = { ...i, id: randomBytes(5).toString("hex").toUpperCase(), status: "pending", createdAt: new Date().toISOString(), refunds: [], sharePercent: developerSharePercent() };
+  const p: Payment = { ...i, id: randomBytes(5).toString("hex").toUpperCase(), status: "pending", createdAt: new Date().toISOString(), refunds: [] };
   await Promise.all([savePayment(p), putJson(`payment-owner/${p.ownerId}/${p.id}.json`, {})]);
   return p;
 }

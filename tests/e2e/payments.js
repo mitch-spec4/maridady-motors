@@ -1,4 +1,4 @@
-// Payments: simulated M-Pesa flow, receipts, refunds, callback safety, listing fee, products, subscriptions, developer share.
+// Payments: simulated M-Pesa flow, receipts, refunds, callback safety, listing fee, products, subscriptions.
 const { chromium } = require('playwright');
 const crypto = require('crypto');
 const fs = require('fs');
@@ -190,7 +190,7 @@ const readJson = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
     await M.p.getByRole('button', { name: 'Pay KES 750 with M-Pesa' }).click();
     await M.p.getByRole('button', { name: /Waiting for your payment/ }).waitFor();
     const pay = fs.readdirSync(path.join(DATA, 'payments')).map((f) => readJson(path.join(DATA, 'payments', f))).find((x) => x.kind === 'listing');
-    check('listing fee payment stored for KES 750 with the 10% share rate', Boolean(pay && pay.amount === 750 && pay.listingSlug === v.slug && pay.sharePercent === 10 && pay.status === 'pending'));
+    check('listing fee payment stored for KES 750, all to Maridady (no split recorded)', Boolean(pay && pay.amount === 750 && pay.listingSlug === v.slug && pay.status === 'pending' && !('sharePercent' in pay)));
     await O.p.goto(base + '/admin/payments?status=pending', { waitUntil: 'networkidle' });
     const prow = O.p.locator('li', { hasText: pay.id });
     await prow.locator('summary').click();
@@ -202,10 +202,6 @@ const readJson = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
     await O.p.goto(base + '/admin/stock?status=pending', { waitUntil: 'networkidle' });
     const row2 = O.p.locator('li', { hasText: 'Harrier FeeTest' });
     check('staff can approve once the fee is paid', /Fee paid/i.test(await row2.innerText()) && (await row2.getByRole('button', { name: 'Approve' }).count()) === 1);
-    await O.p.goto(base + '/admin/payments', { waitUntil: 'networkidle' });
-    const prow2 = O.p.locator('li', { hasText: pay.id });
-    await prow2.locator('summary').click();
-    check('the payment shows the developer share (10% of 750)', /Developer share \(10%\): KES 75\b/.test(await prow2.innerText()));
 
     await postListing(M.p, 'Vitz WaiveTest', 'Continue to payment');
     await M.p.waitForURL(/\/pay$/);
@@ -248,26 +244,6 @@ const readJson = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
     check('plan holders list without paying (recorded as covered by the plan)', Boolean(v && v.listingFee && v.listingFee.status === 'waived' && /^Plan: Dealer plan/.test(v.listingFee.by)), JSON.stringify(v && v.listingFee));
   });
 
-  await step('developer share and payouts', async () => {
-    // A real (live) payment of KES 1,000 with KES 200 refunded: the share is 10% of the KES 800 kept.
-    const now = new Date().toISOString();
-    const live = { id: 'BBBBBBBBB1', productId: 'feature-30', productName: 'Featured listing — 30 days', kind: 'feature', amount: 1000, days: 30, ownerId: user.id, email: 'dan@test.local', phone: '254712345678', mode: 'live', status: 'paid', applied: true, createdAt: now, paidAt: now, mpesaReceipt: 'LIVE000001', refunds: [{ at: now, by: 'Owner', amount: 200, reference: 'R1', reason: '' }], sharePercent: 10 };
-    fs.writeFileSync(path.join(DATA, 'payments', live.id + '.json'), JSON.stringify(live));
-    await O.p.goto(base + '/admin/payments', { waitUntil: 'networkidle' });
-    const sec = O.p.locator('section[aria-labelledby=share-heading]');
-    const t = await sec.innerText();
-    check('owner sees the 10% developer share of live payments, after refunds', /10% of every payment/.test(t) && /Share earned \(live\)\s*KES 80\b/.test(t) && /Still owed\s*KES 80\b/.test(t), t.slice(0, 200).replace(/\s+/g, ' '));
-    check('test payments are not counted as money owed', /Test payments would add KES/.test(t));
-    await sec.locator('input[name=amount]').fill('50');
-    await sec.locator('input[name=reference]').fill('QWE123');
-    await sec.getByRole('button', { name: 'Record payout' }).click();
-    await O.p.getByText('Payout recorded.').waitFor();
-    const t2 = await O.p.locator('section[aria-labelledby=share-heading]').innerText();
-    check('recording a payout reduces what is owed', /Paid to the developer\s*KES 50\b/.test(t2) && /Still owed\s*KES 30\b/.test(t2) && /ref QWE123/.test(t2));
-    const csv = await (await O.c.request.get(base + '/admin/payments/export')).text();
-    check('payments CSV includes the developer share', /Developer share KES/.test(csv) && csv.split('\n').some((l) => l.includes('BBBBBBBBB1') && l.includes('"10","80"')));
-  });
-
   await step('permissions and export', async () => {
     const F = await mk(); await F.p.goto(base + '/admin', { waitUntil: 'networkidle' });
     await F.p.locator('#admin-email').fill('fin@test.local'); await F.p.locator('#admin-password').fill('staff-pass-12345'); await F.p.getByRole('button', { name: 'Sign in' }).click();
@@ -275,7 +251,9 @@ const readJson = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
     await F.p.goto(base + '/admin/payments', { waitUntil: 'networkidle' });
     check('finance staff can open payments', (await F.p.getByRole('heading', { name: 'Payments' }).count()) === 1);
     const csv = await F.c.request.get(base + '/admin/payments/export');
-    check('finance staff can export payments CSV', csv.status() === 200 && (await csv.text()).includes(payId));
+    const csvText = await csv.text();
+    check('finance staff can export payments CSV', csv.status() === 200 && csvText.includes(payId));
+    check('nothing about a developer share anywhere in payments', !/developer share/i.test(csvText) && !/developer/i.test(await F.p.locator('main').innerText()));
     const S = await mk(); await S.p.goto(base + '/admin', { waitUntil: 'networkidle' });
     await S.p.locator('#admin-email').fill('sam@test.local'); await S.p.locator('#admin-password').fill('staff-pass-12345'); await S.p.getByRole('button', { name: 'Sign in' }).click();
     await S.p.getByRole('heading', { name: 'Leads' }).waitFor();

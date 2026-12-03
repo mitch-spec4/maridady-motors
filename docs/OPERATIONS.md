@@ -17,7 +17,6 @@ Set these in the Vercel project (Settings → Environment Variables). Mark secre
 | `MPESA_CONSUMER_KEY`, `MPESA_CONSUMER_SECRET`, `MPESA_SHORTCODE`, `MPESA_PASSKEY` | M-Pesa STK Push | All four together switch from *simulation* to *sandbox* |
 | `MPESA_ENV` | real payments | `production` switches from sandbox to **live**. See section 2 |
 | `CRON_SECRET` | nightly backup | Any long random string. Vercel sends it to the cron endpoint |
-| `DEVELOPER_SHARE_PERCENT` | developer share | Per cent of every payment owed to the website developer, shown in Admin → Payments. Default 10; `0` switches it off. Each payment keeps the rate in force when it was made |
 | `ALLOW_INDEXING` | search engines | `true` only after Maridady Motors has approved this site. Until then every page is `noindex` and `robots.txt` blocks everything |
 | `NEXT_PUBLIC_PRIVACY_CONTACT` | privacy page | Optional address for data-protection requests; without it the page points to the contact form |
 
@@ -81,7 +80,7 @@ Owner responsibilities (not something code can do):
 
 ## 6. Launch checklist (what needs credentials or approval)
 
-1. Written approval from Maridady Motors to publish this site (name, logo, photos), and the legal review of Terms and Privacy (item 5). Agree the listing fee and the developer share (`DEVELOPER_SHARE_PERCENT`) in the same agreement.
+1. Written approval from Maridady Motors to publish this site (name, logo, photos), and the legal review of Terms and Privacy (item 5). Agree the listing fee in the same agreement.
 2. Resend account and verified domain (`RESEND_API_KEY`, `FORMS_FROM_EMAIL`, `FORMS_TO_EMAIL`).
    Then set `FORMS_DELIVERY=live` and `ALLOW_INDEXING=true` and redeploy. This is the go-live switch: enquiries are emailed to Maridady, and every "concept" and "demo" note (header banner, footer, page titles, form notes, Terms, Privacy, account and listing notes) disappears at once. Until then those notes stay, so visitors are never told their enquiry reached Maridady when it did not.
    To check a build before switching, run the go-live check in `tests/e2e/launch.js` (instructions at the top of the file); it uses a stand-in email service (`RESEND_API_URL`) so nothing is sent.

@@ -4,10 +4,9 @@ import { Download } from "lucide-react";
 import { mpesaMode, maskPhone } from "@/lib/payments/mpesa";
 import { isBuiltIn, listPayments, listProducts, paymentLabel, refundedTotal, type Payment } from "@/lib/payments/store";
 import { LISTING_FEE_ID } from "@/lib/payments/fee";
-import { developerSharePercent, listPayouts, shareOf } from "@/lib/payments/share";
 import { formatDate, formatKES, cn } from "@/lib/format";
 import { AdminFrame, Banner, Empty, btnClass, fieldClass, ghostBtn } from "../AdminFrame";
-import { applyAction, checkStatusAction, dismissRefundAction, recordPayoutAction, refundAction, removePayoutAction, saveListingFeeAction, saveProductAction, simulateAction, toggleProductAction } from "./actions";
+import { applyAction, checkStatusAction, dismissRefundAction, refundAction, saveListingFeeAction, saveProductAction, simulateAction, toggleProductAction } from "./actions";
 
 export const metadata: Metadata = { title: "Payments" };
 
@@ -42,16 +41,12 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/payme
   const sp = await searchParams;
   const q = (typeof sp.q === "string" ? sp.q : "").trim().toLowerCase().slice(0, 60);
   const status = typeof sp.status === "string" ? sp.status : "";
-  const [all, products, payouts] = await Promise.all([listPayments(), listProducts(), listPayouts()]);
+  const [all, products] = await Promise.all([listPayments(), listProducts()]);
   const fee = products.find((p) => p.id === LISTING_FEE_ID)!;
   const rows = all.filter((p) => (!status || (status === "refund" ? Boolean(p.refundRequest) : p.status === status)) && (!q || `${p.id} ${p.email} ${p.productName} ${p.mpesaReceipt ?? ""}`.toLowerCase().includes(q)));
   const paid = all.filter((p) => p.status === "paid");
   const real = paid.filter((p) => p.mode === "live");
   const mode = mpesaMode();
-  const percent = developerSharePercent();
-  const earned = real.reduce((n, p) => n + shareOf(p), 0);
-  const paidOut = payouts.reduce((n, p) => n + p.amount, 0);
-  const testShare = paid.filter((p) => p.mode !== "live").reduce((n, p) => n + shareOf(p), 0);
 
   return (
     <div>
@@ -120,12 +115,6 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/payme
                       View receipt
                     </Link>
                   </p>
-                  {p.status === "paid" && p.sharePercent ? (
-                    <p className="text-silver">
-                      Developer share ({p.sharePercent}%{refundedTotal(p) ? ", after refunds" : ""}): <strong className="text-white">{formatKES(shareOf(p))}</strong>
-                      {p.mode !== "live" ? " · test payment, not real money" : ""}
-                    </p>
-                  ) : null}
                   {p.status === "pending" && p.mode === "simulated" && (
                     <form action={simulateAction} className="flex flex-wrap gap-3">
                       <input type="hidden" name="id" value={p.id} />
@@ -200,56 +189,6 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/payme
           ))}
         </ul>
       )}
-
-      <section aria-labelledby="share-heading" className="mt-16">
-        <h2 id="share-heading" className="font-display text-3xl">
-          Developer share
-        </h2>
-        <p className="mt-2 max-w-2xl text-sm text-silver">
-          {percent > 0
-            ? `As agreed with the website developer, ${percent}% of every payment taken through this site (listing fees, featured listings, plans and adverts) is their share. It is worked out on what is kept after refunds, and only real (live) M-Pesa payments count. Record each payout here when you pay it.`
-            : "The developer share is switched off (DEVELOPER_SHARE_PERCENT is 0). Payments made while it was on keep their share below."}
-        </p>
-        <dl className="mt-5 grid gap-3 text-sm sm:grid-cols-3">
-          {[
-            ["Share earned (live)", formatKES(earned)],
-            ["Paid to the developer", formatKES(paidOut)],
-            ["Still owed", formatKES(earned - paidOut)],
-          ].map(([k, v]) => (
-            <div key={k} className="rounded-xl border border-white/10 p-4">
-              <dt className="text-xs text-mist">{k}</dt>
-              <dd className="mt-1 font-display text-3xl">{v}</dd>
-            </div>
-          ))}
-        </dl>
-        {testShare > 0 && <p className="mt-3 text-xs text-mist">Test payments would add {formatKES(testShare)}. They are not real money, so they are not counted.</p>}
-        {payouts.length > 0 && (
-          <ul className="mt-5 space-y-2">
-            {payouts.map((o) => (
-              <li key={o.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 px-4 py-3 text-sm">
-                <span>
-                  Paid <strong>{formatKES(o.amount)}</strong> on {formatDate(o.at)} by {o.by}
-                  {o.reference ? ` · ref ${o.reference}` : ""}
-                  {o.note ? ` · ${o.note}` : ""}
-                </span>
-                <form action={removePayoutAction}>
-                  <input type="hidden" name="id" value={o.id} />
-                  <details>
-                    <summary className="cursor-pointer list-none text-xs text-mist hover:text-white">Remove…</summary>
-                    <button className="mt-2 rounded-full border border-red-400/50 px-3 py-1.5 text-xs font-semibold text-red-200 hover:bg-red-500/10">Remove this payout</button>
-                  </details>
-                </form>
-              </li>
-            ))}
-          </ul>
-        )}
-        <form action={recordPayoutAction} className="mt-5 grid gap-3 rounded-[1.25rem] border border-white/10 bg-charcoal p-5 sm:grid-cols-[10rem_1fr_1fr_auto]">
-          <input name="amount" required inputMode="numeric" placeholder="Amount (KES)" aria-label="Payout amount in KES" defaultValue={earned - paidOut > 0 ? earned - paidOut : undefined} className={fieldClass} />
-          <input name="reference" placeholder="M-Pesa or bank reference" aria-label="Payout reference" className={fieldClass} />
-          <input name="note" placeholder="Note, e.g. December share" aria-label="Payout note" className={fieldClass} />
-          <button className={btnClass}>Record payout</button>
-        </form>
-      </section>
 
       <h2 className="mt-16 font-display text-3xl">Listing fee</h2>
       <p className="mt-2 max-w-2xl text-sm text-silver">

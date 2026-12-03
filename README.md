@@ -124,7 +124,6 @@ All forms (contact, vehicle enquiry, import, sale on behalf with photos, trade-i
 | `MPESA_CONSUMER_KEY`, `MPESA_CONSUMER_SECRET`, `MPESA_SHORTCODE`, `MPESA_PASSKEY` | Daraja credentials. Without them payments run in simulation; with them, in the Safaricom sandbox |
 | `MPESA_ENV` | `production` switches to live payments (the business's own credentials and Safaricom approval required) |
 | `CRON_SECRET` | Enables the nightly backup (`vercel.json`) |
-| `DEVELOPER_SHARE_PERCENT` | The website developer's share of every payment, shown to the owner in Admin → Payments (default 10; `0` switches it off) |
 
 Changing any variable needs a redeploy. Forms wording is decided at build time, so `FORMS_DELIVERY` must be changed
 together with a redeploy.
