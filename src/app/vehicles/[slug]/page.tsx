@@ -66,7 +66,7 @@ export default async function VehiclePage({ params }: PageProps<"/vehicles/[slug
     ["Duty", v.duty ?? "Not stated"],
     ["Interior", v.interior ?? "Not stated"],
     ...(v.location ? ([["Location", v.location]] as [string, string][]) : []),
-    ["Listed by", v.source === "maridady" ? "Maridady Motors (imported listing)" : v.source === "dealer" ? "Dealer" : "Private seller"],
+    ["Listed by", v.source === "maridady" ? (v.sourceUrl ? "Maridady Motors (imported listing)" : "Maridady Motors") : v.source === "dealer" ? "Dealer" : "Private seller"],
   ];
   const stockId = stockIdOf(v);
   const waMessage = [
@@ -153,9 +153,11 @@ export default async function VehiclePage({ params }: PageProps<"/vehicles/[slug
               </p>
             )}
             <p className="mt-4 text-xs leading-relaxed text-mist">
-              {v.source === "maridady"
-                ? `As listed on maridadymotors.com on ${formatDate(SNAPSHOT_DATE)}. Confirm the current price and availability with Maridady Motors.`
-                : "Price and details were supplied by the owner and reviewed by the site owner. Confirm everything before you buy."}
+              {v.source !== "maridady"
+                ? "Price and details were supplied by the owner and reviewed by the site owner. Confirm everything before you buy."
+                : v.sourceUrl
+                  ? `As listed on maridadymotors.com on ${formatDate(SNAPSHOT_DATE)}. Confirm the current price and availability with Maridady Motors.`
+                  : "Confirm the current price and availability with Maridady Motors."}
             </p>
           </div>
 
@@ -229,7 +231,7 @@ export default async function VehiclePage({ params }: PageProps<"/vehicles/[slug
             {v.description && <p className="mt-4 whitespace-pre-line leading-relaxed text-silver">{v.description}</p>}
             {v.notes.length > 0 && (
               <figure className="mt-8 rounded-2xl border border-white/10 bg-charcoal p-6">
-                <figcaption className="eyebrow text-mist">{v.source === "maridady" ? "Listing notes from maridadymotors.com" : "Seller notes"}</figcaption>
+                <figcaption className="eyebrow text-mist">{v.source !== "maridady" ? "Seller notes" : v.sourceUrl ? "Listing notes from maridadymotors.com" : "Notes"}</figcaption>
                 <div className="mt-4 space-y-1.5 text-sm leading-relaxed text-silver">
                   {v.notes.map((n, i) => (
                     <p key={i}>{n}</p>

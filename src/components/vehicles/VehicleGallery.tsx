@@ -131,7 +131,9 @@ export function VehicleGallery({ images, name, credit }: { images: string[]; nam
           , via Wikimedia Commons.
         </p>
       ) : (
-        <p className="mt-3 text-xs text-mist">Photographs from the vehicle&apos;s listing on maridadymotors.com.</p>
+        images.some((i) => i.startsWith("/images/stock/")) && (
+          <p className="mt-3 text-xs text-mist">Photographs from the vehicle&apos;s listing on maridadymotors.com.</p>
+        )
       )}
 
       <AnimatePresence>
