@@ -6,6 +6,7 @@ import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
 import { NewsletterForm } from "./NewsletterForm";
 import { telHref, whatsappLink } from "@/lib/contact";
 import { getContact } from "@/lib/content";
+import { isLaunched } from "@/lib/forms/config";
 
 const services = [
   { label: "All Vehicles", href: "/vehicles" },
@@ -27,6 +28,7 @@ const services = [
 
 export async function Footer() {
   const contact = await getContact();
+  const launched = isLaunched();
   return (
     <footer className="border-t hairline bg-ink">
       <div className="container-luxe">
@@ -99,19 +101,26 @@ export async function Footer() {
             <Link href="/account" className="text-silver underline underline-offset-4 hover:text-white">
               create a free account
             </Link>{" "}
-            to post vehicles for the owner of this concept site to review.
+            to post vehicles{launched ? " for the Maridady Motors team to check and publish." : " for the owner of this concept site to review."}
           </p>
         </div>
 
         <div className="flex flex-col gap-4 border-t hairline py-8 text-xs leading-relaxed text-mist md:flex-row md:items-start md:justify-between">
-          <p className="max-w-3xl">
-            <strong className="font-semibold text-silver">Concept redesign for {business.legalName}.</strong> A preview of the new website,
-            not yet the official site. Prices and availability must be confirmed with Maridady Motors. Official website:{" "}
-            <a href={business.liveSite} target="_blank" rel="noopener noreferrer" className="underline hover:text-white">
-              maridadymotors.com
-            </a>
-            .
-          </p>
+          {launched ? (
+            <p className="max-w-3xl">
+              <strong className="font-semibold text-silver">{business.legalName}.</strong> Prices and availability can change; please confirm with
+              our team before you buy.
+            </p>
+          ) : (
+            <p className="max-w-3xl">
+              <strong className="font-semibold text-silver">Concept redesign for {business.legalName}.</strong> A preview of the new website,
+              not yet the official site. Prices and availability must be confirmed with Maridady Motors. Official website:{" "}
+              <a href={business.liveSite} target="_blank" rel="noopener noreferrer" className="underline hover:text-white">
+                maridadymotors.com
+              </a>
+              .
+            </p>
+          )}
           <p className="shrink-0">
             <Link href="/terms" className="underline hover:text-white">
               Terms
@@ -120,7 +129,7 @@ export async function Footer() {
             <Link href="/privacy" className="underline hover:text-white">
               Privacy
             </Link>{" "}
-            · Concept design · 2026
+            · {launched ? `© 2026 ${business.legalName}` : "Concept design · 2026"}
           </p>
         </div>
       </div>

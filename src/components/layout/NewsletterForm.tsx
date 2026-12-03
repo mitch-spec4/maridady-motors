@@ -2,11 +2,13 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { Loader2 } from "lucide-react";
+import { useFormsMode } from "@/components/forms/FormsConfig";
 
 type State = { s: "idle" } | { s: "sending" } | { s: "done"; mode: "confirm" | "recorded" } | { s: "error"; message: string };
 
 export function NewsletterForm() {
   const id = useId();
+  const launched = useFormsMode() === "live";
   const [email, setEmail] = useState("");
   const [honeypot, setHoneypot] = useState("");
   const [state, setState] = useState<State>({ s: "idle" });
@@ -38,7 +40,9 @@ export function NewsletterForm() {
       <p role="status" className="text-sm leading-relaxed text-silver">
         {state.mode === "confirm"
           ? "Almost done — check your inbox and open the confirmation link."
-          : "Thanks. This is a concept site: your address is saved to the site owner's private list and marked unconfirmed, because confirmation emails are not switched on yet."}
+          : launched
+            ? "Thanks — you are on the list."
+            : "Thanks. This is a concept site: your address is saved to the site owner's private list and marked unconfirmed, because confirmation emails are not switched on yet."}
       </p>
     );
   }

@@ -158,7 +158,7 @@ export default async function VehiclePage({ params }: PageProps<"/vehicles/[slug
             )}
             <p className="mt-4 text-xs leading-relaxed text-mist">
               {v.source !== "maridady"
-                ? "Price and details were supplied by the owner and reviewed by the site owner. Confirm everything before you buy."
+                ? "Price and details were supplied by the seller and checked before publishing. Confirm everything before you buy."
                 : v.sourceUrl
                   ? `As listed on maridadymotors.com on ${formatDate(SNAPSHOT_DATE)}. Confirm the current price and availability with Maridady Motors.`
                   : "Confirm the current price and availability with Maridady Motors."}

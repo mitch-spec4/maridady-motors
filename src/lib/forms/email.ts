@@ -1,5 +1,5 @@
 import "server-only";
-import { getEmailConfig } from "./config";
+import { getEmailConfig, resendApi } from "./config";
 import type { StoredEnquiry } from "./store";
 
 const escapeHtml = (s: string) =>
@@ -32,7 +32,7 @@ export async function sendEnquiryEmail(e: StoredEnquiry): Promise<"sent" | "fail
     .join("")}</table></div>`;
 
   try {
-    const res = await fetch("https://api.resend.com/emails", {
+    const res = await fetch(`${resendApi()}/emails`, {
       method: "POST",
       headers: { Authorization: `Bearer ${cfg.apiKey}`, "Content-Type": "application/json" },
       body: JSON.stringify({

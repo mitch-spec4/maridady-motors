@@ -10,6 +10,7 @@ import { PostCard } from "@/components/blog/PostCard";
 import { ButtonLink } from "@/components/ui/Button";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { articleLd, breadcrumbLd } from "@/lib/seo";
+import { isLaunched } from "@/lib/forms/config";
 
 export async function generateStaticParams() {
   return (await getAllPosts()).map((p) => ({ slug: p.slug }));
@@ -73,8 +74,9 @@ export default async function ArticlePage({ params }: PageProps<"/blog/[slug]">)
               </>
             ) : (
               <>
-                Written by the team running this independent concept site, not by Maridady Motors. Confirm current details with Maridady Motors or official sources such
-                as KEBS, KRA and NTSA.
+                {isLaunched()
+                  ? "Written by the Maridady Motors team. Rules and rates change, so confirm current details with official sources such as KEBS, KRA and NTSA."
+                  : "Written by the team running this independent concept site, not by Maridady Motors. Confirm current details with Maridady Motors or official sources such as KEBS, KRA and NTSA."}
               </>
             )}
           </Notice>

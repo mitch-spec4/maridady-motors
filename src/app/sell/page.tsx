@@ -7,6 +7,7 @@ import { formatNumber } from "@/lib/format";
 import { PageHero } from "@/components/ui/PageHero";
 import { Notice } from "@/components/ui/Notice";
 import { ButtonLink } from "@/components/ui/Button";
+import { isLaunched } from "@/lib/forms/config";
 
 export const metadata: Metadata = {
   title: "Sell your car",
@@ -17,7 +18,7 @@ const steps: [string, string][] = [
   ["Create a free account", "Private seller or dealer. It takes a couple of minutes, and your phone number is never shown on a listing."],
   ["Add your car's details", "Make, model, year, price, mileage, gearbox, fuel, condition, features and a short description. Honest details sell faster."],
   ["Add clear photos", "Between 3 and 12. Daylight shots of the whole car (front, back, both sides), the interior, the dashboard and the engine bay."],
-  ["Submit for review", "The site owner checks every listing before it appears. You can follow its progress in your account and you are notified when it is approved or needs changes."],
+  ["Submit for review", "Every listing is checked before it appears. You can follow its progress in your account and you are notified when it is approved or needs changes."],
   ["Go live", "Buyers can view, save and compare your car and send enquiries. Enquiries go to the site team's inbox, not directly to you."],
   ["Keep it up to date", `Mark it reserved when a buyer commits and sold when the deal is done. You can also feature it so it is shown first: KES ${formatNumber(business.payment.featured15Days)} for 15 days or KES ${formatNumber(business.payment.featured30Days)} for 30 days, the prices Maridady Motors publishes.`],
 ];
@@ -83,8 +84,11 @@ export default function SellPage() {
             </div>
           </aside>
         </div>
-        <Notice className="mt-14 max-w-3xl" title="On this concept site">
-          Listings appear on this independent site only, not on maridadymotors.com, and are reviewed by the site owner first. See the{" "}
+        <Notice className="mt-14 max-w-3xl" title={isLaunched() ? "Before you list" : "On this concept site"}>
+          {isLaunched()
+            ? "Every listing is checked by the Maridady Motors team before it goes live."
+            : "Listings appear on this independent site only, not on maridadymotors.com, and are reviewed by the site owner first."}{" "}
+          See the{" "}
           <Link href="/terms" className="underline underline-offset-4">
             terms
           </Link>{" "}

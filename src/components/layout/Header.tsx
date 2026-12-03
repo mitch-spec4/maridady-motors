@@ -13,6 +13,7 @@ import { useEnquiry } from "@/components/enquiry/EnquiryProvider";
 import { SavedLink } from "./SavedLink";
 import { useContact } from "@/components/site/ContactProvider";
 import { telHref } from "@/lib/contact";
+import { useFormsMode } from "@/components/forms/FormsConfig";
 
 function isActive(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
@@ -24,6 +25,7 @@ const hasMarker = () => /(?:^|; )vz_in=1/.test(document.cookie);
 
 export function Header() {
   const contact = useContact();
+  const launched = useFormsMode() === "live";
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
@@ -83,17 +85,19 @@ export function Header() {
         hidden && !menuOpen && "-translate-y-full",
       )}
     >
-      {/* Subtle concept disclosure */}
-      <div
-        className={cn(
-          "overflow-hidden border-b border-white/5 bg-ink text-center text-[0.6875rem] tracking-wide text-mist transition-all duration-500 ease-luxe",
-          solid ? "max-h-0 opacity-0" : "max-h-12 opacity-100",
-        )}
-      >
-        <p className="container-luxe py-2">
-          Concept redesign · Preview for {business.legalName}
-        </p>
-      </div>
+      {/* Subtle concept disclosure, removed at go-live */}
+      {!launched && (
+        <div
+          className={cn(
+            "overflow-hidden border-b border-white/5 bg-ink text-center text-[0.6875rem] tracking-wide text-mist transition-all duration-500 ease-luxe",
+            solid ? "max-h-0 opacity-0" : "max-h-12 opacity-100",
+          )}
+        >
+          <p className="container-luxe py-2">
+            Concept redesign · Preview for {business.legalName}
+          </p>
+        </div>
+      )}
 
       <div
         className={cn(
@@ -370,13 +374,16 @@ function NavLink({ href, active, children }: { href: string; active: boolean; ch
  * where the full header needs the current path to highlight the active link.
  */
 export function HeaderFallback() {
+  const launched = useFormsMode() === "live";
   return (
     <header className="fixed inset-x-0 top-0 z-50">
-      <div className="overflow-hidden border-b border-white/5 bg-ink text-center text-[0.6875rem] tracking-wide text-mist">
-        <p className="container-luxe py-2">
-          Concept redesign · Preview for {business.legalName}
-        </p>
-      </div>
+      {!launched && (
+        <div className="overflow-hidden border-b border-white/5 bg-ink text-center text-[0.6875rem] tracking-wide text-mist">
+          <p className="container-luxe py-2">
+            Concept redesign · Preview for {business.legalName}
+          </p>
+        </div>
+      )}
       <div className="container-luxe flex h-[4.5rem] items-center lg:h-20">
         <Link href="/" aria-label="Maridady Motors — home">
           <Logo />

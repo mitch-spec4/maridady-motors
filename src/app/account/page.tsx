@@ -19,10 +19,11 @@ import { AuthForms } from "./AuthForms";
 import { DeleteAccount } from "./DeleteAccount";
 import { PasswordForm, ProfileForm } from "./ProfileForms";
 import { deleteListingAction, logoutAction, markNotificationsReadAction, setOwnStatusAction } from "./actions";
+import { isLaunched } from "@/lib/forms/config";
 
 export const metadata: Metadata = {
   title: "Your account",
-  description: "Sign in to post and manage vehicle listings on this concept site.",
+  description: "Sign in to post and manage your vehicle listings.",
   robots: { index: false, follow: false },
 };
 
@@ -76,10 +77,16 @@ async function AccountContent({ searchParams }: { searchParams: PageProps<"/acco
               See how selling works, step by step
             </Link>
           </p>
-          <Notice className="mt-8 text-left" title="How this works on the concept site">
-            This is an independent concept site, not Maridady Motors. Listings are reviewed by the site owner before they
-            appear here, and enquiries go to the owner&apos;s inbox. They are not posted on maridadymotors.com.
-          </Notice>
+          {isLaunched() ? (
+            <Notice className="mt-8 text-left" title="How it works">
+              The Maridady Motors team checks every listing before it appears on the website, and handles the enquiries it receives.
+            </Notice>
+          ) : (
+            <Notice className="mt-8 text-left" title="How this works on the concept site">
+              This is an independent concept site, not Maridady Motors. Listings are reviewed by the site owner before they
+              appear here, and enquiries go to the owner&apos;s inbox. They are not posted on maridadymotors.com.
+            </Notice>
+          )}
         </div>
         <div className="mt-12">
           <AuthForms initialTab={sp.tab === "register" ? "register" : "login"} />
@@ -189,7 +196,7 @@ async function AccountContent({ searchParams }: { searchParams: PageProps<"/acco
           <p className="font-display text-3xl">Let&apos;s list your first car</p>
           <ol className="mt-4 list-decimal space-y-2 pl-5 text-sm text-silver">
             <li>Post your vehicle: its details and 3 to 12 photos.</li>
-            <li>The site owner reviews it. You are notified here.</li>
+            <li>It is checked before it goes live. You are notified here.</li>
             <li>It goes live for buyers, and you can follow it to a sale.</li>
           </ol>
           <div className="mt-6 flex flex-wrap items-center gap-4">

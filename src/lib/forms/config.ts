@@ -13,6 +13,15 @@ export function getDeliveryMode(): DeliveryMode {
   return process.env.FORMS_DELIVERY === "live" ? "live" : "demo";
 }
 
+/**
+ * The go-live switch. FORMS_DELIVERY=live means Maridady Motors has approved the site and receives its enquiries, so
+ * every "concept" and "demo" note is removed from the public pages. Until then they stay, so visitors are never misled.
+ */
+export const isLaunched = () => getDeliveryMode() === "live";
+
+/** Resend's API address. RESEND_API_URL can point a private test copy at a local stand-in so no real email is sent. */
+export const resendApi = () => (process.env.RESEND_API_URL || "https://api.resend.com").replace(/\/+$/, "");
+
 /** Days before stored enquiries are deleted automatically (default 90, max 730). */
 export function getRetentionDays() {
   const n = Number(process.env.FORMS_RETENTION_DAYS);

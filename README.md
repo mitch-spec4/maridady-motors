@@ -103,6 +103,7 @@ All forms (contact, vehicle enquiry, import, sale on behalf with photos, trade-i
   - `live`: each enquiry is emailed through [Resend](https://resend.com) to `FORMS_TO_EMAIL`, and visitors are told it
     was sent to Maridady **only if sending succeeded**. If email is not configured, or the send fails, the visitor sees
     an error with phone/WhatsApp fallbacks (a failed send is still saved). It never silently falls back to demo wording.
+  - `live` is also the go-live switch for the wording: every "concept" and "demo" note disappears from the public pages.
   - Set `live` only after Maridady Motors has authorised this site to receive enquiries on its behalf.
 - **Back office**: `/admin`. The owner signs in with `ADMIN_PASSWORD`; staff sign in with email and password and see only what their role allows
   (signed, HttpOnly, SameSite=Strict cookie, 8 hours). Sign-in attempts are rate limited and every sign-in and change is written to the activity log.
@@ -116,6 +117,7 @@ All forms (contact, vehicle enquiry, import, sale on behalf with photos, trade-i
 | `FORMS_DELIVERY` | `demo` (default) or `live` |
 | `FORMS_RETENTION_DAYS` | Days before records are deleted (default 90, max 730) |
 | `RESEND_API_KEY`, `FORMS_FROM_EMAIL`, `FORMS_TO_EMAIL` | Email delivery (comma-separate multiple recipients). In demo mode this only notifies the owner |
+| `RESEND_API_URL` | Testing only: points email at a local stand-in (see `tests/e2e/launch.js`). Leave unset in production |
 | `NEXT_PUBLIC_PRIVACY_CONTACT` | Email address shown on the privacy page for data requests |
 | `NEXT_PUBLIC_SITE_URL` | Public https URL, for metadata, the sitemap and M-Pesa callbacks |
 | `ALLOW_INDEXING` | `true` lets search engines index the site. Leave unset until Maridady Motors has approved it |

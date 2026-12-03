@@ -1,5 +1,5 @@
 import "server-only";
-import { getSenderConfig } from "@/lib/forms/config";
+import { getSenderConfig, resendApi } from "@/lib/forms/config";
 
 /** Sends one email through Resend. Never throws; returns the outcome so callers can react honestly. */
 export async function sendEmail(opts: {
@@ -12,7 +12,7 @@ export async function sendEmail(opts: {
   const cfg = await getSenderConfig();
   if (!cfg) return "not-configured";
   try {
-    const res = await fetch("https://api.resend.com/emails", {
+    const res = await fetch(`${resendApi()}/emails`, {
       method: "POST",
       headers: { Authorization: `Bearer ${cfg.apiKey}`, "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -41,7 +41,7 @@ export async function sendBatch(messages: { to: string; subject: string; text: s
   const cfg = await getSenderConfig();
   if (!cfg) return "not-configured";
   try {
-    const res = await fetch("https://api.resend.com/emails/batch", {
+    const res = await fetch(`${resendApi()}/emails/batch`, {
       method: "POST",
       headers: { Authorization: `Bearer ${cfg.apiKey}`, "Content-Type": "application/json" },
       body: JSON.stringify(messages.slice(0, 100).map((m) => ({ from: cfg.from, to: [m.to], subject: m.subject, text: m.text, ...(m.headers ? { headers: m.headers } : {}) }))),

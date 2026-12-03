@@ -19,7 +19,7 @@ export default function Page() {
       imageAlt="A Maridady Motors client receiving the keys to an imported Honda"
       crumb="Review your car"
       heading="How is your car?"
-      points={["Reviews are published after the site owner approves them", "Only your first name and last initial are shown", "Want to review our service instead? Use the reviews page"]}
+      points={["Reviews are published only after they are approved", "Only your first name and last initial are shown", "Want to review our service instead? Use the reviews page"]}
       whatsapp={"Hello Maridady Motors, I'd like to share a review of my car."}
     >
       <EnquiryForm kind="carreview" tone="light" subject="Review Your Car" fields={carReviewFields} submitLabel="Submit review" />

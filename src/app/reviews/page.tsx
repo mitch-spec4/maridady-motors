@@ -8,6 +8,7 @@ import Link from "next/link";
 import { Quote } from "lucide-react";
 import { getTestimonials } from "@/lib/content";
 import { Notice } from "@/components/ui/Notice";
+import { isLaunched } from "@/lib/forms/config";
 
 export const metadata: Metadata = {
   title: "Customer reviews",
@@ -38,8 +39,10 @@ export default async function ReviewsPage() {
 
       <h2 className="mt-20 font-display text-3xl sm:text-4xl">Reviews on this site</h2>
       <Notice className="mt-6 max-w-2xl" title="How reviews work here">
-        Reviews are written by visitors to this independent concept site and published only after the site owner approves them. They are not checked or endorsed by Maridady
-        Motors. Nothing on this page is made up. Bought a car from us?{" "}
+        {isLaunched()
+          ? "Reviews are written by our customers and published once they have been checked. Only the first name and last initial are shown. Nothing on this page is made up."
+          : "Reviews are written by visitors to this independent concept site and published only after the site owner approves them. They are not checked or endorsed by Maridady Motors. Nothing on this page is made up."}{" "}
+        Bought a car from us?{" "}
         <Link href="/review-your-car" className="underline underline-offset-4">
           Review the car itself
         </Link>

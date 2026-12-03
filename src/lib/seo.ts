@@ -2,6 +2,7 @@ import type { Post } from "@/data/posts";
 import type { Contact } from "./contact";
 import { allowIndexing, business, siteUrl } from "./site";
 import { isRepresentative, vehicleTitle, type Vehicle } from "./stock/types";
+import { isLaunched } from "@/lib/forms/config";
 
 /** Structured data (schema.org). Only facts that are on the page or in the listing are included; nothing is invented. */
 const abs = (path: string) => new URL(path, siteUrl).toString();
@@ -10,7 +11,7 @@ const ctx = { "@context": "https://schema.org" } as const;
 export const websiteLd = () => ({
   ...ctx,
   "@type": "WebSite",
-  name: "Maridady Motors (concept redesign)",
+  name: isLaunched() ? "Maridady Motors" : "Maridady Motors (concept redesign)",
   url: siteUrl,
   potentialAction: { "@type": "SearchAction", target: `${siteUrl}/search?q={search_term_string}`, "query-input": "required name=search_term_string" },
 });
@@ -60,7 +61,7 @@ export const articleLd = (p: Post) => ({
   datePublished: p.date,
   image: abs(p.image),
   mainEntityOfPage: abs(`/blog/${p.slug}`),
-  author: { "@type": "Organization", name: p.sourceUrl ? business.name : "Maridady Motors concept site team" },
+  author: { "@type": "Organization", name: p.sourceUrl || isLaunched() ? business.name : "Maridady Motors concept site team" },
 });
 
 export const breadcrumbLd = (trail: [name: string, path: string][]) => ({

@@ -187,7 +187,7 @@ export function EnquiryForm({ kind, subject, fields, submitLabel = "Submit enqui
             <p className="mt-2 text-xs font-semibold uppercase tracking-[0.18em] text-mist">Reference {status.id}</p>
             <p className={cn("mt-4 text-sm leading-relaxed", light ? "text-graphite" : "text-silver")}>
               {isReview ? (
-                <>Your review will appear on this site once the site owner has approved it. It is not sent to Maridady Motors.</>
+                <>Your review will appear on this site once it has been approved.{live ? "" : " It is not sent to Maridady Motors."}</>
               ) : kind === "alert" ? (
                 <>
                   We will email you when a matching car is listed{live ? "" : " on this concept site"}. Cars that match already

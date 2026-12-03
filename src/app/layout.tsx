@@ -12,7 +12,7 @@ import { ScrollProgress } from "@/components/ui/ScrollProgress";
 import { FormsConfigProvider } from "@/components/forms/FormsConfig";
 import { ContactProvider } from "@/components/site/ContactProvider";
 import { getContact } from "@/lib/content";
-import { getDeliveryMode } from "@/lib/forms/config";
+import { getDeliveryMode, isLaunched } from "@/lib/forms/config";
 import { allowIndexing, business, siteUrl } from "@/lib/site";
 import "./globals.css";
 
@@ -30,28 +30,28 @@ const instrument = Instrument_Serif({
   display: "swap",
 });
 
+const launched = isLaunched();
+
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: {
-    default: "Maridady Motors — Premium Vehicles, Importation & Sale on Behalf | Concept",
-    template: "%s | Maridady Motors (Concept)",
-  },
-  description:
-    "An independent concept redesign for Maridady Motors, Ridgeways, Nairobi: vehicles for sale, importation on behalf, sale on behalf and bank asset finance guidance.",
-  applicationName: "Maridady Motors Concept",
+  title: launched
+    ? { default: "Maridady Motors — Premium Vehicles, Importation & Sale on Behalf", template: "%s | Maridady Motors" }
+    : { default: "Maridady Motors — Premium Vehicles, Importation & Sale on Behalf | Concept", template: "%s | Maridady Motors (Concept)" },
+  description: launched
+    ? "Maridady Motors, Ridgeways, Nairobi: vehicles for sale, importation on behalf, sale on behalf and bank asset finance."
+    : "An independent concept redesign for Maridady Motors, Ridgeways, Nairobi: vehicles for sale, importation on behalf, sale on behalf and bank asset finance guidance.",
+  applicationName: launched ? "Maridady Motors" : "Maridady Motors Concept",
   alternates: { canonical: "./" },
   openGraph: {
     type: "website",
     locale: "en_KE",
-    siteName: "Maridady Motors (Concept Redesign)",
+    siteName: launched ? "Maridady Motors" : "Maridady Motors (Concept Redesign)",
     images: [{ url: "/og.jpg", width: 1200, height: 630, alt: "White Toyota Land Cruiser Prado with the Maridady mark" }],
   },
   twitter: { card: "summary_large_image", images: ["/og.jpg"] },
   // Unofficial concept: stays out of search engines until ALLOW_INDEXING=true.
   robots: allowIndexing ? { index: true, follow: true } : { index: false, follow: false },
-  other: {
-    "concept-notice": `Concept redesign prepared for ${business.legalName}.`,
-  },
+  ...(launched ? {} : { other: { "concept-notice": `Concept redesign prepared for ${business.legalName}.` } }),
 };
 
 export const viewport: Viewport = {
