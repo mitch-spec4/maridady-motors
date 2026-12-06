@@ -37,9 +37,9 @@ export type SiteSettings = { contact: Contact; figures: Figure[]; estimate: Esti
 
 export const defaultSettings: SiteSettings = {
   contact: {
-    phone: "0709 888 777",
-    whatsapp: "0709 888 777",
-    email: "info@maridadymotors.com",
+    phone: "0706 926 229",
+    whatsapp: "0706 926 229",
+    email: "michchore@gmail.com",
     dealersPhone: "",
     dealersEmail: "",
     addressLines: ["Maridady Motors Limited, Head Office", "Kiambu Road, Ridgeways", "Nairobi, Kenya"],
@@ -53,7 +53,7 @@ export const defaultSettings: SiteSettings = {
       { label: "LinkedIn", href: "https://www.linkedin.com/company/maridady-motors" },
     ],
     departments: [
-      { label: "Sales & call centre", phone: "0709 888 777", email: "info@maridadymotors.com" },
+      { label: "Sales & call centre", phone: "0706 926 229", email: "michchore@gmail.com" },
       { label: "Investment", phone: "0709 888 222", email: "investment@maridadymotors.com" },
       { label: "SACCO", phone: "0709 888 333", email: "sacco@maridadymotors.com" },
       { label: "Marketing", phone: "0714 663 923", email: "marketing@maridadymotors.com" },
