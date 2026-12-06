@@ -43,7 +43,7 @@ export async function Footer() {
                 href={whatsappLink(contact, "Hello Maridady Motors, I would like to make an enquiry.")}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-full bg-brand-orange px-5 py-3 text-[0.8125rem] font-semibold text-ink transition-colors hover:bg-brand-orange-light"
+                className="inline-flex items-center gap-2 rounded-md bg-brand-orange px-5 py-3 text-[0.8125rem] font-semibold text-ink transition-colors hover:bg-brand-orange-light"
               >
                 <WhatsAppIcon className="size-4" /> WhatsApp
               </a>
@@ -53,7 +53,7 @@ export async function Footer() {
                   href={sn.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-white/20 px-4 py-3 text-[0.8125rem] font-semibold transition-colors hover:border-white"
+                  className="inline-flex items-center gap-1.5 rounded-md border border-white/20 px-4 py-3 text-[0.8125rem] font-semibold transition-colors hover:border-white"
                 >
                   {sn.label} <ArrowUpRight aria-hidden className="size-3.5" />
                 </a>

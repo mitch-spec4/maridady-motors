@@ -27,7 +27,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/activ
       {rows.length === 0 ? (
         <Empty>Nothing recorded yet.</Empty>
       ) : (
-        <div className="overflow-x-auto rounded-[1.25rem] border border-white/10">
+        <div className="overflow-x-auto rounded-lg border border-white/10">
           <table className="w-full min-w-[40rem] text-left text-sm">
             <thead className="bg-charcoal text-xs text-mist">
               <tr>

@@ -44,9 +44,9 @@ function Shell({ q, children }: { q: string; children?: React.ReactNode }) {
           defaultValue={q}
           placeholder="Try “Prado diesel”, “SUV under 6m” or “2018 hybrid”"
           autoComplete="off"
-          className="h-16 w-full rounded-full border border-white/15 bg-charcoal pl-14 pr-32 text-base text-white placeholder:text-mist focus:border-white/40 focus:outline-none"
+          className="h-16 w-full rounded-md border border-white/15 bg-charcoal pl-14 pr-32 text-base text-white placeholder:text-mist focus:border-white/40 focus:outline-none"
         />
-        <button className="absolute right-2 top-1/2 h-12 -translate-y-1/2 rounded-full bg-brand-orange px-6 text-sm font-semibold text-ink hover:bg-brand-orange-light">Search</button>
+        <button className="absolute right-2 top-1/2 h-12 -translate-y-1/2 rounded-md bg-brand-orange px-6 text-sm font-semibold text-ink hover:bg-brand-orange-light">Search</button>
       </form>
       {children}
     </>
@@ -67,7 +67,7 @@ async function Results({ searchParams }: { searchParams: PageProps<"/search">["s
           <ul className="mt-4 flex flex-wrap gap-2">
             {popularSearches.map((s) => (
               <li key={s}>
-                <Link href={`/search?q=${encodeURIComponent(s)}`} className="inline-block rounded-full border border-white/15 px-4 py-2.5 text-sm text-silver hover:border-white hover:text-white">
+                <Link href={`/search?q=${encodeURIComponent(s)}`} className="inline-block rounded-md border border-white/15 px-4 py-2.5 text-sm text-silver hover:border-white hover:text-white">
                   {s}
                 </Link>
               </li>
@@ -80,13 +80,13 @@ async function Results({ searchParams }: { searchParams: PageProps<"/search">["s
         <p className="mt-8 flex flex-wrap items-center gap-2 text-sm text-mist">
           Understood as
           {r.chips.map((c) => (
-            <span key={c} className="rounded-full border border-white/15 px-3 py-1 text-silver">{c}</span>
+            <span key={c} className="rounded-md border border-white/15 px-3 py-1 text-silver">{c}</span>
           ))}
         </p>
       )}
 
       {none && (
-        <div className="mt-14 rounded-[1.5rem] border border-dashed border-white/15 px-6 py-16 text-center">
+        <div className="mt-14 rounded-lg border border-dashed border-white/15 px-6 py-16 text-center">
           <p className="font-display text-4xl">Nothing found for “{q}”</p>
           <p className="mx-auto mt-3 max-w-md text-silver">
             Check the spelling, try fewer words, or tell us what you are looking for and we will search our overseas suppliers for it.
@@ -122,7 +122,7 @@ async function Results({ searchParams }: { searchParams: PageProps<"/search">["s
           <ul className="mt-8 grid gap-4 md:grid-cols-2">
             {r.posts.map((p) => (
               <li key={p.slug}>
-                <Link href={`/blog/${p.slug}`} className="group flex gap-5 rounded-[1.25rem] border border-white/10 bg-charcoal p-4 transition-colors hover:border-white/30">
+                <Link href={`/blog/${p.slug}`} className="group flex gap-5 rounded-lg border border-white/10 bg-charcoal p-4 transition-colors hover:border-white/30">
                   <span className="relative aspect-[4/3] w-28 shrink-0 overflow-hidden rounded-lg bg-carbon">
                     <Image src={p.image} alt="" fill sizes="112px" className="object-cover" />
                   </span>

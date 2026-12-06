@@ -21,7 +21,7 @@ export function ContentTabs({ active, sp }: { active: (typeof tabs)[number]["key
             href={t.href}
             aria-current={active === t.key ? "page" : undefined}
             className={cn(
-              "rounded-xl border px-4 py-2.5 text-sm font-semibold transition-colors",
+              "rounded-md border px-4 py-2.5 text-sm font-semibold transition-colors",
               active === t.key ? "border-brand-orange bg-brand-orange/15 text-white" : "border-white/10 text-silver hover:border-white/40 hover:text-white",
             )}
           >

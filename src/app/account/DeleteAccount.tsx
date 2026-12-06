@@ -19,7 +19,7 @@ export function DeleteAccount() {
           required
           autoComplete="current-password"
           aria-invalid={state.error ? true : undefined}
-          className="h-12 w-full rounded-xl border border-white/10 bg-ink px-4 text-sm text-white focus:border-white/50 focus:outline-none"
+          className="h-12 w-full rounded-md border border-white/10 bg-ink px-4 text-sm text-white focus:border-white/50 focus:outline-none"
         />
         {state.error && (
           <p role="alert" className="text-xs text-red-300">
@@ -28,7 +28,7 @@ export function DeleteAccount() {
         )}
         <button
           disabled={pending}
-          className="rounded-full border border-red-400/50 px-5 py-3 text-sm font-semibold text-red-200 hover:bg-red-500/10 disabled:opacity-60"
+          className="rounded-md border border-red-400/50 px-5 py-3 text-sm font-semibold text-red-200 hover:bg-red-500/10 disabled:opacity-60"
         >
           {pending ? "Deleting…" : "Permanently delete my account and listings"}
         </button>

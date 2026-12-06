@@ -57,10 +57,10 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/stock
         {editable && initialised && (
           <div className="flex flex-wrap gap-3">
             {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- a file download, not a page */}
-            <a href="/admin/stock/export" className="inline-flex items-center gap-2 rounded-full border border-white/20 px-5 py-3.5 text-sm font-semibold hover:border-white">
+            <a href="/admin/stock/export" className="inline-flex items-center gap-2 rounded-md border border-white/20 px-5 py-3.5 text-sm font-semibold hover:border-white">
               <Download aria-hidden className="size-4" /> Export CSV
             </a>
-            <Link href="/admin/stock/new" className="inline-flex items-center gap-2 rounded-full bg-brand-orange px-6 py-3.5 text-sm font-semibold text-ink hover:bg-brand-orange-light">
+            <Link href="/admin/stock/new" className="inline-flex items-center gap-2 rounded-md bg-brand-orange px-6 py-3.5 text-sm font-semibold text-ink hover:bg-brand-orange-light">
               <Plus aria-hidden className="size-4" /> Add a vehicle
             </Link>
           </div>
@@ -68,30 +68,30 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/stock
       </div>
 
       {sp.fee === "unpaid" && (
-        <p role="alert" className="mt-8 rounded-xl border border-amber-300/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-100">
+        <p role="alert" className="mt-8 rounded-md border border-amber-300/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-100">
           That listing&apos;s fee has not been paid yet. Waive the fee if you want to approve it anyway.
         </p>
       )}
       {(sp.saved || sp.imported) && (
-        <p role="status" className="mt-8 rounded-xl border border-emerald-300/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-100">
+        <p role="status" className="mt-8 rounded-md border border-emerald-300/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-100">
           {sp.imported ? "The listing snapshot was imported. You can now edit every vehicle." : "Saved."}
         </p>
       )}
 
       {!editable && (
-        <p className="mt-8 rounded-xl border border-amber-300/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-100">
+        <p className="mt-8 rounded-md border border-amber-300/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-100">
           Storage is not connected here, so listings are read-only.
         </p>
       )}
       {editable && !initialised && (
-        <div className="mt-8 rounded-[1.25rem] border border-white/15 bg-charcoal p-6">
+        <div className="mt-8 rounded-lg border border-white/15 bg-charcoal p-6">
           <h2 className="font-display text-3xl">Import the original listings</h2>
           <p className="mt-2 max-w-2xl text-sm text-silver">
             The site is currently showing the built-in snapshot of {all.length} maridadymotors.com listings (captured 30 November 2026) read-only. Import them
             once to turn them into editable stock: you can then change prices, mark vehicles sold, add new ones and approve member listings.
           </p>
           <form action={importSnapshotAction} className="mt-5">
-            <button className="rounded-full bg-brand-orange px-6 py-3 text-sm font-semibold text-ink hover:bg-brand-orange-light">Import {all.length} listings</button>
+            <button className="rounded-md bg-brand-orange px-6 py-3 text-sm font-semibold text-ink hover:bg-brand-orange-light">Import {all.length} listings</button>
           </form>
         </div>
       )}
@@ -99,8 +99,8 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/stock
       {editable && initialised && <CsvImport />}
 
       <form className="mt-8 flex max-w-md gap-3">
-        <input name="q" defaultValue={q} placeholder="Find a vehicle by make, model, year or colour" aria-label="Search stock" className="h-11 w-full rounded-xl border border-white/10 bg-ink px-3 text-sm text-white placeholder:text-mist focus:border-white/50 focus:outline-none" />
-        <button className="rounded-full bg-brand-orange px-5 py-2.5 text-sm font-semibold text-ink hover:bg-brand-orange-light">Search</button>
+        <input name="q" defaultValue={q} placeholder="Find a vehicle by make, model, year or colour" aria-label="Search stock" className="h-11 w-full rounded-md border border-white/10 bg-ink px-3 text-sm text-white placeholder:text-mist focus:border-white/50 focus:outline-none" />
+        <button className="rounded-md bg-brand-orange px-5 py-2.5 text-sm font-semibold text-ink hover:bg-brand-orange-light">Search</button>
       </form>
 
       <nav aria-label="Filter by status" className="mt-6 flex flex-wrap gap-2">
@@ -112,7 +112,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/stock
 
       <ul className="mt-8 space-y-3">
         {items.map((v) => (
-          <li key={v.slug} className="rounded-[1.25rem] border border-white/10 bg-charcoal p-4 sm:p-5">
+          <li key={v.slug} className="rounded-lg border border-white/10 bg-charcoal p-4 sm:p-5">
             <div className="flex flex-wrap items-center gap-4 sm:flex-nowrap">
               <div className="relative aspect-[4/3] w-28 shrink-0 overflow-hidden rounded-lg bg-carbon">
                 <Image src={v.images[0]} alt="" fill sizes="112px" className="object-cover" />
@@ -122,12 +122,12 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/stock
                 <p className="text-sm text-mist">
                   {v.price ? formatKES(v.price) : "No price"} · {v.source === "maridady" ? "Maridady" : v.source === "dealer" ? "Dealer" : "Private seller"} · updated {formatDate(v.updatedAt)}
                 </p>
-                <span className={cn("mt-2 inline-block rounded-full border px-2.5 py-1 text-[0.625rem] font-semibold uppercase tracking-[0.15em]", tone[v.status])}>
+                <span className={cn("mt-2 inline-block rounded-md border px-2.5 py-1 text-[0.625rem] font-semibold uppercase tracking-[0.15em]", tone[v.status])}>
                   {label[v.status]}
                 </span>
                 {v.featured && <span className="ml-2 text-[0.6875rem] uppercase tracking-[0.15em] text-silver">Featured</span>}
                 {feeDue(v, fee.active) ? (
-                  <span className="ml-2 inline-block rounded-full border border-amber-300/40 px-2.5 py-1 text-[0.625rem] font-semibold uppercase tracking-[0.15em] text-amber-200">Listing fee not paid</span>
+                  <span className="ml-2 inline-block rounded-md border border-amber-300/40 px-2.5 py-1 text-[0.625rem] font-semibold uppercase tracking-[0.15em] text-amber-200">Listing fee not paid</span>
                 ) : (
                   v.listingFee &&
                   v.listingFee.status !== "unpaid" &&
@@ -153,7 +153,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/stock
                         <input type="hidden" name="slug" value={v.slug} />
                         <details>
                           <summary className="cursor-pointer list-none text-mist hover:text-white">Waive fee…</summary>
-                          <button className="mt-2 rounded-full border border-white/30 px-3 py-1.5 text-xs font-semibold hover:bg-white/10">Waive the fee and allow approval</button>
+                          <button className="mt-2 rounded-md border border-white/30 px-3 py-1.5 text-xs font-semibold hover:bg-white/10">Waive the fee and allow approval</button>
                         </details>
                       </form>
                     ) : (
@@ -171,7 +171,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/stock
                       <details>
                         <summary className="cursor-pointer list-none text-mist hover:text-white">Reject…</summary>
                         <input name="reason" aria-label="Reason for rejecting" placeholder="Reason shown to the seller" maxLength={300} className="mt-2 h-10 w-56 rounded-lg border border-white/10 bg-ink px-3 text-xs text-white" />
-                        <button className="ml-2 rounded-full border border-red-400/50 px-3 py-1.5 text-xs font-semibold text-red-200 hover:bg-red-500/10">Reject</button>
+                        <button className="ml-2 rounded-md border border-red-400/50 px-3 py-1.5 text-xs font-semibold text-red-200 hover:bg-red-500/10">Reject</button>
                       </details>
                     </form>
                   )}
@@ -179,7 +179,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/stock
                     <input type="hidden" name="slug" value={v.slug} />
                     <details>
                       <summary className="cursor-pointer list-none text-mist hover:text-white">Delete…</summary>
-                      <button className="mt-2 rounded-full border border-red-400/50 px-3 py-1.5 text-xs font-semibold text-red-200 hover:bg-red-500/10">Delete permanently</button>
+                      <button className="mt-2 rounded-md border border-red-400/50 px-3 py-1.5 text-xs font-semibold text-red-200 hover:bg-red-500/10">Delete permanently</button>
                     </details>
                   </form>
                 </div>
@@ -187,7 +187,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/stock
             </div>
           </li>
         ))}
-        {items.length === 0 && <li className="rounded-[1.25rem] border border-dashed border-white/15 px-6 py-14 text-center text-silver">Nothing here.</li>}
+        {items.length === 0 && <li className="rounded-lg border border-dashed border-white/15 px-6 py-14 text-center text-silver">Nothing here.</li>}
       </ul>
     </div>
   );
@@ -208,7 +208,7 @@ function Chip({ href, active, text }: { href: string; active: boolean; text: str
     <Link
       href={href}
       aria-current={active ? "page" : undefined}
-      className={cn("rounded-full border px-4 py-2 text-xs font-semibold transition-colors", active ? "border-white bg-white text-ink" : "border-white/15 text-silver hover:border-white/40 hover:text-white")}
+      className={cn("rounded-md border px-4 py-2 text-xs font-semibold transition-colors", active ? "border-white bg-white text-ink" : "border-white/15 text-silver hover:border-white/40 hover:text-white")}
     >
       {text}
     </Link>

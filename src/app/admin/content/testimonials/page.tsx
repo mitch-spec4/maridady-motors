@@ -49,7 +49,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/conte
     <>
       <ContentTabs active="testimonials" sp={sp} />
       <p className="mb-6 max-w-3xl text-sm text-silver">Shown on the Reviews page in this order. Testimonials in the customer&rsquo;s own words can also appear on the homepage.</p>
-      <details className="mb-8 rounded-[1.25rem] border border-white/10 bg-charcoal p-6" open={items.length === 0}>
+      <details className="mb-8 rounded-lg border border-white/10 bg-charcoal p-6" open={items.length === 0}>
         <summary className="cursor-pointer font-semibold">+ Add a testimonial</summary>
         <div className="mt-6">
           <TestimonialForm submit="Add testimonial" />
@@ -57,7 +57,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/conte
       </details>
       <ul className="space-y-3">
         {items.map((t, i) => (
-          <li key={t.id} className="rounded-[1.25rem] border border-white/10 p-5">
+          <li key={t.id} className="rounded-lg border border-white/10 p-5">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div className="min-w-0 max-w-2xl">
                 <p className="font-semibold">

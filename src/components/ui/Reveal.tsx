@@ -1,27 +1,16 @@
-"use client";
-
-import { motion } from "framer-motion";
-
 type RevealProps = {
   children: React.ReactNode;
   className?: string;
+  /** Kept for existing call sites; content is no longer animated in. */
   delay?: number;
   y?: number;
   as?: "div" | "section" | "li" | "article";
 };
 
-/** Subtle fade-and-rise as content scrolls into view. */
-export function Reveal({ children, className, delay = 0, y = 12, as = "div" }: RevealProps) {
-  const Component = motion[as];
-  return (
-    <Component
-      className={className}
-      initial={{ opacity: 0, y }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "0px 0px -10% 0px" }}
-      transition={{ duration: 0.3, delay: Math.min(delay, 0.1), ease: [0.22, 1, 0.36, 1] }}
-    >
-      {children}
-    </Component>
-  );
+/**
+ * Layout wrapper. It used to fade content in on scroll, which left sections blank until they were reached
+ * (and in print, screenshots and slow devices); content now renders immediately.
+ */
+export function Reveal({ children, className, as: Component = "div" }: RevealProps) {
+  return <Component className={className}>{children}</Component>;
 }

@@ -41,7 +41,7 @@ export default async function ServicePage({ params }: PageProps<"/[page]">) {
         <div className="container-luxe grid gap-14 lg:grid-cols-[1.4fr_1fr] lg:gap-20">
           {/* Content copied from the existing Maridady website (trusted, not user input) */}
           <div className="rich-html" dangerouslySetInnerHTML={{ __html: p.html }} />
-          <aside className="h-fit rounded-[1.5rem] border border-white/10 bg-charcoal p-8 lg:sticky lg:top-28">
+          <aside className="h-fit rounded-lg border border-white/10 bg-charcoal p-8 lg:sticky lg:top-28">
             <h2 className="font-display text-3xl">{form?.heading ?? `Ask about ${p.title}`}</h2>
             <EnquiryForm
               kind={form?.kind ?? "contact"}

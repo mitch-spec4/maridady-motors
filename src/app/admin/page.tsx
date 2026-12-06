@@ -146,11 +146,11 @@ async function AdminContent({ searchParams }: { searchParams: PageProps<"/admin"
       </form>
 
       {items.length === 0 ? (
-        <p className="mt-12 rounded-[1.25rem] border border-dashed border-white/15 px-6 py-16 text-center text-silver">No leads match.</p>
+        <p className="mt-12 rounded-lg border border-dashed border-white/15 px-6 py-16 text-center text-silver">No leads match.</p>
       ) : (
         <ul className="mt-8 space-y-3">
           {items.map(({ e, lead }) => (
-            <li key={e.pathname} className="rounded-[1.25rem] border border-white/10 bg-charcoal">
+            <li key={e.pathname} className="rounded-lg border border-white/10 bg-charcoal">
               <details className="group" open={open === e.id}>
                 <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-3 p-5">
                   <span>
@@ -162,10 +162,10 @@ async function AdminContent({ searchParams }: { searchParams: PageProps<"/admin"
                   </span>
                   <span className="flex flex-wrap items-center justify-end gap-2 text-right text-xs text-mist">
                     {lead.followUp && lead.followUp <= today && !["completed", "lost"].includes(lead.status) && (
-                      <span className="rounded-full border border-red-300/40 px-2.5 py-1 font-semibold text-red-200">Follow up</span>
+                      <span className="rounded-md border border-red-300/40 px-2.5 py-1 font-semibold text-red-200">Follow up</span>
                     )}
                     {lead.assigneeName && <span>{lead.assigneeName}</span>}
-                    <span className={cn("rounded-full border px-2.5 py-1 font-semibold uppercase tracking-[0.12em]", tone[lead.status])}>{statusLabel[lead.status]}</span>
+                    <span className={cn("rounded-md border px-2.5 py-1 font-semibold uppercase tracking-[0.12em]", tone[lead.status])}>{statusLabel[lead.status]}</span>
                     <span>
                       <time dateTime={e.receivedAt}>{formatDate(e.receivedAt)}</time> · Ref {e.id}
                       {e.email === "sent" ? " · emailed" : e.email === "failed" ? " · email failed" : ""}
@@ -196,7 +196,7 @@ async function AdminContent({ searchParams }: { searchParams: PageProps<"/admin"
                     </Link>
                   )}
 
-                  <form action={leadAction} className="mt-6 grid gap-3 rounded-xl border border-white/10 p-4 sm:grid-cols-4">
+                  <form action={leadAction} className="mt-6 grid gap-3 rounded-md border border-white/10 p-4 sm:grid-cols-4">
                     <input type="hidden" name="id" value={e.id} />
                     <input type="hidden" name="intent" value="update" />
                     <label className="text-xs text-mist">
@@ -276,7 +276,7 @@ async function AdminContent({ searchParams }: { searchParams: PageProps<"/admin"
                       <summary className="inline-flex cursor-pointer list-none items-center gap-2 text-xs text-mist hover:text-white">
                         <Trash2 aria-hidden className="size-3.5" /> Delete…
                       </summary>
-                      <button className="mt-2 rounded-full border border-red-400/50 px-4 py-2 text-xs font-semibold text-red-200 hover:bg-red-500/10">Permanently delete this lead</button>
+                      <button className="mt-2 rounded-md border border-red-400/50 px-4 py-2 text-xs font-semibold text-red-200 hover:bg-red-500/10">Permanently delete this lead</button>
                     </details>
                   </form>
                 </div>
@@ -294,7 +294,7 @@ function Chip({ href, active, label }: { href: string; active: boolean; label: s
     <Link
       href={href}
       aria-current={active ? "page" : undefined}
-      className={cn("rounded-full border px-4 py-2 text-xs font-semibold transition-colors", active ? "border-white bg-white text-ink" : "border-white/15 text-silver hover:border-white/40 hover:text-white")}
+      className={cn("rounded-md border px-4 py-2 text-xs font-semibold transition-colors", active ? "border-white bg-white text-ink" : "border-white/15 text-silver hover:border-white/40 hover:text-white")}
     >
       {label}
     </Link>

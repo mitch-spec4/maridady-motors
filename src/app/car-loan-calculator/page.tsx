@@ -108,7 +108,7 @@ export default async function LoanPage({ searchParams }: PageProps<"/car-loan-ca
       </section>
 
       <section className="container-luxe pb-20 sm:pb-28">
-        <Reveal className="overflow-hidden rounded-[1.5rem]">
+        <Reveal className="overflow-hidden rounded-lg">
           <Image
             src="/images/site/asset-finance.jpg"
             alt="Asset finance approved banner from the Maridady Motors bank asset finance page"
@@ -128,7 +128,7 @@ export default async function LoanPage({ searchParams }: PageProps<"/car-loan-ca
               title="Get a finance quote"
               intro="We arrange financing for salaried individuals, businesses and the self-employed through a network of financiers. Tell us about the car and your plan, and the team will come back with options."
             />
-            <div className="mt-10 rounded-[1.25rem] border border-white/10 bg-ink p-7">
+            <div className="mt-10 rounded-lg border border-white/10 bg-ink p-7">
               <Sparkles aria-hidden className="size-5 text-brand-orange-light" strokeWidth={1.5} />
               <h3 className="mt-5 font-display text-2xl">Flexi-Pay</h3>
               <p className="mt-3 text-sm leading-relaxed text-mist">
@@ -148,7 +148,7 @@ export default async function LoanPage({ searchParams }: PageProps<"/car-loan-ca
           <SectionHeading eyebrow="Requirements" title="Documents the bank will ask for" />
           <div className="mt-14 grid gap-6 lg:grid-cols-3">
             {requirements.map((r, i) => (
-              <Reveal key={r.title} delay={i * 0.08} className="rounded-[1.25rem] border border-white/10 bg-ink p-8">
+              <Reveal key={r.title} delay={i * 0.08} className="rounded-lg border border-white/10 bg-ink p-8">
                 <FileText aria-hidden className="size-6 text-silver" strokeWidth={1.5} />
                 <h3 className="mt-6 font-display text-3xl">{r.title}</h3>
                 <ul className="mt-6 space-y-3 text-sm text-silver">

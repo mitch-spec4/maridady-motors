@@ -62,11 +62,11 @@ export function NewsletterForm() {
           placeholder="Your email address"
           aria-invalid={state.s === "error" ? true : undefined}
           aria-describedby={state.s === "error" ? `${id}-err` : undefined}
-          className="h-11 min-w-0 flex-1 rounded-full border border-white/15 bg-ink px-4 text-sm text-white placeholder:text-mist focus:border-white/50 focus:outline-none"
+          className="h-11 min-w-0 flex-1 rounded-md border border-white/15 bg-ink px-4 text-sm text-white placeholder:text-mist focus:border-white/50 focus:outline-none"
         />
         <button
           disabled={state.s === "sending"}
-          className="inline-flex h-11 items-center gap-2 rounded-full bg-brand-orange px-5 text-xs font-semibold text-ink hover:bg-brand-orange-light disabled:opacity-70"
+          className="inline-flex h-11 items-center gap-2 rounded-md bg-brand-orange px-5 text-xs font-semibold text-ink hover:bg-brand-orange-light disabled:opacity-70"
         >
           {state.s === "sending" && <Loader2 aria-hidden className="size-3.5 animate-spin" />}
           Subscribe

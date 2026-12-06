@@ -40,12 +40,12 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/subsc
             {n("confirmed")} confirmed · {n("pending")} pending · {n("unsubscribed")} unsubscribed
           </p>
         </div>
-        <a href="/admin/subscribers/export" download className="inline-flex items-center gap-2 rounded-full border border-white/20 px-5 py-3 text-sm font-semibold hover:border-white">
+        <a href="/admin/subscribers/export" download className="inline-flex items-center gap-2 rounded-md border border-white/20 px-5 py-3 text-sm font-semibold hover:border-white">
           <Download aria-hidden className="size-4" /> Export confirmed (CSV)
         </a>
       </div>
       {typeof sp.saved === "string" && (
-        <p role="status" className="mt-6 rounded-xl border border-emerald-300/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-100">
+        <p role="status" className="mt-6 rounded-md border border-emerald-300/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-100">
           {sp.saved}
         </p>
       )}
@@ -56,7 +56,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/subsc
           FORMS_FROM_EMAIL to send confirmation links. Only confirmed addresses should be emailed.
         </p>
       )}
-      <ul className="mt-10 divide-y divide-white/10 rounded-[1.25rem] border border-white/10 bg-charcoal">
+      <ul className="mt-10 divide-y divide-white/10 rounded-lg border border-white/10 bg-charcoal">
         {subs.map((s) => (
           <li key={s.email} className="flex flex-wrap items-center justify-between gap-3 p-4 text-sm">
             <span className="min-w-0">
@@ -64,12 +64,12 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/subsc
               <span className="text-xs text-mist">Signed up {formatDate(s.createdAt)}</span>
             </span>
             <span className="flex items-center gap-4">
-              <span className={cn("rounded-full border px-2.5 py-1 text-[0.625rem] font-semibold uppercase tracking-[0.15em]", tone[s.status])}>{s.status}</span>
+              <span className={cn("rounded-md border px-2.5 py-1 text-[0.625rem] font-semibold uppercase tracking-[0.15em]", tone[s.status])}>{s.status}</span>
               <form action={deleteSubscriberAction}>
                 <input type="hidden" name="email" value={s.email} />
                 <details>
                   <summary className="cursor-pointer list-none text-xs text-mist hover:text-white">Delete…</summary>
-                  <button className="mt-2 rounded-full border border-red-400/50 px-3 py-1.5 text-xs font-semibold text-red-200 hover:bg-red-500/10">Delete permanently</button>
+                  <button className="mt-2 rounded-md border border-red-400/50 px-3 py-1.5 text-xs font-semibold text-red-200 hover:bg-red-500/10">Delete permanently</button>
                 </details>
               </form>
             </span>
@@ -83,22 +83,22 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/subsc
         Plain-text emails to confirmed subscribers only. Every message carries the subscriber&apos;s own unsubscribe link, and a campaign can be sent once.
         {!sender && " Sending is switched off until an email provider is configured, but you can still write and save drafts."}
       </p>
-      <form action={saveCampaignAction} className="mt-5 space-y-3 rounded-[1.25rem] border border-white/10 bg-charcoal p-5">
-        <input name="subject" required minLength={5} maxLength={120} placeholder="Subject" aria-label="Subject" className="h-11 w-full rounded-xl border border-white/10 bg-ink px-3 text-sm text-white" />
-        <textarea name="body" required minLength={20} maxLength={10000} rows={7} placeholder="Message (plain text)" aria-label="Message" className="w-full rounded-xl border border-white/10 bg-ink px-3 py-3 text-sm text-white" />
+      <form action={saveCampaignAction} className="mt-5 space-y-3 rounded-lg border border-white/10 bg-charcoal p-5">
+        <input name="subject" required minLength={5} maxLength={120} placeholder="Subject" aria-label="Subject" className="h-11 w-full rounded-md border border-white/10 bg-ink px-3 text-sm text-white" />
+        <textarea name="body" required minLength={20} maxLength={10000} rows={7} placeholder="Message (plain text)" aria-label="Message" className="w-full rounded-md border border-white/10 bg-ink px-3 py-3 text-sm text-white" />
         <div className="flex flex-wrap items-center gap-3">
-          <button name="intent" value="save" className="rounded-full bg-brand-orange px-5 py-2.5 text-sm font-semibold text-ink hover:bg-brand-orange-light">
+          <button name="intent" value="save" className="rounded-md bg-brand-orange px-5 py-2.5 text-sm font-semibold text-ink hover:bg-brand-orange-light">
             Save draft
           </button>
-          <input name="testTo" type="email" placeholder="Send a test to…" aria-label="Test email address" className="h-11 w-56 rounded-xl border border-white/10 bg-ink px-3 text-sm text-white" />
-          <button name="intent" value="test" className="rounded-full border border-white/20 px-5 py-2.5 text-sm font-semibold hover:border-white">
+          <input name="testTo" type="email" placeholder="Send a test to…" aria-label="Test email address" className="h-11 w-56 rounded-md border border-white/10 bg-ink px-3 text-sm text-white" />
+          <button name="intent" value="test" className="rounded-md border border-white/20 px-5 py-2.5 text-sm font-semibold hover:border-white">
             Save and send test
           </button>
         </div>
       </form>
       <ul className="mt-5 space-y-3">
         {campaigns.map((c) => (
-          <li key={c.id} className="rounded-[1.25rem] border border-white/10 p-5 text-sm">
+          <li key={c.id} className="rounded-lg border border-white/10 p-5 text-sm">
             <p className="font-semibold">{c.subject}</p>
             <p className="mt-1 text-xs text-mist">
               {c.sentAt ? `Sent ${formatDate(c.sentAt)} to ${c.delivered}/${c.recipients} subscribers` : `Draft · ${formatDate(c.createdAt)}`} · {c.createdBy}
@@ -112,7 +112,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/subsc
                 <input type="hidden" name="id" value={c.id} />
                 <input type="hidden" name="retry" value="failed" />
                 <span className="text-amber-200">{c.failedTo.length} subscriber{c.failedTo.length === 1 ? "" : "s"} did not receive it.</span>
-                <button className="rounded-full border border-white/25 px-5 py-2.5 text-sm font-semibold hover:border-white">Retry those</button>
+                <button className="rounded-md border border-white/25 px-5 py-2.5 text-sm font-semibold hover:border-white">Retry those</button>
               </form>
             )}
             {!c.sentAt && (
@@ -121,7 +121,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/subsc
                 <label className="flex items-center gap-2 text-silver">
                   <input type="checkbox" name="confirm" className="size-4 accent-white" /> Send to {n("confirmed")} confirmed subscriber{n("confirmed") === 1 ? "" : "s"} now
                 </label>
-                <button className="rounded-full bg-brand-orange px-5 py-2.5 text-sm font-semibold text-ink hover:bg-brand-orange-light">Send campaign</button>
+                <button className="rounded-md bg-brand-orange px-5 py-2.5 text-sm font-semibold text-ink hover:bg-brand-orange-light">Send campaign</button>
               </form>
             )}
           </li>

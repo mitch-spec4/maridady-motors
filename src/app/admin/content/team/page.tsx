@@ -47,7 +47,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/conte
     <>
       <ContentTabs active="team" sp={sp} />
       <p className="mb-6 max-w-3xl text-sm text-silver">Shown on the Our Team page in this order. The first person is shown large at the top; new people are added at the end. People without a photo show their initials.</p>
-      <details className="mb-8 rounded-[1.25rem] border border-white/10 bg-charcoal p-6" open={team.length === 0}>
+      <details className="mb-8 rounded-lg border border-white/10 bg-charcoal p-6" open={team.length === 0}>
         <summary className="cursor-pointer font-semibold">+ Add a team member</summary>
         <div className="mt-6">
           <MemberForm submit="Add team member" />
@@ -55,7 +55,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/conte
       </details>
       <ul className="space-y-3">
         {team.map((m, i) => (
-          <li key={m.id} className="rounded-[1.25rem] border border-white/10 p-5">
+          <li key={m.id} className="rounded-lg border border-white/10 p-5">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div className="flex min-w-0 items-center gap-4">
                 {m.photo ? (

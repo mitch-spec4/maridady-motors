@@ -39,7 +39,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/email
       {typeof sp.saved === "string" && <Banner>{sp.saved}</Banner>}
       {typeof sp.error === "string" && <Banner tone="bad">{sp.error}</Banner>}
 
-      <dl className="divide-y divide-white/10 rounded-[1.25rem] border border-white/10 bg-charcoal text-sm">
+      <dl className="divide-y divide-white/10 rounded-lg border border-white/10 bg-charcoal text-sm">
         {rows.map(([k, v]) => (
           <div key={k} className="flex flex-wrap justify-between gap-3 p-4">
             <dt className="text-mist">{k}</dt>
@@ -69,7 +69,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/email
         <h2 className="font-display text-3xl">Your details</h2>
         {fromEnv && <p className="mt-3 text-sm text-amber-200">Email is already set in Vercel, which takes priority over anything saved here. Remove RESEND_API_KEY and FORMS_FROM_EMAIL there to manage it from this page.</p>}
         {!settingsPossible() && <p className="mt-3 text-sm text-amber-200">Saving here needs SESSION_SECRET (32+ characters) in Vercel. You can set the variables in Vercel instead (see docs/OPERATIONS.md).</p>}
-        <form action={saveEmailAction} className="mt-5 grid gap-4 rounded-[1.25rem] border border-white/10 bg-charcoal p-5">
+        <form action={saveEmailAction} className="mt-5 grid gap-4 rounded-lg border border-white/10 bg-charcoal p-5">
           <label className="text-xs font-semibold text-silver">
             Resend API key
             <input name="apiKey" type="password" autoComplete="off" placeholder={saved ? "Saved. Leave blank to keep it" : "re_…"} className={`${fieldClass} mt-2`} />
@@ -90,7 +90,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/email
           <form action={clearEmailAction} className="mt-3">
             <details>
               <summary className="cursor-pointer list-none text-xs text-mist hover:text-white">Remove saved settings…</summary>
-              <button className="mt-2 rounded-full border border-red-400/50 px-3 py-1.5 text-xs font-semibold text-red-200 hover:bg-red-500/10">Remove the saved key and addresses</button>
+              <button className="mt-2 rounded-md border border-red-400/50 px-3 py-1.5 text-xs font-semibold text-red-200 hover:bg-red-500/10">Remove the saved key and addresses</button>
             </details>
           </form>
         )}

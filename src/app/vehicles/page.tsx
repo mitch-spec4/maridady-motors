@@ -59,7 +59,7 @@ export default async function VehiclesPage() {
 function StaticFallback({ cards }: { cards: VehicleCardData[] }) {
   return (
     <div className="lg:pl-[calc(18rem+3.5rem)]">
-      <div className="h-13 rounded-full border border-white/10 bg-charcoal" />
+      <div className="h-13 rounded-md border border-white/10 bg-charcoal" />
       <ul className="mt-16 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
         {[...cards].sort((a, b) => Number(b.featured) - Number(a.featured)).slice(0, PAGE_SIZE).map((v, i) => (
           <li key={v.slug}>

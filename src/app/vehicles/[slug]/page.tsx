@@ -177,20 +177,20 @@ export default async function VehiclePage({ params }: PageProps<"/vehicles/[slug
                 href={whatsappLink(contact, waMessage)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-brand-orange px-6 py-4 text-sm font-semibold text-ink transition-colors hover:bg-brand-orange-light"
+                className="inline-flex items-center justify-center gap-2 rounded-md bg-brand-orange px-6 py-4 text-sm font-semibold text-ink transition-colors hover:bg-brand-orange-light"
               >
                 <WhatsAppIcon className="size-4" /> Enquire on WhatsApp
               </a>
               <a
                 href={telHref(contact.phone)}
-                className="inline-flex items-center justify-center gap-2 rounded-full border border-white/20 px-6 py-4 text-sm font-semibold transition-colors hover:border-white"
+                className="inline-flex items-center justify-center gap-2 rounded-md border border-white/20 px-6 py-4 text-sm font-semibold transition-colors hover:border-white"
               >
                 <Phone aria-hidden className="size-4" /> {contact.phone}
               </a>
             </div>
           )}
           {!sold && (
-            <ul className="mt-4 grid gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 text-sm sm:grid-cols-2">
+            <ul className="mt-4 grid gap-px overflow-hidden rounded-lg border border-white/10 bg-white/10 text-sm sm:grid-cols-2">
               {actions.map((a) => (
                 <li key={a.label} className="bg-ink">
                   <Link href={a.href} className="group flex items-center gap-3 px-5 py-4 transition-colors hover:bg-white/[0.04]">
@@ -234,7 +234,7 @@ export default async function VehiclePage({ params }: PageProps<"/vehicles/[slug
             </div>
             {v.description && <p className="mt-4 whitespace-pre-line leading-relaxed text-silver">{v.description}</p>}
             {v.notes.length > 0 && (
-              <figure className="mt-8 rounded-2xl border border-white/10 bg-charcoal p-6">
+              <figure className="mt-8 rounded-lg border border-white/10 bg-charcoal p-6">
                 <figcaption className="eyebrow text-mist">{v.source !== "maridady" ? "Seller notes" : v.sourceUrl ? "Listing notes from maridadymotors.com" : "Notes"}</figcaption>
                 <div className="mt-4 space-y-1.5 text-sm leading-relaxed text-silver">
                   {v.notes.map((n, i) => (
@@ -284,7 +284,7 @@ export default async function VehiclePage({ params }: PageProps<"/vehicles/[slug
 
         {!sold && (
         <aside id="enquire" className="scroll-mt-28">
-          <div className="rounded-[1.25rem] border border-white/10 bg-charcoal p-6 sm:p-8 lg:sticky lg:top-28">
+          <div className="rounded-lg border border-white/10 bg-charcoal p-6 sm:p-8 lg:sticky lg:top-28">
             <h2 className="font-display text-3xl">Enquire about this vehicle</h2>
             <p className="mt-2 text-sm text-mist">{title}</p>
             <EnquiryForm
@@ -332,7 +332,7 @@ export default async function VehiclePage({ params }: PageProps<"/vehicles/[slug
 
 function QuickSpec({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl border border-white/10 p-3">
+    <div className="rounded-md border border-white/10 p-3">
       <dt className="text-[0.6875rem] text-mist">{label}</dt>
       <dd className="mt-1 truncate font-semibold">{value}</dd>
     </div>

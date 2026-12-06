@@ -35,8 +35,8 @@ export async function AdminNav({ active }: { active: string }) {
             href={i.href}
             aria-current={active === i.key ? "page" : undefined}
             className={cn(
-              "rounded-full border px-4 py-2 text-xs font-semibold transition-colors",
-              active === i.key ? "border-white bg-white text-ink" : "border-white/15 text-silver hover:border-white/40 hover:text-white",
+              "rounded-md px-3 py-2 text-xs font-semibold transition-colors",
+              active === i.key ? "bg-white text-ink" : "text-silver hover:bg-white/5 hover:text-white",
             )}
           >
             {i.label}

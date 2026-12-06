@@ -49,7 +49,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/conte
     <>
       <ContentTabs active="owners" sp={sp} />
       <p className="mb-6 max-w-3xl text-sm text-silver">The #NewestOwners photos on the homepage, newest first. New photos are added at the top.</p>
-      <details className="mb-8 rounded-[1.25rem] border border-white/10 bg-charcoal p-6" open={items.length === 0}>
+      <details className="mb-8 rounded-lg border border-white/10 bg-charcoal p-6" open={items.length === 0}>
         <summary className="cursor-pointer font-semibold">+ Add a handover photo</summary>
         <div className="mt-6">
           <DeliveryForm submit="Add photo" />
@@ -57,7 +57,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/conte
       </details>
       <ul className="space-y-3">
         {items.map((d, i) => (
-          <li key={d.id} className="rounded-[1.25rem] border border-white/10 p-5">
+          <li key={d.id} className="rounded-lg border border-white/10 p-5">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div className="flex min-w-0 items-center gap-4">
                 <span className="relative block aspect-[4/3] w-24 shrink-0 overflow-hidden rounded-lg bg-carbon">

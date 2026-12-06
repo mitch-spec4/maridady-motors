@@ -40,7 +40,7 @@ async function Pay({ params }: { params: PageProps<"/account/listings/[slug]/pay
   return (
     <div className="mt-10 grid max-w-4xl gap-8 md:grid-cols-[14rem_1fr]">
       <div>
-        <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-carbon">
+        <div className="relative aspect-[4/3] overflow-hidden rounded-md bg-carbon">
           <Image src={v.images[0]} alt="" fill sizes="224px" className="object-cover" />
         </div>
         <p className="mt-3 font-semibold">{vehicleTitle(v)}</p>
@@ -51,7 +51,7 @@ async function Pay({ params }: { params: PageProps<"/account/listings/[slug]/pay
           Your listing is saved. Pay the listing fee of <strong className="text-white">{formatKES(fee.price)}</strong> by M-Pesa and it goes to the team
           for review. If they ask for changes, you can edit it and send it back without paying again.
         </p>
-        <div className="mt-6 rounded-[1.25rem] border border-white/10 bg-charcoal p-5">
+        <div className="mt-6 rounded-lg border border-white/10 bg-charcoal p-5">
           <PayPanel
             items={[{ id: fee.id, name: fee.name, price: fee.price, days: fee.days, description: fee.description }]}
             phone={user.phone}

@@ -73,7 +73,7 @@ export function LoanCalculator({ start = { rate: 14, months: 48 } }: { start?: {
   )}, ${values.rate}% p.a., ${values.months} months (about ${formatKES(monthly)} per month).`;
 
   return (
-    <div className="grid overflow-hidden rounded-[1.5rem] border border-white/10 lg:grid-cols-[1.15fr_1fr]">
+    <div className="grid overflow-hidden rounded-lg border border-white/10 lg:grid-cols-[1.15fr_1fr]">
       <div className="bg-charcoal p-6 sm:p-10">
         <h2 className="font-display text-3xl sm:text-4xl">Estimate your repayments</h2>
         <p className="mt-2 text-sm text-mist">Adjust the sliders or type exact figures.</p>
@@ -88,7 +88,7 @@ export function LoanCalculator({ start = { rate: 14, months: 48 } }: { start?: {
                   <label htmlFor={id} className="text-sm font-semibold text-silver">
                     {f.label}
                   </label>
-                  <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-ink px-3 focus-within:border-white/40">
+                  <div className="flex items-center gap-2 rounded-md border border-white/10 bg-ink px-3 focus-within:border-white/40">
                     {f.prefix && <span className="text-xs text-mist">{f.prefix}</span>}
                     <input
                       id={id}
@@ -179,7 +179,7 @@ export function LoanCalculator({ start = { rate: 14, months: 48 } }: { start?: {
           href={whatsappLink(contact, enquiry)}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-8 inline-flex items-center justify-center gap-2 rounded-full bg-ink px-6 py-4 text-sm font-semibold text-white transition-colors hover:bg-charcoal"
+          className="mt-8 inline-flex items-center justify-center gap-2 rounded-md bg-ink px-6 py-4 text-sm font-semibold text-white transition-colors hover:bg-charcoal"
         >
           <WhatsAppIcon className="size-4" /> Discuss finance on WhatsApp
         </a>

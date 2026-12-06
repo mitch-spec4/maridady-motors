@@ -27,7 +27,7 @@ export default async function ReviewsPage() {
       <p className="mt-2 max-w-2xl text-sm text-mist">Testimonials and delivery stories shared by Maridady Motors and its clients.</p>
       <ul className="mt-8 columns-1 gap-4 md:columns-2 xl:columns-3 [&>li]:mb-4 [&>li]:break-inside-avoid">
         {testimonials.map((t) => (
-          <li key={t.id} className="rounded-[1.25rem] border border-white/10 bg-charcoal p-6">
+          <li key={t.id} className="rounded-lg border border-white/10 bg-charcoal p-6">
             <Quote aria-hidden className="size-5 text-brand-orange-light" />
             <p className="mt-3 text-sm leading-relaxed text-silver">{t.text}</p>
             <p className="mt-4 text-xs text-mist">
@@ -52,7 +52,7 @@ export default async function ReviewsPage() {
       <div className="mt-14 grid gap-14 lg:grid-cols-[1.2fr_1fr]">
         <div>
           {reviews.length === 0 ? (
-            <p className="rounded-[1.25rem] border border-dashed border-white/15 px-6 py-16 text-center text-silver">No reviews yet. Be the first to share your experience.</p>
+            <p className="rounded-lg border border-dashed border-white/15 px-6 py-16 text-center text-silver">No reviews yet. Be the first to share your experience.</p>
           ) : (
             <>
               <p className="text-sm text-silver">
@@ -60,7 +60,7 @@ export default async function ReviewsPage() {
               </p>
               <ul className="mt-6 space-y-4">
                 {reviews.map((r) => (
-                  <li key={r.id} className="rounded-[1.25rem] border border-white/10 bg-charcoal p-6">
+                  <li key={r.id} className="rounded-lg border border-white/10 bg-charcoal p-6">
                     <p className="flex items-center gap-1" aria-label={`${r.rating} out of 5`}>
                       {Array.from({ length: 5 }, (_, i) => (
                         <Star key={i} aria-hidden className={i < r.rating ? "size-4 fill-white text-white" : "size-4 text-mist"} />
@@ -76,7 +76,7 @@ export default async function ReviewsPage() {
             </>
           )}
         </div>
-        <div className="rounded-[1.25rem] border border-white/10 bg-charcoal p-6 sm:p-8">
+        <div className="rounded-lg border border-white/10 bg-charcoal p-6 sm:p-8">
           <h2 className="font-display text-3xl">Write a review</h2>
           <EnquiryForm kind="review" subject="Customer review" fields={reviewFields} submitLabel="Submit review" className="mt-6" />
         </div>

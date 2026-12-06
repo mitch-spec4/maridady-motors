@@ -42,7 +42,7 @@ export function VehicleGallery({ images, name, credit }: { images: string[]; nam
   return (
     <div>
       <div
-        className="group relative aspect-[16/10] overflow-hidden rounded-[1.5rem] bg-carbon focus-visible:outline-offset-4"
+        className="group relative aspect-[16/10] overflow-hidden rounded-lg bg-carbon focus-visible:outline-offset-4"
         role="group"
         aria-roledescription="carousel"
         aria-label={`${name} photographs`}
@@ -81,7 +81,7 @@ export function VehicleGallery({ images, name, credit }: { images: string[]; nam
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="absolute right-4 top-4 inline-flex items-center gap-2 rounded-full bg-black/60 px-3.5 py-2 text-xs font-semibold text-white backdrop-blur transition-colors hover:bg-black/80"
+          className="absolute right-4 top-4 inline-flex items-center gap-2 rounded-md bg-black/60 px-3.5 py-2 text-xs font-semibold text-white backdrop-blur transition-colors hover:bg-black/80"
         >
           <Expand aria-hidden className="size-3.5" /> View full screen
         </button>
@@ -92,7 +92,7 @@ export function VehicleGallery({ images, name, credit }: { images: string[]; nam
             <GalleryArrow dir="next" onClick={() => go(1)} />
           </>
         )}
-        <p className="absolute bottom-4 left-4 rounded-full bg-black/60 px-3 py-1.5 text-xs text-white backdrop-blur" aria-live="polite">
+        <p className="absolute bottom-4 left-4 rounded-md bg-black/60 px-3 py-1.5 text-xs text-white backdrop-blur" aria-live="polite">
           {index + 1} / {count}
         </p>
       </div>
@@ -107,7 +107,7 @@ export function VehicleGallery({ images, name, credit }: { images: string[]; nam
                 aria-label={`Show photograph ${i + 1}`}
                 aria-current={i === index}
                 className={cn(
-                  "relative block aspect-[4/3] w-full overflow-hidden rounded-xl border transition-all duration-300",
+                  "relative block aspect-[4/3] w-full overflow-hidden rounded-md border transition-all duration-300",
                   i === index ? "border-white opacity-100" : "border-transparent opacity-50 hover:opacity-90",
                 )}
               >
@@ -155,7 +155,7 @@ export function VehicleGallery({ images, name, credit }: { images: string[]; nam
                 type="button"
                 autoFocus
                 onClick={() => setOpen(false)}
-                className="grid size-11 place-items-center rounded-full border border-white/20 text-white hover:border-white"
+                className="grid size-11 place-items-center rounded-md border border-white/20 text-white hover:border-white"
                 aria-label="Close gallery"
               >
                 <X aria-hidden className="size-5" />

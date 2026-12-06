@@ -2,7 +2,7 @@
 
 ## 1. Configuration
 
-Set these in the Vercel project (Settings → Environment Variables). Mark secrets **Sensitive**. Changing any variable needs a redeploy.
+Set these in the Vercel project (Settings → Environment Variables). Mark secrets **Sensitive**. Changing any variable needs a redeploy. `.env.example` lists every variable with placeholders; copy it to `.env.local` for local work (all `.env*` files except the example are git-ignored).
 
 | Variable | Needed for | Notes |
 | --- | --- | --- |
@@ -68,7 +68,7 @@ Restore: **Admin → Backup → Restore missing records**, upload a backup and t
 
 ## 5. Security and data protection
 
-Implemented: signed HttpOnly session cookies (SameSite Strict for staff, Lax for members) that stop working as soon as the password is changed or reset, scrypt password hashing, role-based access checked on every page, action and download, an audit log, same-origin checks, per-IP and per-account rate limits, honeypot and minimum-fill-time on forms, body-size caps, server-side validation of every field, safe uploads (type, magic bytes, size, random names, `nosniff`), formula-safe CSV exports, private storage with no public listing, secrets only in environment variables, a Content-Security-Policy and other security headers, no analytics or tracking cookies, retention limits with automatic deletion, member self-service data download and deletion.
+Implemented: signed HttpOnly session cookies (SameSite Strict for staff, Lax for members) that stop working as soon as the password is changed or reset, scrypt password hashing, role-based access checked on every page, action and download, an audit log, same-origin checks, per-IP and per-account rate limits, honeypot and minimum-fill-time on forms, body-size caps, server-side validation of every field, safe uploads (type, magic bytes, size, random names, `nosniff`), formula-safe CSV exports, private storage with no public listing, secrets only in environment variables, a Content-Security-Policy, HSTS and other security headers, no analytics or tracking cookies, retention limits with automatic deletion, member self-service data download and deletion.
 
 Owner responsibilities (not something code can do):
 

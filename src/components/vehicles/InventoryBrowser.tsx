@@ -286,7 +286,7 @@ export function InventoryBrowser({ vehicles }: { vehicles: VehicleCardData[] }) 
     <div className="grid gap-10 lg:grid-cols-[18rem_1fr] xl:gap-14">
       {/* Desktop filters */}
       <aside aria-label="Filter vehicles" className="hidden lg:block">
-        <div className="sticky top-28 rounded-[1.25rem] border border-white/10 bg-charcoal p-6">
+        <div className="sticky top-28 rounded-lg bg-charcoal p-6">
           <h2 className="eyebrow mb-6 flex items-center gap-2 text-silver">
             <SlidersHorizontal aria-hidden className="size-3.5" /> Refine
           </h2>
@@ -317,11 +317,11 @@ export function InventoryBrowser({ vehicles }: { vehicles: VehicleCardData[] }) 
                 if (e.target.value === "" && filters.q) update({ q: "" });
               }}
               placeholder="Search make, model, keyword or stock ID"
-              className="h-13 w-full rounded-full border border-white/15 bg-charcoal pl-12 pr-28 text-sm text-white placeholder:text-mist focus:border-white/40 focus:outline-none"
+              className="h-13 w-full rounded-md border border-white/15 bg-charcoal pl-12 pr-28 text-sm text-white placeholder:text-mist focus:border-white/40 focus:outline-none"
             />
             <button
               type="submit"
-              className="absolute right-1.5 top-1/2 h-10 -translate-y-1/2 rounded-full bg-brand-orange px-5 text-xs font-semibold text-ink transition-colors hover:bg-brand-orange-light"
+              className="absolute right-1.5 top-1/2 h-10 -translate-y-1/2 rounded-md bg-brand-orange px-5 text-xs font-semibold text-ink transition-colors hover:bg-brand-orange-light"
             >
               Search
             </button>
@@ -330,7 +330,7 @@ export function InventoryBrowser({ vehicles }: { vehicles: VehicleCardData[] }) 
             <button
               type="button"
               onClick={() => setPanelOpen(true)}
-              className="inline-flex h-13 shrink-0 items-center gap-2 rounded-full border border-white/15 px-5 text-sm font-semibold lg:hidden"
+              className="inline-flex h-13 shrink-0 items-center gap-2 rounded-md border border-white/15 px-5 text-sm font-semibold lg:hidden"
               aria-controls="filter-panel"
               aria-expanded={panelOpen}
             >
@@ -346,7 +346,7 @@ export function InventoryBrowser({ vehicles }: { vehicles: VehicleCardData[] }) 
               <select
                 value={filters.sort}
                 onChange={(e) => update({ sort: e.target.value })}
-                className="h-13 w-full min-w-0 appearance-none truncate rounded-full border border-white/15 bg-charcoal pl-5 pr-10 text-sm font-semibold text-white focus:border-white/40 focus:outline-none"
+                className="h-13 w-full min-w-0 appearance-none truncate rounded-md border border-white/15 bg-charcoal pl-5 pr-10 text-sm font-semibold text-white focus:border-white/40 focus:outline-none"
               >
                 {sortOptions.map((o) => (
                   <option key={o.value} value={o.value}>
@@ -385,7 +385,7 @@ export function InventoryBrowser({ vehicles }: { vehicles: VehicleCardData[] }) 
               ))}
             </ul>
           ) : (
-            <div className="rounded-[1.25rem] border border-dashed border-white/15 px-6 py-20 text-center">
+            <div className="rounded-lg border border-dashed border-white/15 px-6 py-20 text-center">
               <p className="font-display text-3xl">No vehicles match those filters</p>
               <p className="mx-auto mt-3 max-w-md text-sm text-mist">
                 Try widening the price range or removing a filter. You can also ask us to source a specific vehicle
@@ -394,7 +394,7 @@ export function InventoryBrowser({ vehicles }: { vehicles: VehicleCardData[] }) 
               <button
                 type="button"
                 onClick={clearAll}
-                className="mt-8 rounded-full bg-brand-orange px-6 py-3 text-sm font-semibold text-ink hover:bg-brand-orange-light"
+                className="mt-8 rounded-md bg-brand-orange px-6 py-3 text-sm font-semibold text-ink hover:bg-brand-orange-light"
               >
                 Clear all filters
               </button>
@@ -437,7 +437,7 @@ export function InventoryBrowser({ vehicles }: { vehicles: VehicleCardData[] }) 
                   type="button"
                   onClick={() => setPanelOpen(false)}
                   aria-label="Close filters"
-                  className="grid size-11 place-items-center rounded-full border border-white/15"
+                  className="grid size-11 place-items-center rounded-md border border-white/15"
                 >
                   <X aria-hidden className="size-5" />
                 </button>
@@ -446,7 +446,7 @@ export function InventoryBrowser({ vehicles }: { vehicles: VehicleCardData[] }) 
               <button
                 type="button"
                 onClick={() => setPanelOpen(false)}
-                className="mt-8 w-full rounded-full bg-white py-4 text-sm font-semibold text-ink"
+                className="mt-8 w-full rounded-md bg-white py-4 text-sm font-semibold text-ink"
               >
                 Show {results.length} {results.length === 1 ? "vehicle" : "vehicles"}
               </button>
@@ -482,7 +482,7 @@ function Select({
           id={id}
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          className="h-12 w-full appearance-none rounded-xl border border-white/10 bg-ink px-4 pr-10 text-sm text-white focus:border-white/40 focus:outline-none"
+          className="h-12 w-full appearance-none rounded-md border border-white/10 bg-ink px-4 pr-10 text-sm text-white focus:border-white/40 focus:outline-none"
         >
           <option value="">{placeholder}</option>
           {options.map((o) => (
@@ -521,7 +521,7 @@ function Chips({
               aria-pressed={active}
               onClick={() => onChange(active ? "" : o)}
               className={cn(
-                "rounded-full border px-3.5 py-2 text-xs font-semibold transition-colors",
+                "rounded-md border px-3.5 py-2 text-xs font-semibold transition-colors",
                 active ? "border-white bg-white text-ink" : "border-white/15 text-silver hover:border-white/40 hover:text-white",
               )}
             >
@@ -574,7 +574,7 @@ function ActiveFilters({
           <button
             type="button"
             onClick={() => onRemove(k)}
-            className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3 py-1.5 text-xs text-silver transition-colors hover:border-white hover:text-white"
+            className="inline-flex items-center gap-1.5 rounded-md border border-white/15 px-3 py-1.5 text-xs text-silver transition-colors hover:border-white hover:text-white"
             aria-label={`Remove filter ${filterLabels[k]}: ${display(k)}`}
           >
             <span className="text-mist">{filterLabels[k]}:</span> {display(k)}
@@ -633,7 +633,7 @@ function PageButton({
       aria-label={label}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "grid size-11 place-items-center rounded-full border text-sm font-semibold transition-colors disabled:pointer-events-none disabled:opacity-30",
+        "grid size-11 place-items-center rounded-md border text-sm font-semibold transition-colors disabled:pointer-events-none disabled:opacity-30",
         active ? "border-white bg-white text-ink" : "border-white/15 text-silver hover:border-white hover:text-white",
       )}
     >

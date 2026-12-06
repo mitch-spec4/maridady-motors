@@ -25,7 +25,7 @@ export function ListingProgress({ status, reason, feeDue }: { status: ListingSta
           <li
             key={s}
             aria-current={i === current ? "step" : undefined}
-            className={cn("inline-flex items-center gap-1 rounded-full border px-2.5 py-1", i < current ? "border-emerald-300/40 text-emerald-200" : i === current ? (status === "rejected" ? "border-red-300/50 text-red-200" : "border-white bg-white text-ink") : "border-white/15 text-mist")}
+            className={cn("inline-flex items-center gap-1 rounded-md border px-2.5 py-1", i < current ? "border-emerald-300/40 text-emerald-200" : i === current ? (status === "rejected" ? "border-red-300/50 text-red-200" : "border-white bg-white text-ink") : "border-white/15 text-mist")}
           >
             {i < current && <Check aria-hidden className="size-3" />} {s}
           </li>

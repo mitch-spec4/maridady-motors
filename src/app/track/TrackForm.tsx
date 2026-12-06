@@ -5,7 +5,7 @@ import { Loader2 } from "lucide-react";
 import { trackAction, type TrackState } from "./actions";
 import { TrackView } from "./TrackView";
 
-const field = "h-12 w-full rounded-xl border border-white/10 bg-ink px-4 text-sm text-white placeholder:text-mist focus:border-white/50 focus:outline-none";
+const field = "h-12 w-full rounded-md border border-white/10 bg-ink px-4 text-sm text-white placeholder:text-mist focus:border-white/50 focus:outline-none";
 
 export function TrackForm({ initialRef, initialEmail }: { initialRef: string; initialEmail: string }) {
   const [state, action, pending] = useActionState<TrackState, FormData>(trackAction, {});
@@ -14,7 +14,7 @@ export function TrackForm({ initialRef, initialEmail }: { initialRef: string; in
     return (
       <div>
         {state.sent && (
-          <p role="status" className="mb-6 rounded-xl border border-emerald-300/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-100">
+          <p role="status" className="mb-6 rounded-md border border-emerald-300/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-100">
             Your message was added to this request.
           </p>
         )}
@@ -42,7 +42,7 @@ export function TrackForm({ initialRef, initialEmail }: { initialRef: string; in
           {state.error}
         </p>
       )}
-      <button disabled={pending} className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-brand-orange px-6 py-3.5 text-sm font-semibold text-ink hover:bg-brand-orange-light disabled:opacity-70">
+      <button disabled={pending} className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-brand-orange px-6 py-3.5 text-sm font-semibold text-ink hover:bg-brand-orange-light disabled:opacity-70">
         {pending && <Loader2 aria-hidden className="size-4 animate-spin" />}
         Track request
       </button>

@@ -4,13 +4,13 @@ import { useActionState } from "react";
 import { Loader2 } from "lucide-react";
 import { requestResetAction, resetPasswordAction, type ResetState } from "./actions";
 
-const input = "h-12 w-full rounded-xl border border-white/10 bg-ink px-4 text-sm text-white focus:border-white/50 focus:outline-none";
-const button = "inline-flex w-full items-center justify-center gap-2 rounded-full bg-brand-orange px-6 py-4 text-sm font-semibold text-ink hover:bg-brand-orange-light disabled:opacity-70";
+const input = "h-12 w-full rounded-md border border-white/10 bg-ink px-4 text-sm text-white focus:border-white/50 focus:outline-none";
+const button = "inline-flex w-full items-center justify-center gap-2 rounded-md bg-brand-orange px-6 py-4 text-sm font-semibold text-ink hover:bg-brand-orange-light disabled:opacity-70";
 
 function Message({ state }: { state: ResetState }) {
   if (state.error)
     return (
-      <p role="alert" className="rounded-xl border border-red-400/40 bg-red-500/10 px-4 py-3 text-sm text-red-200">
+      <p role="alert" className="rounded-md border border-red-400/40 bg-red-500/10 px-4 py-3 text-sm text-red-200">
         {state.error}
       </p>
     );
@@ -21,7 +21,7 @@ export function ForgotForm() {
   const [state, action, pending] = useActionState<ResetState, FormData>(requestResetAction, {});
   if (state.sent)
     return (
-      <p role="status" className="rounded-xl border border-emerald-300/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-100">
+      <p role="status" className="rounded-md border border-emerald-300/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-100">
         If an account exists for that email, a reset link is on its way. It works for one hour.
       </p>
     );

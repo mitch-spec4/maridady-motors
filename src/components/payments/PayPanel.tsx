@@ -70,7 +70,7 @@ export function PayPanel({ items, phone, slug, mode, cta, done }: { items: Item[
         ) : (
           <label className="text-xs text-mist">
             Choose
-            <select value={productId} onChange={(e) => setProductId(e.target.value)} disabled={busy} className="mt-1 h-11 w-full rounded-xl border border-white/10 bg-ink px-3 text-sm text-white">
+            <select value={productId} onChange={(e) => setProductId(e.target.value)} disabled={busy} className="mt-1 h-11 w-full rounded-md border border-white/10 bg-ink px-3 text-sm text-white">
               {items.map((i) => (
                 <option key={i.id} value={i.id}>
                   {i.name} — {formatKES(i.price)}
@@ -81,11 +81,11 @@ export function PayPanel({ items, phone, slug, mode, cta, done }: { items: Item[
         )}
         <label className="text-xs text-mist">
           M-Pesa number
-          <input value={number} onChange={(e) => setNumber(e.target.value)} disabled={busy} inputMode="tel" placeholder="07XX XXX XXX" className="mt-1 h-11 w-full rounded-xl border border-white/10 bg-ink px-3 text-sm text-white" />
+          <input value={number} onChange={(e) => setNumber(e.target.value)} disabled={busy} inputMode="tel" placeholder="07XX XXX XXX" className="mt-1 h-11 w-full rounded-md border border-white/10 bg-ink px-3 text-sm text-white" />
         </label>
       </div>
       <p className="text-xs text-mist">{items.find((i) => i.id === productId)?.description}</p>
-      <button disabled={busy} className="inline-flex items-center gap-2 rounded-full bg-brand-orange px-5 py-2.5 text-sm font-semibold text-ink hover:bg-brand-orange-light disabled:opacity-70">
+      <button disabled={busy} className="inline-flex items-center gap-2 rounded-md bg-brand-orange px-5 py-2.5 text-sm font-semibold text-ink hover:bg-brand-orange-light disabled:opacity-70">
         {busy ? <Loader2 aria-hidden className="size-4 animate-spin" /> : <Smartphone aria-hidden className="size-4" />}
         {phase.name === "waiting" ? "Waiting for your payment…" : cta}
       </button>

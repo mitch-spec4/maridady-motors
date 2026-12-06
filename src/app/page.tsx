@@ -83,7 +83,6 @@ export default async function HomePage() {
           {all.length > 0 && (
             <p className="rise mt-6 flex items-center gap-2 text-sm text-silver" style={{ "--d": "0.35s" } as React.CSSProperties}>
               <span aria-hidden className="relative flex size-2">
-                <span className="absolute inline-flex size-full animate-ping rounded-full bg-brand-green opacity-60 motion-reduce:animate-none" />
                 <span className="relative inline-flex size-2 rounded-full bg-brand-green" />
               </span>
               {all.length} vehicles available · {makes.length} makes · duty-paid stock in Nairobi
@@ -96,7 +95,7 @@ export default async function HomePage() {
               action="/vehicles"
               role="search"
               aria-label="Quick vehicle search"
-              className="mt-14 grid gap-2 rounded-[1.25rem] border border-white/15 bg-ink/70 p-2 backdrop-blur-xl sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_auto]"
+              className="mt-14 grid gap-2 rounded-lg border border-white/15 bg-ink/70 p-2 backdrop-blur-xl sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_auto]"
             >
               <QuickSelect name="make" label="Make" placeholder="Any make" options={makes.map((m) => [m, m])} />
               <QuickSelect
@@ -113,7 +112,7 @@ export default async function HomePage() {
               />
               <button
                 type="submit"
-                className="flex h-16 items-center justify-center gap-2 rounded-xl bg-brand-orange px-8 text-sm font-semibold text-ink transition-colors hover:bg-brand-orange-light"
+                className="flex h-16 items-center justify-center gap-2 rounded-md bg-brand-orange px-8 text-sm font-semibold text-ink transition-colors hover:bg-brand-orange-light"
               >
                 <Search aria-hidden className="size-4" /> Search
               </button>
@@ -149,7 +148,7 @@ export default async function HomePage() {
           </div>
         </div>
         <div className="container-luxe">
-          <dl className="mt-16 grid grid-cols-2 gap-px overflow-hidden rounded-[1.25rem] border border-white/10 bg-white/10 lg:grid-cols-4">
+          <dl className="mt-16 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-white/10 bg-white/10 lg:grid-cols-4">
             {stats.map((st, i) => (
               <Reveal key={st.label} delay={i * 0.05} className="bg-ink p-6 sm:p-8">
                 <dt className="sr-only">{st.label}</dt>
@@ -201,12 +200,8 @@ export default async function HomePage() {
               <Reveal as="li" key={sv.href} delay={i * 0.06}>
                 <Link
                   href={sv.href}
-                  className="group relative flex h-full flex-col overflow-hidden rounded-[1.25rem] border border-white/10 bg-charcoal p-7 transition-colors duration-500 hover:border-white/30 sm:p-8"
+                  className="group relative flex h-full flex-col overflow-hidden rounded-lg border border-white/10 bg-charcoal p-7 transition-colors duration-200 hover:border-white/30 sm:p-8"
                 >
-                  <span
-                    aria-hidden
-                    className="pointer-events-none absolute -right-16 -top-16 size-48 rounded-full bg-brand-orange/0 blur-3xl transition-colors duration-700 group-hover:bg-brand-orange/25"
-                  />
                   <div className="flex items-center justify-between">
                     <span className="grid size-12 place-items-center rounded-full border border-white/15 text-brand-orange-light">
                       <sv.icon aria-hidden className="size-5" strokeWidth={1.5} />
@@ -217,7 +212,7 @@ export default async function HomePage() {
                   <p className="mt-3 flex-1 text-sm leading-relaxed text-mist">{sv.body}</p>
                   <span className="mt-8 inline-flex items-center gap-2 text-sm font-semibold">
                     {sv.cta}
-                    <ArrowUpRight aria-hidden className="size-4 transition-transform duration-500 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                    <ArrowUpRight aria-hidden className="size-4 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                   </span>
                 </Link>
               </Reveal>
@@ -226,7 +221,7 @@ export default async function HomePage() {
           <div className="mt-8 flex flex-wrap items-center gap-3 text-sm">
             <span className="text-mist">Also from Maridady:</span>
             {moreServices.map((m) => (
-              <Link key={m.href} href={m.href} className="rounded-full border border-white/15 px-4 py-2 text-silver transition-colors hover:border-white hover:text-white">
+              <Link key={m.href} href={m.href} className="rounded-md border border-white/15 px-4 py-2 text-silver transition-colors hover:border-white hover:text-white">
                 {m.label}
               </Link>
             ))}
@@ -250,7 +245,7 @@ export default async function HomePage() {
                 >
                   <Link
                     href={`/vehicles?body=${encodeURIComponent(b.value)}`}
-                    className="group relative block aspect-[4/3] overflow-hidden rounded-[1.25rem] bg-carbon sm:aspect-[16/11]"
+                    className="group relative block aspect-[4/3] overflow-hidden rounded-lg bg-carbon sm:aspect-[16/11]"
                   >
                     {b.photo ? (
                       <Image
@@ -258,7 +253,7 @@ export default async function HomePage() {
                         alt=""
                         fill
                         sizes="(min-width: 1024px) 40vw, (min-width: 640px) 50vw, 100vw"
-                        className="object-cover transition-transform duration-[1.2s] ease-luxe group-hover:scale-105"
+                        className="object-cover"
                       />
                     ) : (
                       <div aria-hidden className="absolute inset-0 bg-[radial-gradient(120%_90%_at_100%_0%,rgb(178_29_59/0.45),transparent_60%),linear-gradient(160deg,#2a2a2a,#141414)]">
@@ -273,7 +268,7 @@ export default async function HomePage() {
                           {count} {count === 1 ? "listing" : "listings"} · {b.blurb}
                         </p>
                       </div>
-                      <span className="grid size-11 shrink-0 place-items-center rounded-full border border-white/30 transition-all duration-500 group-hover:bg-white group-hover:text-ink">
+                      <span className="grid size-11 shrink-0 place-items-center rounded-full border border-white/30 transition-all duration-200 group-hover:bg-white group-hover:text-ink">
                         <ArrowUpRight aria-hidden className="size-4" />
                       </span>
                     </div>
@@ -294,7 +289,7 @@ export default async function HomePage() {
             {makeCounts.slice(0, 12).map((m, i) => (
               <Reveal as="li" key={m.make} delay={(i % 3) * 0.05} className="border-b border-white/10 sm:odd:border-r lg:border-r lg:[&:nth-child(3n)]:border-r-0">
                 <Link href={`/vehicles?make=${encodeURIComponent(m.make)}`} className="group flex items-baseline justify-between gap-4 px-2 py-7 transition-colors hover:bg-white/[0.03] sm:px-8">
-                  <span className="font-display text-4xl leading-none transition-transform duration-500 ease-luxe group-hover:translate-x-1 sm:text-5xl">{m.make}</span>
+                  <span className="font-display text-4xl leading-none transition-transform duration-300 group-hover:translate-x-1 sm:text-5xl">{m.make}</span>
                   <span className="text-sm text-mist">
                     {m.count} {m.count === 1 ? "vehicle" : "vehicles"}
                   </span>
@@ -334,7 +329,7 @@ export default async function HomePage() {
       {/* IMPORT ON BEHALF */}
       <section className="bg-white py-24 text-ink sm:py-32 cv-auto" aria-labelledby="import-heading">
         <div className="container-luxe grid items-center gap-14 lg:grid-cols-2 lg:gap-20">
-          <Reveal className="relative aspect-[4/5] overflow-hidden rounded-[1.5rem] sm:aspect-[4/3] lg:aspect-[4/5]">
+          <Reveal className="relative aspect-[4/5] overflow-hidden rounded-lg sm:aspect-[4/3] lg:aspect-[4/5]">
             <Image
               src={scenes.heroAlt}
               alt="A Maridady Motors client receiving the keys to an imported Honda"
@@ -350,7 +345,7 @@ export default async function HomePage() {
               title={<span id="import-heading">Your dream car, imported and delivered to your door</span>}
               intro="Choose from ready-for-import vehicles from suppliers in Japan—or send us the specification and we will search, import, clear and deliver it for you."
             />
-            <ol className="mt-10 grid gap-px overflow-hidden rounded-2xl border border-ink/10 bg-ink/10 sm:grid-cols-2">
+            <ol className="mt-10 grid gap-px overflow-hidden rounded-lg border border-ink/10 bg-ink/10 sm:grid-cols-2">
               {["Identify your dream car", "Request a quotation", "Arrange payment", "Shipping and delivery"].map((s, i) => (
                 <li key={s} className="flex items-center gap-4 bg-white p-5">
                   <span className="font-display text-2xl text-graphite">0{i + 1}</span>
@@ -414,7 +409,7 @@ export default async function HomePage() {
         >
           {deliveries.map((d) => (
             <li key={d.id} className="w-[82vw] max-w-[24rem] shrink-0 snap-start">
-              <figure className="flex h-full flex-col overflow-hidden rounded-[1.25rem] border border-white/10 bg-ink">
+              <figure className="flex h-full flex-col overflow-hidden rounded-lg border border-white/10 bg-ink">
                 <div className="relative aspect-square">
                   <Image src={d.image} alt={`${d.title}: a Maridady Motors client at the handover`} fill sizes="(min-width: 640px) 24rem, 82vw" className="object-cover" />
                 </div>
@@ -433,7 +428,7 @@ export default async function HomePage() {
         <div className="container-luxe mt-14">
           <ul className="grid gap-4 md:grid-cols-3">
             {quotes.map((t) => (
-              <li key={t.id} className="flex flex-col rounded-[1.25rem] border border-white/10 bg-ink p-6">
+              <li key={t.id} className="flex flex-col rounded-lg border border-white/10 bg-ink p-6">
                 <Quote aria-hidden className="size-5 text-brand-orange-light" />
                 <blockquote className="mt-4 flex-1 text-sm leading-relaxed text-silver">&ldquo;{t.text}&rdquo;</blockquote>
                 <p className="mt-4 text-xs text-mist">
@@ -447,7 +442,7 @@ export default async function HomePage() {
           <div className="container-luxe mt-4">
             <ul className="grid gap-4 md:grid-cols-3">
               {reviews.map((rv) => (
-                <li key={rv.id} className="rounded-[1.25rem] border border-white/10 bg-ink p-6">
+                <li key={rv.id} className="rounded-lg border border-white/10 bg-ink p-6">
                   <p className="flex gap-0.5 text-amber-300" aria-label={`${rv.rating} out of 5 stars`}>
                     {Array.from({ length: rv.rating }, (_, k) => (
                       <Star key={k} aria-hidden className="size-4 fill-current" />
@@ -478,11 +473,11 @@ export default async function HomePage() {
           <div className="flex flex-wrap gap-3">
             <OpenEnquiry
               options={{ heading: "Tell us what you're looking for", message: "I'm looking for: \nBudget: \nPreferred year: " }}
-              className="inline-flex items-center gap-3 rounded-full bg-brand-orange px-7 py-4 text-[0.8125rem] font-semibold text-ink transition-colors hover:bg-brand-orange-light"
+              className="inline-flex items-center gap-3 rounded-md bg-brand-orange px-7 py-4 text-[0.8125rem] font-semibold text-ink transition-colors hover:bg-brand-orange-light"
             >
               Make an enquiry
             </OpenEnquiry>
-            <OpenEnquiry options={{ tab: "callback" }} className="inline-flex items-center gap-3 rounded-full border border-white/25 px-7 py-4 text-[0.8125rem] font-semibold transition-colors hover:border-white">
+            <OpenEnquiry options={{ tab: "callback" }} className="inline-flex items-center gap-3 rounded-md border border-white/25 px-7 py-4 text-[0.8125rem] font-semibold transition-colors hover:border-white">
               Request a call back
             </OpenEnquiry>
           </div>
@@ -548,7 +543,7 @@ export default async function HomePage() {
       {/* CONTACT */}
       <section className="py-24 sm:py-32 cv-auto" aria-labelledby="contact-heading">
         <div className="container-luxe">
-          <div className="grid gap-12 rounded-[1.5rem] border border-white/10 bg-charcoal p-8 sm:p-12 lg:grid-cols-[1.3fr_1fr] lg:p-16">
+          <div className="grid gap-12 rounded-lg border border-white/10 bg-charcoal p-8 sm:p-12 lg:grid-cols-[1.3fr_1fr] lg:p-16">
             <SectionHeading
               eyebrow="Visit or get in touch"
               title={<span id="contact-heading">Speak with our sales team</span>}
@@ -561,7 +556,7 @@ export default async function HomePage() {
             <Reveal className="flex flex-col justify-end gap-3">
               <a
                 href={telHref(contact.phone)}
-                className="flex items-center justify-between rounded-2xl border border-white/10 px-6 py-5 transition-colors hover:border-white/40"
+                className="flex items-center justify-between rounded-lg border border-white/10 px-6 py-5 transition-colors hover:border-white/40"
               >
                 <span>
                   <span className="block text-xs text-mist">{contact.whatsapp === contact.phone ? "Call or WhatsApp" : "Call"}</span>
@@ -571,7 +566,7 @@ export default async function HomePage() {
               </a>
               <a
                 href={`mailto:${contact.email}`}
-                className="flex items-center justify-between rounded-2xl border border-white/10 px-6 py-5 transition-colors hover:border-white/40"
+                className="flex items-center justify-between rounded-lg border border-white/10 px-6 py-5 transition-colors hover:border-white/40"
               >
                 <span>
                   <span className="block text-xs text-mist">Email</span>
@@ -584,7 +579,7 @@ export default async function HomePage() {
                   href={whatsappLink(contact, "Hello Maridady Motors, I would like to make an enquiry.")}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full bg-brand-orange px-6 py-3.5 text-sm font-semibold text-ink hover:bg-brand-orange-light"
+                  className="inline-flex items-center gap-2 rounded-md bg-brand-orange px-6 py-3.5 text-sm font-semibold text-ink hover:bg-brand-orange-light"
                 >
                   <WhatsAppIcon className="size-4" /> WhatsApp us
                 </a>
@@ -592,7 +587,7 @@ export default async function HomePage() {
                   href={contact.mapsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full border border-white/20 px-6 py-3.5 text-sm font-semibold hover:border-white"
+                  className="inline-flex items-center gap-2 rounded-md border border-white/20 px-6 py-3.5 text-sm font-semibold hover:border-white"
                 >
                   <MapPin aria-hidden className="size-4" /> Get directions
                 </a>
@@ -667,7 +662,7 @@ function QuickSelect({
   options: [string, string][];
 }) {
   return (
-    <label className="relative flex h-16 flex-col justify-center rounded-xl bg-white/[0.04] px-4 transition-colors focus-within:bg-white/[0.08] hover:bg-white/[0.07]">
+    <label className="relative flex h-16 flex-col justify-center rounded-md bg-white/[0.04] px-4 transition-colors focus-within:bg-white/[0.08] hover:bg-white/[0.07]">
       <span className="text-[0.625rem] font-semibold uppercase tracking-[0.2em] text-mist">{label}</span>
       <select name={name} defaultValue="" className="w-full appearance-none bg-transparent text-sm font-semibold text-white focus:outline-none [&>option]:text-ink">
         <option value="">{placeholder}</option>

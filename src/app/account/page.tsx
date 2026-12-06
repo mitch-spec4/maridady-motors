@@ -69,7 +69,7 @@ async function AccountContent({ searchParams }: { searchParams: PageProps<"/acco
             Create a free account to list a car for sale. {sp.deleted ? "Your account and listings have been deleted." : ""}
           </p>
           {sp.reset && (
-            <p role="status" className="mx-auto mt-6 max-w-md rounded-xl border border-emerald-300/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-100">
+            <p role="status" className="mx-auto mt-6 max-w-md rounded-md border border-emerald-300/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-100">
               Your password was changed. Sign in with the new one.
             </p>
           )}
@@ -120,7 +120,7 @@ async function AccountContent({ searchParams }: { searchParams: PageProps<"/acco
             <Plus aria-hidden className="size-4" /> Post a vehicle
           </ButtonLink>
           <form action={logoutAction}>
-            <button className="inline-flex items-center gap-2 rounded-full border border-white/20 px-5 py-3.5 text-sm font-semibold hover:border-white">
+            <button className="inline-flex items-center gap-2 rounded-md border border-white/20 px-5 py-3.5 text-sm font-semibold hover:border-white">
               <LogOut aria-hidden className="size-4" /> Sign out
             </button>
           </form>
@@ -128,12 +128,12 @@ async function AccountContent({ searchParams }: { searchParams: PageProps<"/acco
       </div>
 
       {sp.password === "changed" && (
-        <p role="status" className="mt-8 rounded-xl border border-emerald-300/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-100">
+        <p role="status" className="mt-8 rounded-md border border-emerald-300/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-100">
           Your password was changed. Other devices have been signed out.
         </p>
       )}
       {sp.saved && (
-        <p role="status" className="mt-8 rounded-xl border border-emerald-300/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-100">
+        <p role="status" className="mt-8 rounded-md border border-emerald-300/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-100">
           {sp.saved === "created" ? "Thanks — your listing was submitted and is waiting for review." : "Your changes were saved and the listing is waiting for review again."}
         </p>
       )}
@@ -142,7 +142,7 @@ async function AccountContent({ searchParams }: { searchParams: PageProps<"/acco
         <section aria-labelledby="notes-heading" className="mt-12">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 id="notes-heading" className="font-display text-3xl">
-              Notifications {unread > 0 && <span className="ml-2 rounded-full bg-white px-2.5 py-1 align-middle font-sans text-xs font-semibold text-ink">{unread} new</span>}
+              Notifications {unread > 0 && <span className="ml-2 rounded-md bg-white px-2.5 py-1 align-middle font-sans text-xs font-semibold text-ink">{unread} new</span>}
             </h2>
             {unread > 0 && (
               <form action={markNotificationsReadAction}>
@@ -152,7 +152,7 @@ async function AccountContent({ searchParams }: { searchParams: PageProps<"/acco
           </div>
           <ul className="mt-4 space-y-2">
             {notes.slice(0, 8).map((n) => (
-              <li key={n.path} className={cn("rounded-xl border px-4 py-3 text-sm", n.read ? "border-white/10 text-silver" : "border-white/30 text-white")}>
+              <li key={n.path} className={cn("rounded-md border px-4 py-3 text-sm", n.read ? "border-white/10 text-silver" : "border-white/30 text-white")}>
                 {n.href ? (
                   <Link href={n.href} className="underline-offset-4 hover:underline">
                     {n.text}
@@ -174,7 +174,7 @@ async function AccountContent({ searchParams }: { searchParams: PageProps<"/acco
           </h2>
           <ul className="mt-4 space-y-2">
             {requests.map((l) => (
-              <li key={l.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 px-4 py-3 text-sm">
+              <li key={l.id} className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-white/10 px-4 py-3 text-sm">
                 <span>
                   <span className="block font-semibold">{l.summary}</span>
                   <span className="text-xs text-mist">
@@ -182,7 +182,7 @@ async function AccountContent({ searchParams }: { searchParams: PageProps<"/acco
                   </span>
                 </span>
                 <span className="flex items-center gap-4">
-                  <span className="rounded-full border border-white/20 px-2.5 py-1 text-xs font-semibold">{leadStatusLabel[l.status]}</span>
+                  <span className="rounded-md border border-white/20 px-2.5 py-1 text-xs font-semibold">{leadStatusLabel[l.status]}</span>
                   <Link href={`/track?ref=${l.id}`} className="underline underline-offset-4 hover:text-white">
                     Track
                   </Link>
@@ -195,7 +195,7 @@ async function AccountContent({ searchParams }: { searchParams: PageProps<"/acco
 
       <h2 className="mt-14 font-display text-3xl">Your listings</h2>
       {mine.length === 0 ? (
-        <div className="mt-6 rounded-[1.25rem] border border-dashed border-white/15 px-6 py-10">
+        <div className="mt-6 rounded-lg border border-dashed border-white/15 px-6 py-10">
           <p className="font-display text-3xl">Let&apos;s list your first car</p>
           <ol className="mt-4 list-decimal space-y-2 pl-5 text-sm text-silver">
             <li>Post your vehicle: its details and 3 to 12 photos.</li>
@@ -229,14 +229,14 @@ async function AccountContent({ searchParams }: { searchParams: PageProps<"/acco
             </p>
           )}
           {planItems.length > 0 && (
-            <div className="mt-5 max-w-2xl rounded-[1.25rem] border border-white/10 bg-charcoal p-5">
+            <div className="mt-5 max-w-2xl rounded-lg border border-white/10 bg-charcoal p-5">
               <PayPanel items={planItems} phone={user.phone} mode={mode} cta="Pay with M-Pesa" />
             </div>
           )}
           {myPayments.length > 0 && (
             <ul className="mt-6 space-y-2">
               {myPayments.map((p) => (
-                <li key={p.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 px-4 py-3 text-sm">
+                <li key={p.id} className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-white/10 px-4 py-3 text-sm">
                   <span>
                     {p.productName}
                     {p.listingTitle ? ` · ${p.listingTitle}` : ""}
@@ -259,11 +259,11 @@ async function AccountContent({ searchParams }: { searchParams: PageProps<"/acco
         <h2 id="profile-heading" className="font-display text-3xl">
           Your details
         </h2>
-        <div className="mt-5 max-w-2xl rounded-[1.25rem] border border-white/10 bg-charcoal p-5">
+        <div className="mt-5 max-w-2xl rounded-lg border border-white/10 bg-charcoal p-5">
           <ProfileForm name={user.name} phone={user.phone} company={user.type === "dealer" ? (user.company ?? "") : undefined} />
         </div>
         <h3 className="mt-8 font-display text-2xl">Change password</h3>
-        <div className="mt-4 max-w-3xl rounded-[1.25rem] border border-white/10 bg-charcoal p-5">
+        <div className="mt-4 max-w-3xl rounded-lg border border-white/10 bg-charcoal p-5">
           <PasswordForm />
         </div>
       </section>
@@ -287,7 +287,7 @@ async function AccountContent({ searchParams }: { searchParams: PageProps<"/acco
 function ListingRow({ v, pay, feeDue }: { v: Vehicle; feeDue?: string; pay?: { items: React.ComponentProps<typeof PayPanel>["items"]; phone: string; mode: React.ComponentProps<typeof PayPanel>["mode"] } }) {
   const s = feeDue ? { text: "Awaiting payment", tone: "border-amber-300/40 text-amber-200" } : statusLabel[v.status];
   return (
-    <li className="rounded-[1.25rem] border border-white/10 bg-charcoal p-4 sm:p-5">
+    <li className="rounded-lg border border-white/10 bg-charcoal p-4 sm:p-5">
       <div className="flex flex-wrap items-center gap-4 sm:flex-nowrap">
         <div className="relative aspect-[4/3] w-28 shrink-0 overflow-hidden rounded-lg bg-carbon">
           <Image src={v.images[0]} alt="" fill sizes="112px" className="object-cover" />
@@ -297,12 +297,12 @@ function ListingRow({ v, pay, feeDue }: { v: Vehicle; feeDue?: string; pay?: { i
           <p className="text-sm text-mist">
             {v.price ? formatKES(v.price) : "No price"} · updated {formatDate(v.updatedAt)}
           </p>
-          <span className={cn("mt-2 inline-block rounded-full border px-2.5 py-1 text-[0.625rem] font-semibold uppercase tracking-[0.15em]", s.tone)}>{s.text}</span>
+          <span className={cn("mt-2 inline-block rounded-md border px-2.5 py-1 text-[0.625rem] font-semibold uppercase tracking-[0.15em]", s.tone)}>{s.text}</span>
           <ListingProgress status={v.status} reason={v.rejectionReason} feeDue={feeDue} />
         </div>
         <div className="flex flex-wrap items-center gap-3 text-sm">
           {feeDue && (
-            <Link href={`/account/listings/${v.slug}/pay`} className="rounded-full bg-brand-orange px-4 py-2 text-xs font-semibold text-ink hover:bg-brand-orange-light">
+            <Link href={`/account/listings/${v.slug}/pay`} className="rounded-md bg-brand-orange px-4 py-2 text-xs font-semibold text-ink hover:bg-brand-orange-light">
               Pay listing fee
             </Link>
           )}
@@ -331,7 +331,7 @@ function ListingRow({ v, pay, feeDue }: { v: Vehicle; feeDue?: string; pay?: { i
             <input type="hidden" name="slug" value={v.slug} />
             <details>
               <summary className="cursor-pointer list-none text-mist hover:text-white">Delete…</summary>
-              <button className="mt-2 rounded-full border border-red-400/50 px-3 py-1.5 text-xs font-semibold text-red-200 hover:bg-red-500/10">Delete permanently</button>
+              <button className="mt-2 rounded-md border border-red-400/50 px-3 py-1.5 text-xs font-semibold text-red-200 hover:bg-red-500/10">Delete permanently</button>
             </details>
           </form>
         </div>

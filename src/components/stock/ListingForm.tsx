@@ -27,7 +27,7 @@ type Props = {
 };
 
 const input =
-  "h-12 w-full rounded-xl border border-white/10 bg-ink px-4 text-sm text-white placeholder:text-mist focus:border-white/50 focus:outline-none aria-[invalid=true]:border-red-400";
+  "h-12 w-full rounded-md border border-white/10 bg-ink px-4 text-sm text-white placeholder:text-mist focus:border-white/50 focus:outline-none aria-[invalid=true]:border-red-400";
 
 /** The model photo or "photos coming soon" image a listing shows until its own photos are added. */
 const standIn = (src: string) => src.startsWith("/images/representative/") || src === "/images/site/photo-soon.jpg";
@@ -118,7 +118,7 @@ export function ListingForm({ mode, action, initial, submitLabel }: Props) {
   return (
     <form action={formAction} noValidate className="space-y-12">
       {(state.message || Object.keys(errors).length > 0) && (
-        <div role="alert" className="rounded-xl border border-red-400/40 bg-red-500/10 px-4 py-3 text-sm text-red-200">
+        <div role="alert" className="rounded-md border border-red-400/40 bg-red-500/10 px-4 py-3 text-sm text-red-200">
           {state.message ?? "Please check the highlighted fields."}
         </div>
       )}
@@ -133,17 +133,17 @@ export function ListingForm({ mode, action, initial, submitLabel }: Props) {
         <input type="hidden" name="images" value={JSON.stringify(images)} />
         <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           {images.map((src, i) => (
-            <li key={src} className="group relative aspect-[4/3] overflow-hidden rounded-xl border border-white/10 bg-carbon">
+            <li key={src} className="group relative aspect-[4/3] overflow-hidden rounded-md border border-white/10 bg-carbon">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={src} alt={`Photo ${i + 1}${i === 0 ? " (cover)" : ""}`} className="size-full object-cover" />
-              {i === 0 && <span className="absolute left-2 top-2 rounded-full bg-white px-2 py-0.5 text-[0.625rem] font-semibold uppercase tracking-wider text-ink">Cover</span>}
-              {standIn(src) && <span className="absolute right-2 top-2 rounded-full bg-black/75 px-2 py-0.5 text-[0.625rem] font-semibold uppercase tracking-wider text-white">Stand-in</span>}
+              {i === 0 && <span className="absolute left-2 top-2 rounded-md bg-white px-2 py-0.5 text-[0.625rem] font-semibold uppercase tracking-wider text-ink">Cover</span>}
+              {standIn(src) && <span className="absolute right-2 top-2 rounded-md bg-black/75 px-2 py-0.5 text-[0.625rem] font-semibold uppercase tracking-wider text-white">Stand-in</span>}
               <div className="absolute inset-x-2 bottom-2 flex justify-between gap-2">
                 {i !== 0 ? (
                   <button
                     type="button"
                     onClick={() => setImages((c) => [c[i], ...c.filter((_, j) => j !== i)])}
-                    className="inline-flex items-center gap-1 rounded-full bg-black/70 px-2.5 py-1.5 text-[0.6875rem] font-semibold text-white backdrop-blur hover:bg-black"
+                    className="inline-flex items-center gap-1 rounded-md bg-black/70 px-2.5 py-1.5 text-[0.6875rem] font-semibold text-white backdrop-blur hover:bg-black"
                   >
                     <Star aria-hidden className="size-3" /> Make cover
                   </button>
@@ -163,7 +163,7 @@ export function ListingForm({ mode, action, initial, submitLabel }: Props) {
           ))}
           {images.length < max && (
             <li>
-              <label className="flex aspect-[4/3] cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-white/25 text-sm text-silver transition-colors hover:border-white hover:text-white">
+              <label className="flex aspect-[4/3] cursor-pointer flex-col items-center justify-center gap-2 rounded-md border border-dashed border-white/25 text-sm text-silver transition-colors hover:border-white hover:text-white">
                 {uploading > 0 ? <Loader2 aria-hidden className="size-6 animate-spin" /> : <ImagePlus aria-hidden className="size-6" />}
                 {uploading > 0 ? `Uploading ${uploading}…` : "Add photos"}
                 <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" multiple className="sr-only" onChange={(e) => onFiles(e.target.files)} />
@@ -225,7 +225,7 @@ export function ListingForm({ mode, action, initial, submitLabel }: Props) {
             maxLength={4000}
             defaultValue={v("description", initial?.description)}
             placeholder="Service history, ownership, condition, what is included…"
-            className="w-full rounded-xl border border-white/10 bg-ink px-4 py-3 text-sm text-white placeholder:text-mist focus:border-white/50 focus:outline-none"
+            className="w-full rounded-md border border-white/10 bg-ink px-4 py-3 text-sm text-white placeholder:text-mist focus:border-white/50 focus:outline-none"
             {...aria("description")}
           />
           {err("description")}
@@ -251,7 +251,7 @@ export function ListingForm({ mode, action, initial, submitLabel }: Props) {
       </section>
 
       {admin && (
-        <section aria-labelledby="sec-admin" className="rounded-[1.25rem] border border-white/10 bg-charcoal p-6">
+        <section aria-labelledby="sec-admin" className="rounded-lg border border-white/10 bg-charcoal p-6">
           <h2 id="sec-admin" className="font-display text-3xl">
             Owner controls
           </h2>
@@ -289,7 +289,7 @@ export function ListingForm({ mode, action, initial, submitLabel }: Props) {
       <button
         type="submit"
         disabled={pending || uploading > 0}
-        className="inline-flex items-center justify-center gap-2 rounded-full bg-brand-orange px-8 py-4 text-sm font-semibold text-ink transition-colors hover:bg-brand-orange-light disabled:cursor-wait disabled:opacity-70"
+        className="inline-flex items-center justify-center gap-2 rounded-md bg-brand-orange px-8 py-4 text-sm font-semibold text-ink transition-colors hover:bg-brand-orange-light disabled:cursor-wait disabled:opacity-70"
       >
         {(pending || uploading > 0) && <Loader2 aria-hidden className="size-4 animate-spin" />}
         {uploading > 0 ? "Waiting for photos…" : pending ? "Saving…" : submitLabel}

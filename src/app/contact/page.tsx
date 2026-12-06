@@ -56,7 +56,7 @@ export default async function ContactPage() {
                 <a
                   href={c.href}
                   {...(c.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                  className="group flex h-full flex-col justify-between gap-10 rounded-[1.25rem] border border-white/10 bg-charcoal p-6 transition-colors hover:border-white/40"
+                  className="group flex h-full flex-col justify-between gap-10 rounded-lg border border-white/10 bg-charcoal p-6 transition-colors hover:border-white/40"
                 >
                   <div className="flex items-center justify-between">
                     <c.icon aria-hidden className="size-5 text-silver" />
@@ -103,11 +103,11 @@ export default async function ContactPage() {
               </dl>
               <p className="mt-6 flex flex-wrap gap-2 text-sm">
                 {contact.social.map((s) => (
-                  <a key={s.href} href={s.href} target="_blank" rel="noopener noreferrer" className="rounded-full border border-white/15 px-4 py-2 text-silver hover:border-white hover:text-white">
+                  <a key={s.href} href={s.href} target="_blank" rel="noopener noreferrer" className="rounded-md border border-white/15 px-4 py-2 text-silver hover:border-white hover:text-white">
                     {s.label}
                   </a>
                 ))}
-                <Link href="/book-appointment" className="rounded-full border border-white/15 px-4 py-2 text-silver hover:border-white hover:text-white">
+                <Link href="/book-appointment" className="rounded-md border border-white/15 px-4 py-2 text-silver hover:border-white hover:text-white">
                   Book an appointment
                 </Link>
               </p>
@@ -115,7 +115,7 @@ export default async function ContactPage() {
                 href={contact.mapsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group relative mt-8 block overflow-hidden rounded-[1.25rem] border border-white/10"
+                className="group relative mt-8 block overflow-hidden rounded-lg border border-white/10"
               >
                 {/* Stylised map placeholder: avoids loading third-party map embeds. */}
                 <div
@@ -129,10 +129,10 @@ export default async function ContactPage() {
                 />
                 <div className="absolute inset-0 grid place-items-center">
                   <span className="flex flex-col items-center gap-3">
-                    <span className="grid size-14 place-items-center rounded-full bg-white text-ink shadow-2xl transition-transform duration-500 group-hover:scale-110">
+                    <span className="grid size-14 place-items-center rounded-full bg-white text-ink">
                       <MapPin aria-hidden className="size-6" />
                     </span>
-                    <span className="rounded-full bg-ink/80 px-4 py-2 text-xs font-semibold backdrop-blur">
+                    <span className="rounded-md bg-ink/80 px-4 py-2 text-xs font-semibold backdrop-blur">
                       Kiambu Road · Ridgeways — open in Google Maps
                     </span>
                   </span>
@@ -140,7 +140,7 @@ export default async function ContactPage() {
               </a>
             </div>
 
-            <div className="rounded-[1.25rem] border border-white/10 bg-charcoal p-6 sm:p-10">
+            <div className="rounded-lg border border-white/10 bg-charcoal p-6 sm:p-10">
               <h2 className="font-display text-4xl">Leave a message</h2>
               <p className="mt-2 text-sm text-mist">We will use your details only to respond to your enquiry.</p>
               <EnquiryForm kind="contact" className="mt-8" subject="Website enquiry" fields={contactFields} submitLabel="Send message" />

@@ -121,7 +121,7 @@ export default async function PartnersPage() {
 
 function BenefitCard({ index, title, items }: { index: string; title: string; items: string[] }) {
   return (
-    <Reveal className="rounded-[1.5rem] border border-white/10 bg-charcoal p-8 sm:p-12">
+    <Reveal className="rounded-lg border border-white/10 bg-charcoal p-8 sm:p-12">
       <p className="font-display text-5xl text-mist">{index}</p>
       <h2 className="mt-6 font-display text-4xl leading-tight">{title}</h2>
       <ul className="mt-8 space-y-4">

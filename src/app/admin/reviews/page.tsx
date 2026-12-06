@@ -22,7 +22,7 @@ async function Content() {
       <p className="mb-6 max-w-2xl text-sm text-silver">Approve only reviews you believe are genuine. Approved reviews appear on the public Reviews page with the first name and last initial only.</p>
       <ul className="space-y-3">
         {all.map((r) => (
-          <li key={r.id} className="rounded-[1.25rem] border border-white/10 bg-charcoal p-5">
+          <li key={r.id} className="rounded-lg border border-white/10 bg-charcoal p-5">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div className="min-w-0">
                 <p className="font-semibold">
@@ -45,7 +45,7 @@ async function Content() {
                   <input type="hidden" name="id" value={r.id} />
                   <details>
                     <summary className="cursor-pointer list-none text-mist hover:text-white">Delete…</summary>
-                    <button className="mt-2 rounded-full border border-red-400/50 px-3 py-1.5 text-xs font-semibold text-red-200 hover:bg-red-500/10">Delete permanently</button>
+                    <button className="mt-2 rounded-md border border-red-400/50 px-3 py-1.5 text-xs font-semibold text-red-200 hover:bg-red-500/10">Delete permanently</button>
                   </details>
                 </form>
               </div>

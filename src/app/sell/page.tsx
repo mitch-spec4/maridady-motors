@@ -72,7 +72,7 @@ export default async function SellPage() {
             </div>
           </div>
           <aside className="space-y-6">
-            <div className="rounded-[1.25rem] border border-white/10 bg-charcoal p-6">
+            <div className="rounded-lg border border-white/10 bg-charcoal p-6">
               <h2 className="font-display text-3xl">Have ready</h2>
               <ul className="mt-5 space-y-3 text-sm text-silver">
                 {ready.map((r) => (
@@ -82,7 +82,7 @@ export default async function SellPage() {
                 ))}
               </ul>
             </div>
-            <div className="rounded-[1.25rem] border border-white/10 p-6">
+            <div className="rounded-lg border border-white/10 p-6">
               <h2 className="font-display text-3xl">Prefer to hand it over?</h2>
               <p className="mt-3 text-sm leading-relaxed text-silver">With Sale on Behalf, you send the details and the team presents the car to buyers for you.</p>
               <ButtonLink href="/sale-on-behalf" variant="outline" className="mt-5">

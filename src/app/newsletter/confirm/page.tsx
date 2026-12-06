@@ -46,7 +46,7 @@ async function Body({ searchParams }: { searchParams: PageProps<"/newsletter/con
       <form action={confirmAction} className="mt-8">
         <input type="hidden" name="e" value={email} />
         <input type="hidden" name="t" value={token} />
-        <button className="rounded-full bg-brand-orange px-8 py-4 text-sm font-semibold text-ink hover:bg-brand-orange-light">Yes, subscribe me</button>
+        <button className="rounded-md bg-brand-orange px-8 py-4 text-sm font-semibold text-ink hover:bg-brand-orange-light">Yes, subscribe me</button>
       </form>
     </>
   );

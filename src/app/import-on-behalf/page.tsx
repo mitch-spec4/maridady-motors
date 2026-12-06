@@ -60,7 +60,7 @@ export default async function ImportPage() {
       </section>
 
       <section className="container-luxe pt-16 sm:pt-24">
-        <Reveal className="overflow-hidden rounded-[1.5rem]">
+        <Reveal className="overflow-hidden rounded-lg">
           <Image
             src="/images/site/import-behalf.jpg"
             alt="Container ship carrying vehicles, from the Maridady Motors import on behalf page"

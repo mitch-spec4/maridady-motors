@@ -55,7 +55,7 @@ export default async function ArticlePage({ params }: PageProps<"/blog/[slug]">)
           </h1>
           <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-silver">{post.excerpt}</p>
         </div>
-        <div className="relative mt-14 aspect-[16/9] overflow-hidden rounded-[1.5rem] bg-carbon lg:aspect-[2/1]">
+        <div className="relative mt-14 aspect-[16/9] overflow-hidden rounded-lg bg-carbon lg:aspect-[2/1]">
           <Image src={post.image} alt="" fill priority sizes="100vw" style={{ objectPosition: post.focus }} className="object-cover" />
         </div>
       </header>

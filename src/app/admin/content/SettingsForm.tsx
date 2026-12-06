@@ -5,8 +5,8 @@ import { Loader2 } from "lucide-react";
 import type { SiteSettings } from "@/lib/contact";
 import { saveSettingsAction, type SettingsState } from "./actions";
 
-const field = "h-11 w-full rounded-xl border border-white/10 bg-ink px-3 text-sm text-white placeholder:text-mist focus:border-white/50 focus:outline-none aria-[invalid=true]:border-red-400";
-const card = "rounded-[1.25rem] border border-white/10 bg-charcoal p-6 sm:p-8";
+const field = "h-11 w-full rounded-md border border-white/10 bg-ink px-3 text-sm text-white placeholder:text-mist focus:border-white/50 focus:outline-none aria-[invalid=true]:border-red-400";
+const card = "rounded-lg border border-white/10 bg-charcoal p-6 sm:p-8";
 
 /** Pads a list with empty rows so staff can add entries without any extra buttons. */
 const rows = <T,>(list: T[], blank: T, extra: number, max: number) => [...list, ...Array.from({ length: extra }, () => blank)].slice(0, Math.max(max, list.length));
@@ -29,7 +29,7 @@ export function SettingsForm({ initial }: { initial: SiteSettings }) {
   return (
     <form action={action} className="max-w-4xl space-y-6" noValidate>
       {Object.keys(e).length > 0 && (
-        <p role="alert" className="rounded-xl border border-red-400/40 bg-red-500/10 px-4 py-3 text-sm text-red-200">
+        <p role="alert" className="rounded-md border border-red-400/40 bg-red-500/10 px-4 py-3 text-sm text-red-200">
           Nothing was saved yet. Please correct the highlighted fields.
         </p>
       )}
@@ -127,7 +127,7 @@ export function SettingsForm({ initial }: { initial: SiteSettings }) {
         </section>
       </Fragment>
 
-      <button disabled={pending} className="inline-flex items-center gap-2 rounded-full bg-brand-orange px-7 py-3.5 text-sm font-semibold text-ink hover:bg-brand-orange-light disabled:opacity-60">
+      <button disabled={pending} className="inline-flex items-center gap-2 rounded-md bg-brand-orange px-7 py-3.5 text-sm font-semibold text-ink hover:bg-brand-orange-light disabled:opacity-60">
         {pending && <Loader2 aria-hidden className="size-4 animate-spin" />} Save changes
       </button>
     </form>

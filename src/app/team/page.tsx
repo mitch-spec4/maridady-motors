@@ -39,7 +39,7 @@ export default async function TeamPage() {
 
       <section className="py-20 sm:py-28">
         <div className="container-luxe">
-          <Reveal className="grid gap-10 rounded-[1.5rem] border border-white/10 bg-charcoal p-8 sm:p-12 lg:grid-cols-[auto_1fr] lg:items-center">
+          <Reveal className="grid gap-10 rounded-lg border border-white/10 bg-charcoal p-8 sm:p-12 lg:grid-cols-[auto_1fr] lg:items-center">
             <Portrait m={founder} size="lg" />
             <div>
               <p className="eyebrow text-mist">{founder.role}</p>
@@ -50,7 +50,7 @@ export default async function TeamPage() {
 
           <ul className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {rest.map((m, i) => (
-              <Reveal as="li" key={m.id} delay={(i % 3) * 0.06} className="flex flex-col rounded-[1.25rem] border border-white/10 p-7">
+              <Reveal as="li" key={m.id} delay={(i % 3) * 0.06} className="flex flex-col rounded-lg border border-white/10 p-7">
                 <Portrait m={m} size="sm" />
                 <h3 className="mt-6 font-display text-3xl">{m.name}</h3>
                 <p className="mt-1 text-xs font-semibold uppercase tracking-[0.18em] text-mist">{m.role}</p>

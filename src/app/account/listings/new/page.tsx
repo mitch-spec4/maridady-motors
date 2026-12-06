@@ -43,7 +43,7 @@ async function Form() {
   return (
     <>
       {fee.active && (
-        <p className="mb-8 max-w-2xl rounded-xl border border-white/10 px-4 py-3 text-sm text-silver">
+        <p className="mb-8 max-w-2xl rounded-md border border-white/10 px-4 py-3 text-sm text-silver">
           {covered ? (
             <>Your plan ({user.plan!.name}) covers the listing fee, so this listing goes straight for review.</>
           ) : (

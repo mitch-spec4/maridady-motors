@@ -75,7 +75,7 @@ export default async function SalePage() {
           />
           <ul className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {benefits.map((b, i) => (
-              <Reveal as="li" key={b.title} delay={i * 0.06} className="rounded-[1.25rem] border border-white/10 bg-charcoal p-7">
+              <Reveal as="li" key={b.title} delay={i * 0.06} className="rounded-lg border border-white/10 bg-charcoal p-7">
                 <b.icon aria-hidden className="size-6 text-silver" strokeWidth={1.5} />
                 <h3 className="mt-8 font-display text-2xl">{b.title}</h3>
                 <p className="mt-3 text-sm leading-relaxed text-mist">{b.body}</p>

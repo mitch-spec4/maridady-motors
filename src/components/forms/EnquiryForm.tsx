@@ -154,17 +154,17 @@ export function EnquiryForm({ kind, subject, fields, submitLabel = "Submit enqui
   const sending = status.state === "sending";
 
   const inputBase = cn(
-    "w-full rounded-xl border px-4 text-sm transition-colors focus:outline-none",
+    "w-full rounded-md border px-4 text-sm transition-colors focus:outline-none",
     light
       ? "border-ink/15 bg-white text-ink placeholder:text-graphite/70 focus:border-ink"
       : "border-white/10 bg-ink text-white placeholder:text-mist focus:border-white/50",
   );
   const secondaryBtn = cn(
-    "inline-flex items-center justify-center gap-2 rounded-full border px-5 py-3 text-sm font-semibold transition-colors",
+    "inline-flex items-center justify-center gap-2 rounded-md border px-5 py-3 text-sm font-semibold transition-colors",
     light ? "border-ink/20 hover:border-ink" : "border-white/20 hover:border-white",
   );
   const primaryBtn = cn(
-    "inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-semibold transition-colors",
+    "inline-flex items-center justify-center gap-2 rounded-md px-5 py-3 text-sm font-semibold transition-colors",
     light ? "bg-ink text-white hover:bg-charcoal" : "bg-brand-orange text-ink hover:bg-brand-orange-light",
   );
 
@@ -178,7 +178,7 @@ export function EnquiryForm({ kind, subject, fields, submitLabel = "Submit enqui
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
             role="status"
-            className={cn("rounded-[1.25rem] border p-6 sm:p-8", light ? "border-ink/10 bg-paper text-ink" : "border-white/10 bg-ink")}
+            className={cn("rounded-lg border p-6 sm:p-8", light ? "border-ink/10 bg-paper text-ink" : "border-white/10 bg-ink")}
           >
             <CheckCircle2 aria-hidden className="size-8" />
             <h3 className="mt-5 font-display text-3xl">
@@ -240,7 +240,7 @@ export function EnquiryForm({ kind, subject, fields, submitLabel = "Submit enqui
             <p
               id={`${uid}-note`}
               className={cn(
-                "mb-6 flex items-start gap-2 rounded-xl border px-4 py-3 text-xs leading-relaxed",
+                "mb-6 flex items-start gap-2 rounded-md border px-4 py-3 text-xs leading-relaxed",
                 light ? "border-ink/10 bg-paper text-graphite" : "border-white/10 bg-white/[0.03] text-silver",
               )}
             >
@@ -267,12 +267,12 @@ export function EnquiryForm({ kind, subject, fields, submitLabel = "Submit enqui
             </p>
 
             {showSummary && errorCount > 0 && (
-              <div role="alert" className="mb-6 rounded-xl border border-red-400/40 bg-red-500/10 px-4 py-3 text-sm text-red-200">
+              <div role="alert" className="mb-6 rounded-md border border-red-400/40 bg-red-500/10 px-4 py-3 text-sm text-red-200">
                 {errorCount === 1 ? "One field needs attention." : `${errorCount} fields need attention.`}
               </div>
             )}
             {status.state === "error" && (
-              <div role="alert" className="mb-6 flex gap-3 rounded-xl border border-red-400/40 bg-red-500/10 px-4 py-3 text-sm text-red-200">
+              <div role="alert" className="mb-6 flex gap-3 rounded-md border border-red-400/40 bg-red-500/10 px-4 py-3 text-sm text-red-200">
                 <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
                 <span>
                   {status.message} You can also contact Maridady Motors on{" "}
@@ -396,7 +396,7 @@ export function EnquiryForm({ kind, subject, fields, submitLabel = "Submit enqui
               type="submit"
               disabled={sending || uploading > 0}
               className={cn(
-                "mt-8 inline-flex w-full items-center justify-center gap-2 rounded-full px-7 py-4 text-sm font-semibold transition-colors disabled:cursor-wait disabled:opacity-70 sm:w-auto",
+                "mt-8 inline-flex w-full items-center justify-center gap-2 rounded-md px-7 py-4 text-sm font-semibold transition-colors disabled:cursor-wait disabled:opacity-70 sm:w-auto",
                 light ? "bg-ink text-white hover:bg-charcoal" : "bg-brand-orange text-ink hover:bg-brand-orange-light",
               )}
             >

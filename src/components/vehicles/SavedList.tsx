@@ -25,7 +25,7 @@ export function SavedList({ cards }: { cards: VehicleCardData[] }) {
 
   if (mine.length === 0) {
     return (
-      <div className="mt-14 rounded-[1.5rem] border border-dashed border-white/15 px-6 py-20 text-center">
+      <div className="mt-14 rounded-lg border border-dashed border-white/15 px-6 py-20 text-center">
         <Heart aria-hidden className="mx-auto size-8 text-mist" strokeWidth={1.5} />
         <p className="mt-6 font-display text-4xl">Nothing saved yet</p>
         <p className="mx-auto mt-3 max-w-md text-silver">
@@ -46,7 +46,7 @@ export function SavedList({ cards }: { cards: VehicleCardData[] }) {
         <button
           type="button"
           onClick={() => openEnquiry({ message, heading: `Enquire about ${mine.length} saved ${mine.length === 1 ? "vehicle" : "vehicles"}` })}
-          className="inline-flex items-center gap-2 rounded-full bg-brand-orange px-6 py-3.5 text-sm font-semibold text-ink hover:bg-brand-orange-light"
+          className="inline-flex items-center gap-2 rounded-md bg-brand-orange px-6 py-3.5 text-sm font-semibold text-ink hover:bg-brand-orange-light"
         >
           <MessageSquareText aria-hidden className="size-4" /> Enquire about {mine.length === 1 ? "this vehicle" : `these ${mine.length}`}
         </button>
@@ -54,7 +54,7 @@ export function SavedList({ cards }: { cards: VehicleCardData[] }) {
           href={whatsappLink(contact, `Hello Maridady Motors,\n${message}`)}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-2 rounded-full border border-white/20 px-6 py-3.5 text-sm font-semibold hover:border-white"
+          className="inline-flex items-center gap-2 rounded-md border border-white/20 px-6 py-3.5 text-sm font-semibold hover:border-white"
         >
           <WhatsAppIcon className="size-4" /> Send list on WhatsApp
         </a>

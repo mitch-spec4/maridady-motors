@@ -32,7 +32,7 @@ export function CardMedia({ src, src2, alt, sizes, priority }: Props) {
         fill
         priority={priority}
         sizes={sizes}
-        className="object-cover transition-transform duration-[1.2s] ease-luxe group-hover:scale-[1.04]"
+        className="object-cover"
       />
       {src2 && armed && (
         <Image
@@ -41,7 +41,7 @@ export function CardMedia({ src, src2, alt, sizes, priority }: Props) {
           aria-hidden
           fill
           sizes={sizes}
-          className="object-cover opacity-0 transition-[opacity,transform] duration-700 ease-luxe group-hover:scale-[1.04] group-hover:opacity-100"
+          className="object-cover opacity-0 transition-opacity duration-300 group-hover:opacity-100"
         />
       )}
     </div>

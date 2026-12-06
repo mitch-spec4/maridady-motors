@@ -81,7 +81,7 @@ export function Header() {
     <header
       onFocusCapture={() => setHidden(false)}
       className={cn(
-        "fixed inset-x-0 top-0 z-50 transition-transform duration-500 ease-luxe",
+        "fixed inset-x-0 top-0 z-50 transition-transform duration-300",
         hidden && !menuOpen && "-translate-y-full",
       )}
     >
@@ -89,7 +89,7 @@ export function Header() {
       {!launched && (
         <div
           className={cn(
-            "overflow-hidden border-b border-white/5 bg-ink text-center text-[0.6875rem] tracking-wide text-mist transition-all duration-500 ease-luxe",
+            "overflow-hidden border-b border-white/5 bg-ink text-center text-[0.6875rem] tracking-wide text-mist transition-all duration-300",
             solid ? "max-h-0 opacity-0" : "max-h-12 opacity-100",
           )}
         >
@@ -101,7 +101,7 @@ export function Header() {
 
       <div
         className={cn(
-          "transition-colors duration-500 ease-luxe",
+          "transition-colors duration-300",
           solid ? "border-b border-white/10 bg-ink/90 backdrop-blur-xl" : "bg-transparent",
         )}
       >
@@ -142,7 +142,7 @@ export function Header() {
           <div className="flex shrink-0 items-center gap-2">
             <a
               href={telHref(contact.phone)}
-              className="hidden shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-3 py-2 text-[0.8125rem] font-medium text-silver transition-colors hover:text-white 2xl:flex"
+              className="hidden shrink-0 items-center gap-2 whitespace-nowrap rounded-md px-3 py-2 text-[0.8125rem] font-medium text-silver transition-colors hover:text-white 2xl:flex"
             >
               <Phone aria-hidden className="size-3.5" />
               {contact.phone}
@@ -152,7 +152,7 @@ export function Header() {
               onClick={openSearch}
               aria-label="Search vehicles, articles and pages"
               aria-keyshortcuts="/ Control+K Meta+K"
-              className="hidden size-11 place-items-center rounded-full border border-white/15 text-silver transition-colors hover:border-white/40 hover:text-white sm:grid"
+              className="hidden size-11 place-items-center rounded-md text-silver transition-colors hover:bg-white/5 hover:text-white sm:grid"
             >
               <Search aria-hidden className="size-4" />
             </button>
@@ -162,14 +162,14 @@ export function Header() {
             <Link
               href="/account"
               aria-current={isActive(pathname, "/account") ? "page" : undefined}
-              className="flex h-11 items-center whitespace-nowrap rounded-full px-2 text-[0.8125rem] font-medium text-silver transition-colors hover:text-white sm:px-3"
+              className="flex h-11 items-center whitespace-nowrap rounded-md px-2 text-[0.8125rem] font-medium text-silver transition-colors hover:text-white sm:px-3"
             >
               {accountLabel}
             </Link>
             {!member && (
               <Link
                 href="/account?tab=register"
-                className="hidden h-11 items-center whitespace-nowrap rounded-full border border-brand-green px-4 text-[0.8125rem] font-semibold text-white transition-colors hover:bg-brand-green hover:text-ink md:flex"
+                className="hidden h-11 items-center whitespace-nowrap rounded-md border border-white/20 px-4 text-[0.8125rem] font-semibold text-white transition-colors hover:border-white hover:bg-white hover:text-ink md:flex"
               >
                 Sign up
               </Link>
@@ -177,7 +177,7 @@ export function Header() {
             <button
               type="button"
               onClick={() => openEnquiry()}
-              className="flex h-11 items-center gap-2 whitespace-nowrap rounded-full bg-brand-orange px-4 text-[0.8125rem] font-semibold text-ink transition-colors hover:bg-brand-orange-light sm:px-5"
+              className="flex h-11 items-center gap-2 whitespace-nowrap rounded-md bg-brand-orange px-4 text-[0.8125rem] font-semibold text-ink transition-colors hover:bg-brand-orange-light sm:px-5"
             >
               <MessageSquareText aria-hidden className="hidden size-4 sm:block" />
               Enquire
@@ -188,7 +188,7 @@ export function Header() {
               aria-expanded={menuOpen}
               aria-controls="mobile-menu"
               aria-label={menuOpen ? "Close menu" : "Open menu"}
-              className="grid size-11 place-items-center rounded-full border border-white/15 text-white transition-colors hover:border-white min-[1320px]:hidden"
+              className="grid size-11 place-items-center rounded-md text-white transition-colors hover:bg-white/5 min-[1320px]:hidden"
             >
               {menuOpen ? <X aria-hidden className="size-5" /> : <Menu aria-hidden className="size-5" />}
             </button>
@@ -213,21 +213,21 @@ export function Header() {
                   setMenuOpen(false);
                   openSearch();
                 }}
-                className="mb-4 flex h-14 items-center gap-3 rounded-full border border-white/15 px-5 text-left text-silver"
+                className="mb-4 flex h-14 items-center gap-3 rounded-md border border-white/15 px-5 text-left text-silver"
               >
                 <Search aria-hidden className="size-5" /> Search vehicles, articles…
               </button>
               <div className={cn("mb-6 grid gap-3", !member && "grid-cols-2")}>
                 <Link
                   href="/account"
-                  className="flex items-center justify-center rounded-full border border-white/25 px-5 py-3.5 text-sm font-semibold"
+                  className="flex items-center justify-center rounded-md border border-white/20 px-5 py-3.5 text-sm font-semibold"
                 >
                   {accountLabel}
                 </Link>
                 {!member && (
                   <Link
                     href="/account?tab=register"
-                    className="flex items-center justify-center rounded-full border border-brand-green px-5 py-3.5 text-sm font-semibold"
+                    className="flex items-center justify-center rounded-md border border-white/20 px-5 py-3.5 text-sm font-semibold"
                   >
                     Sign up
                   </Link>
@@ -262,14 +262,14 @@ export function Header() {
               <div className="mt-auto grid gap-3 pt-10 sm:grid-cols-2">
                 <a
                   href={telHref(contact.phone)}
-                  className="flex items-center justify-center gap-2 rounded-full border border-white/20 px-5 py-3.5 text-sm font-semibold"
+                  className="flex items-center justify-center gap-2 rounded-md border border-white/20 px-5 py-3.5 text-sm font-semibold"
                 >
                   <Phone aria-hidden className="size-4" /> Call {contact.phone}
                 </a>
                 <button
                   type="button"
                   onClick={enquire}
-                  className="flex items-center justify-center gap-2 rounded-full bg-brand-orange px-5 py-3.5 text-sm font-semibold text-ink"
+                  className="flex items-center justify-center gap-2 rounded-md bg-brand-orange px-5 py-3.5 text-sm font-semibold text-ink"
                 >
                   <MessageSquareText aria-hidden className="size-4" /> Enquire
                 </button>
@@ -317,12 +317,12 @@ function NavMenu({ label, items, pathname }: { label: string; items: NavItem[]; 
         aria-controls={id}
         onClick={() => setOpen((o) => !o)}
         className={cn(
-          "flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-2 text-[0.8125rem] font-medium transition-colors",
+          "flex items-center gap-1.5 whitespace-nowrap rounded-md px-3 py-2 text-[0.8125rem] font-medium transition-colors",
           active || open ? "text-white" : "text-silver hover:text-white",
         )}
       >
         {label}
-        <ChevronDown aria-hidden className={cn("size-3.5 transition-transform duration-300", open && "rotate-180")} />
+        <ChevronDown aria-hidden className={cn("size-3.5 transition-transform", open && "rotate-180")} />
       </button>
       <AnimatePresence>
         {open && (
@@ -332,12 +332,12 @@ function NavMenu({ label, items, pathname }: { label: string; items: NavItem[]; 
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 8 }}
             transition={{ duration: 0.3 }}
-            className="absolute left-1/2 top-full mt-3 w-80 -translate-x-1/2 rounded-2xl border border-white/10 bg-charcoal/95 p-2 shadow-2xl shadow-black/50 backdrop-blur-xl"
+            className="absolute left-1/2 top-full mt-3 w-80 -translate-x-1/2 rounded-lg border border-white/10 bg-charcoal/95 p-2 shadow-2xl shadow-black/50 backdrop-blur-xl"
           >
             <ul>
               {items.map((d) => (
                 <li key={d.href}>
-                  <Link href={d.href} className="block rounded-xl px-4 py-3 transition-colors hover:bg-white/5">
+                  <Link href={d.href} className="block rounded-md px-4 py-3 transition-colors hover:bg-white/5">
                     <span className="block text-sm font-semibold text-white">{d.label}</span>
                     <span className="mt-0.5 block text-xs text-mist">{d.description}</span>
                   </Link>
@@ -357,7 +357,7 @@ function NavLink({ href, active, children }: { href: string; active: boolean; ch
       href={href}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "relative whitespace-nowrap rounded-full px-3 py-2 text-[0.8125rem] font-medium transition-colors",
+        "relative whitespace-nowrap rounded-md px-3 py-2 text-[0.8125rem] font-medium transition-colors",
         active ? "text-white" : "text-silver hover:text-white",
       )}
     >

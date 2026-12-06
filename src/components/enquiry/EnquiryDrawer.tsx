@@ -50,22 +50,22 @@ export function EnquiryDrawer({ open, opts, onClose }: Props) {
                 </h2>
                 {title && <p className="mt-2 text-sm text-silver">{title}</p>}
               </div>
-              <button type="button" onClick={onClose} aria-label="Close" className="grid size-11 shrink-0 place-items-center rounded-full border border-white/15 text-white hover:border-white">
+              <button type="button" onClick={onClose} aria-label="Close" className="grid size-11 shrink-0 place-items-center rounded-md border border-white/15 text-white hover:border-white">
                 <X aria-hidden className="size-5" />
               </button>
             </div>
 
             <div className="overflow-y-auto overscroll-contain p-6">
               <div className="grid grid-cols-2 gap-3">
-                <a href={whatsappLink(contact, waText)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 rounded-full bg-brand-orange px-4 py-3.5 text-sm font-semibold text-ink hover:bg-brand-orange-light">
+                <a href={whatsappLink(contact, waText)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 rounded-md bg-brand-orange px-4 py-3.5 text-sm font-semibold text-ink hover:bg-brand-orange-light">
                   <WhatsAppIcon className="size-4" /> WhatsApp
                 </a>
-                <a href={telHref(contact.phone)} className="inline-flex items-center justify-center gap-2 rounded-full border border-white/20 px-4 py-3.5 text-sm font-semibold hover:border-white">
+                <a href={telHref(contact.phone)} className="inline-flex items-center justify-center gap-2 rounded-md border border-white/20 px-4 py-3.5 text-sm font-semibold hover:border-white">
                   <Phone aria-hidden className="size-4" /> Call now
                 </a>
               </div>
 
-              <div role="tablist" aria-label="Contact options" className="mt-8 grid grid-cols-2 rounded-full border border-white/15 p-1">
+              <div role="tablist" aria-label="Contact options" className="mt-8 grid grid-cols-2 rounded-md border border-white/15 p-1">
                 {(
                   [
                     ["enquire", "Send a message"],
@@ -79,7 +79,7 @@ export function EnquiryDrawer({ open, opts, onClose }: Props) {
                     aria-selected={tab === key}
                     aria-controls={`enquiry-panel-${key}`}
                     onClick={() => setTab(key)}
-                    className={cn("rounded-full py-2.5 text-sm font-semibold transition-colors", tab === key ? "bg-white text-ink" : "text-silver hover:text-white")}
+                    className={cn("rounded-md py-2.5 text-sm font-semibold transition-colors", tab === key ? "bg-white text-ink" : "text-silver hover:text-white")}
                   >
                     {label}
                   </button>

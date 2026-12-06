@@ -145,6 +145,7 @@ export async function deleteListingAction(fd: FormData) {
 export async function deleteAccountAction(_prev: AuthState, fd: FormData): Promise<AuthState> {
   const user = await currentUser();
   if (!user) redirect("/account");
+  if (!rateLimit(`delete-account:${user.id}`, 5, 15 * 60 * 1000).ok) return { error: "Too many attempts. Please wait a few minutes and try again." };
   if (!(await verifyPassword(str(fd, "password"), user.passwordHash))) return { error: "That password is not correct." };
   await eraseUserAndData(user.id);
   await endUserSession();

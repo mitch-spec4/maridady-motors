@@ -7,7 +7,7 @@ import { categories } from "@/data/posts";
 import { resizeImage, uploadPhoto } from "@/lib/resizeImage";
 import { savePostAction, type PostState } from "./actions";
 
-const field = "w-full rounded-xl border border-white/10 bg-ink px-4 text-sm text-white placeholder:text-mist focus:border-white/50 focus:outline-none aria-[invalid=true]:border-red-400";
+const field = "w-full rounded-md border border-white/10 bg-ink px-4 text-sm text-white placeholder:text-mist focus:border-white/50 focus:outline-none aria-[invalid=true]:border-red-400";
 
 type Initial = { title: string; excerpt: string; category: string; date: string; body: string; image: string; status: string };
 
@@ -41,7 +41,7 @@ export function PostForm({ slug, initial }: { slug: string | null; initial: Init
   return (
     <form action={action} className="max-w-3xl space-y-6">
       {state.message && (
-        <p role="alert" className="rounded-xl border border-red-400/40 bg-red-500/10 px-4 py-3 text-sm text-red-200">
+        <p role="alert" className="rounded-md border border-red-400/40 bg-red-500/10 px-4 py-3 text-sm text-red-200">
           {state.message}
         </p>
       )}
@@ -92,11 +92,11 @@ export function PostForm({ slug, initial }: { slug: string | null; initial: Init
         <input type="hidden" name="image" value={image} />
         <div className="flex flex-wrap items-center gap-4">
           {image && (
-            <div className="relative aspect-[16/9] w-48 overflow-hidden rounded-xl bg-carbon">
+            <div className="relative aspect-[16/9] w-48 overflow-hidden rounded-md bg-carbon">
               <Image src={image} alt="" fill sizes="192px" className="object-cover" />
             </div>
           )}
-          <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-white/20 px-5 py-2.5 text-sm font-semibold hover:border-white">
+          <label className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-white/20 px-5 py-2.5 text-sm font-semibold hover:border-white">
             {busy ? <Loader2 aria-hidden className="size-4 animate-spin" /> : <ImagePlus aria-hidden className="size-4" />}
             {image ? "Replace photo" : "Upload photo"}
             <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(ev) => void onFile(ev.target.files?.[0])} />
@@ -105,7 +105,7 @@ export function PostForm({ slug, initial }: { slug: string | null; initial: Init
         {(uploadError || e.image) && <p className="mt-2 text-xs text-red-300">{uploadError || e.image}</p>}
       </div>
 
-      <button disabled={pending || busy} className="inline-flex items-center gap-2 rounded-full bg-brand-orange px-7 py-3.5 text-sm font-semibold text-ink hover:bg-brand-orange-light disabled:opacity-60">
+      <button disabled={pending || busy} className="inline-flex items-center gap-2 rounded-md bg-brand-orange px-7 py-3.5 text-sm font-semibold text-ink hover:bg-brand-orange-light disabled:opacity-60">
         {pending && <Loader2 aria-hidden className="size-4 animate-spin" />} Save article
       </button>
     </form>

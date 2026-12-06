@@ -43,11 +43,11 @@ export async function RequestLayout({ eyebrow, title, intro, image, imageAlt, cr
                 href={whatsappLink(contact, whatsapp)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-full border border-ink/15 px-5 py-3 font-semibold hover:border-ink"
+                className="inline-flex items-center gap-2 rounded-md border border-ink/15 px-5 py-3 font-semibold hover:border-ink"
               >
                 <WhatsAppIcon className="size-4" /> WhatsApp instead
               </a>
-              <a href={telHref(contact.phone)} className="inline-flex items-center rounded-full border border-ink/15 px-5 py-3 font-semibold hover:border-ink">
+              <a href={telHref(contact.phone)} className="inline-flex items-center rounded-md border border-ink/15 px-5 py-3 font-semibold hover:border-ink">
                 Call {contact.phone}
               </a>
             </div>
