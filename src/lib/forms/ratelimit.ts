@@ -26,8 +26,7 @@ export function rateLimit(key: string, limit: number, windowMs: number) {
   return { ok: true as const, retryAfter: 0 };
 }
 
-/** Vercel sets x-vercel-forwarded-for itself, so it cannot be spoofed by the visitor; the others are fallbacks. */
+/** On Vercel, x-forwarded-for is overwritten by the platform (visitors cannot spoof it); x-real-ip is a fallback. */
 export function clientIp(headers: Headers) {
-  const first = (h: string) => headers.get(h)?.split(",")[0]?.trim();
-  return first("x-vercel-forwarded-for") || first("x-forwarded-for") || headers.get("x-real-ip") || "unknown";
+  return headers.get("x-forwarded-for")?.split(",")[0]?.trim() || headers.get("x-real-ip") || "unknown";
 }
