@@ -4,8 +4,8 @@ import { useActionState } from "react";
 import { Loader2 } from "lucide-react";
 import { changePasswordAction, updateProfileAction, type ProfileState } from "./profile";
 
-const input = "h-11 w-full rounded-xl border border-white/10 bg-ink px-3 text-sm text-white focus:border-white/50 focus:outline-none aria-[invalid=true]:border-red-400";
-const button = "inline-flex items-center gap-2 rounded-full bg-brand-orange px-5 py-2.5 text-sm font-semibold text-ink hover:bg-brand-orange-light disabled:opacity-60";
+const input = "h-11 w-full rounded-md border border-white/10 bg-ink px-3 text-sm text-white focus:border-white/50 focus:outline-none aria-[invalid=true]:border-red-400";
+const button = "inline-flex items-center gap-2 rounded-md bg-brand-orange px-5 py-2.5 text-sm font-semibold text-ink hover:bg-brand-orange-light disabled:opacity-60";
 
 function Result({ state }: { state: ProfileState }) {
   if (state.error)

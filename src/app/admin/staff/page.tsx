@@ -22,16 +22,16 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/staff
       {typeof sp.saved === "string" && <Banner>{sp.saved}</Banner>}
       {typeof sp.error === "string" && <Banner tone="bad">{sp.error}</Banner>}
 
-      <div className="mb-10 grid gap-3 text-sm text-silver sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mb-10 grid gap-3 text-sm text-silver sm:grid-cols-2 lg:grid-cols-5">
         {roleKeys.map((r) => (
-          <p key={r} className="rounded-xl border border-white/10 p-4">
+          <p key={r} className="rounded-md border border-white/10 p-4">
             <strong className="block text-white">{roles[r].label}</strong>
             Can open: {roles[r].perms.join(", ")}
           </p>
         ))}
       </div>
 
-      <form action={createStaffAction} className="grid gap-3 rounded-[1.25rem] border border-white/10 bg-charcoal p-5 sm:grid-cols-2 lg:grid-cols-5">
+      <form action={createStaffAction} className="grid gap-3 rounded-lg border border-white/10 bg-charcoal p-5 sm:grid-cols-2 lg:grid-cols-5">
         <input name="name" required placeholder="Full name" aria-label="Full name" className={fieldClass} />
         <input name="email" type="email" required placeholder="Email" aria-label="Email" autoComplete="off" className={fieldClass} />
         <select name="role" aria-label="Role" className={fieldClass} defaultValue="sales">
@@ -52,7 +52,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/staff
       ) : (
         <ul className="mt-8 space-y-3">
           {staff.map((s) => (
-            <li key={s.id} className="rounded-[1.25rem] border border-white/10 bg-charcoal p-5">
+            <li key={s.id} className="rounded-lg border border-white/10 bg-charcoal p-5">
               <form action={updateStaffAction} className="flex flex-wrap items-end gap-3">
                 <input type="hidden" name="id" value={s.id} />
                 <div className="mr-auto min-w-48">
@@ -77,7 +77,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/staff
                 <input type="hidden" name="id" value={s.id} />
                 <details>
                   <summary className="cursor-pointer list-none text-xs text-mist hover:text-white">Delete…</summary>
-                  <button className="mt-2 rounded-full border border-red-400/50 px-3 py-1.5 text-xs font-semibold text-red-200 hover:bg-red-500/10">Delete this account</button>
+                  <button className="mt-2 rounded-md border border-red-400/50 px-3 py-1.5 text-xs font-semibold text-red-200 hover:bg-red-500/10">Delete this account</button>
                 </details>
               </form>
             </li>

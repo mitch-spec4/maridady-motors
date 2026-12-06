@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { scenes } from "@/data/vehicles";
-import { business } from "@/lib/site";
+
 import { PageHero } from "@/components/ui/PageHero";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { ButtonLink } from "@/components/ui/Button";
 import { Reveal } from "@/components/ui/Reveal";
+import { getContact } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "About Us",
@@ -33,7 +34,8 @@ const photos = [
   { src: "/images/site/award-6.jpg", alt: "Diaspora award for professional excellence in imports and car dealership" },
 ];
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const contact = await getContact();
   return (
     <>
       <PageHero
@@ -79,7 +81,7 @@ export default function AboutPage() {
                     width={228}
                     height={228}
                     sizes="(min-width: 640px) 228px, 45vw"
-                    className="aspect-square w-full rounded-2xl object-cover"
+                    className="aspect-square w-full rounded-lg object-cover"
                   />
                 </li>
               ))}
@@ -90,27 +92,27 @@ export default function AboutPage() {
 
       <section className="border-y hairline bg-charcoal py-24 sm:py-32">
         <div className="container-luxe grid gap-6 lg:grid-cols-3">
-          <Reveal className="rounded-[1.5rem] border border-white/10 bg-ink p-8 sm:p-10">
+          <Reveal className="rounded-lg border border-white/10 bg-ink p-8 sm:p-10">
             <p className="eyebrow text-mist">What we do</p>
             <p className="mt-6 font-display text-3xl leading-snug">
               We sell and import quality cars, and help you finance, insure and drive them.
             </p>
             <ul className="mt-8 flex flex-wrap gap-2">
               {services.map((s) => (
-                <li key={s} className="rounded-full border border-white/15 px-3.5 py-1.5 text-xs font-semibold text-silver">
+                <li key={s} className="rounded-md border border-white/15 px-3.5 py-1.5 text-xs font-semibold text-silver">
                   {s}
                 </li>
               ))}
             </ul>
           </Reveal>
-          <Reveal delay={0.08} className="rounded-[1.5rem] border border-white/10 bg-ink p-8 sm:p-10">
+          <Reveal delay={0.08} className="rounded-lg border border-white/10 bg-ink p-8 sm:p-10">
             <p className="eyebrow text-mist">Our mission</p>
             <p className="mt-6 font-display text-3xl leading-snug">
               To deliver high quality cars and auto solutions at the lowest prices possible, while creating a win-for-all
               business that improves people&apos;s lives.
             </p>
           </Reveal>
-          <Reveal delay={0.16} className="rounded-[1.5rem] border border-white/10 bg-ink p-8 sm:p-10">
+          <Reveal delay={0.16} className="rounded-lg border border-white/10 bg-ink p-8 sm:p-10">
             <p className="eyebrow text-mist">Our vision</p>
             <p className="mt-6 font-display text-3xl leading-snug">
               To be the most trusted car dealer in Kenya.
@@ -125,7 +127,7 @@ export default function AboutPage() {
             eyebrow="Our values"
             title="What we stand for"
           />
-          <ul className="mt-14 grid gap-px overflow-hidden rounded-[1.25rem] border border-white/10 bg-white/10 sm:grid-cols-2 lg:grid-cols-4">
+          <ul className="mt-14 grid gap-px overflow-hidden rounded-lg border border-white/10 bg-white/10 sm:grid-cols-2 lg:grid-cols-4">
             {values.map((v, i) => (
               <Reveal as="li" key={v.title} delay={i * 0.06} className="bg-ink p-8">
                 <p className="font-display text-5xl text-mist">{String(i + 1).padStart(2, "0")}</p>
@@ -139,7 +141,7 @@ export default function AboutPage() {
 
       <section className="border-t hairline py-24 text-center sm:py-28">
         <div className="container-luxe">
-          <SectionHeading align="center" eyebrow="Get in touch" title="Visit us in Ridgeways" intro={business.addressShort} />
+          <SectionHeading align="center" eyebrow="Get in touch" title="Visit us in Ridgeways" intro={contact.addressShort} />
           <div className="mt-10 flex flex-wrap justify-center gap-3">
             <ButtonLink href="/contact">Contact us</ButtonLink>
             <ButtonLink href="/vehicles" variant="outline">

@@ -3,10 +3,11 @@ import { Suspense } from "react";
 import { accountsEnabled, currentUser } from "@/lib/accounts/session";
 import { Notice } from "@/components/ui/Notice";
 import { TrackForm } from "./TrackForm";
+import { isLaunched } from "@/lib/forms/config";
 
 export const metadata: Metadata = {
   title: "Track a request",
-  description: "Follow an import, sale or vehicle request made on this concept site.",
+  description: "Follow an import, sale or vehicle request you sent us.",
   robots: { index: false, follow: false },
 };
 
@@ -17,9 +18,11 @@ export default function TrackPage({ searchParams }: PageProps<"/track">) {
         <p className="eyebrow text-mist">Requests</p>
         <h1 className="mt-3 font-display text-5xl sm:text-6xl">Track a request</h1>
         <p className="mt-4 text-silver">Enter the reference you were given when you sent the form, and the email address you used.</p>
-        <Notice className="mt-6" title="This concept site only">
-          Requests are tracked here, on this independent site. They are not in Maridady Motors&apos; own systems unless the site owner has switched on live delivery.
-        </Notice>
+        {!isLaunched() && (
+          <Notice className="mt-6" title="This concept site only">
+            Requests are tracked here, on this independent site. They are not in Maridady Motors&apos; own systems unless the site owner has switched on live delivery.
+          </Notice>
+        )}
         <div className="mt-10">
           <Suspense fallback={<p className="text-sm text-mist">Loading…</p>}>
             <Content searchParams={searchParams} />

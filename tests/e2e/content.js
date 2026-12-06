@@ -29,12 +29,35 @@ const text = async (url) => (await fetch(base + url)).text();
   await O.p.goto(base + '/admin/stock', { waitUntil: 'networkidle' });
   if (await O.p.getByRole('button', { name: /^Import \d+ listings/ }).count()) { await O.p.getByRole('button', { name: /^Import \d+ listings/ }).click(); await O.p.getByText('The listing snapshot was imported').waitFor(); }
   await O.p.goto(base + '/admin/staff', { waitUntil: 'networkidle' });
-  for (const [name, email, role] of [['Cora Content', 'cora@test.local', 'content'], ['Sam Sales', 'sam@test.local', 'sales']]) {
+  for (const [name, email, role] of [['Cora Content', 'cora@test.local', 'content'], ['Sam Sales', 'sam@test.local', 'sales'], ['Lia Listings', 'lia@test.local', 'listings']]) {
     const f = O.p.locator('form', { has: O.p.locator('input[placeholder^="Initial"]') });
     await f.locator('input[name=name]').fill(name); await f.locator('input[name=email]').fill(email);
     await f.locator('select[name=role]').selectOption(role); await f.locator('input[name=password]').fill('staff-pass-12345');
     await f.getByRole('button', { name: 'Add staff member' }).click(); await O.p.getByText(`Added ${name}.`).waitFor();
   }
+
+  // ---------- listings-only staff ----------
+  await step('listings role', async () => {
+    const L = await mk(); L.p.on('pageerror', (e) => errs.push('listings: ' + e.message));
+    await signIn(L, 'lia@test.local', 'staff-pass-12345');
+    await L.p.waitForURL(/\/admin\/stock/);
+    const nav = await L.p.locator('nav[aria-label=Admin]').innerText();
+    check('listings role lands on Stock and sees nothing else', /Stock/.test(nav) && !/Leads|Members|Payments|Staff|Blog|Reports/.test(nav), nav.replace(/\n/g, ' | '));
+    for (const u of ['/admin/payments', '/admin/staff', '/admin/users']) {
+      await L.p.goto(base + u, { waitUntil: 'networkidle' });
+      check(`listings role cannot open ${u}`, !L.p.url().endsWith(u), L.p.url());
+    }
+    await L.p.goto(base + '/admin/stock/new', { waitUntil: 'networkidle' });
+    const f = L.p.locator('main form').first();
+    await f.locator('#f-make').fill('Toyota'); await f.locator('#f-model').fill('Prado StaffTest'); await f.locator('#f-year').fill('2019'); await f.locator('#f-price').fill('6450000');
+    for (const [n, v] of [['transmission', 'Automatic'], ['fuel', 'Diesel'], ['body', 'SUV'], ['condition', 'Foreign used']]) await f.locator(`#f-${n}`).selectOption(v);
+    await f.locator('input[type=file]').setInputFiles([path.join(IMG, 'p0.jpg'), path.join(IMG, 'p1.jpg')]);
+    await L.p.waitForFunction(() => JSON.parse(document.querySelector('input[name=images]').value).length === 2, null, { timeout: 30000 });
+    await f.getByRole('button', { name: 'Save vehicle' }).click();
+    await L.p.waitForURL(/\/admin\/stock\?saved=1/);
+    check('listings staff can add a vehicle and it goes live', (await text('/vehicles')).includes('Prado StaffTest'));
+    await L.c.close();
+  });
 
   // ---------- blog CMS ----------
   const C = await mk(); C.p.on('pageerror', (e) => errs.push('content: ' + e.message));
@@ -135,7 +158,7 @@ const text = async (url) => (await fetch(base + url)).text();
   await step('reports', async () => {
     await O.p.goto(base + '/admin/reports', { waitUntil: 'networkidle' });
     const t = await O.p.locator('main').innerText();
-    check('owner report shows leads, stock, members and payments sections', /Leads/.test(t) && /Stock/.test(t) && /Members & audience/i.test(t) && /Payments/.test(t) && /Live \(available \+ reserved\)\s*39/.test(t));
+    check('owner report shows leads, stock, members and payments sections', /Leads/.test(t) && /Stock/.test(t) && /Members & audience/i.test(t) && /Payments/.test(t) && /Live \(available \+ reserved\)\s*40/.test(t));
     const csv = await O.c.request.get(base + '/admin/users/export');
     check('members CSV export works for the owner', csv.status() === 200 && (await csv.text()).startsWith('﻿"Name"'));
     const S = await mk(); await signIn(S, 'sam@test.local', 'staff-pass-12345');
@@ -144,12 +167,104 @@ const text = async (url) => (await fetch(base + url)).text();
     check('sales role sees reports without the payments card', /Leads/.test(st) && !/Live revenue/.test(st));
   });
 
+  // ---------- site content: contact details, figures, team, new owners, testimonials ----------
+  await step('site content', async () => {
+    const P = C.p;
+    const nav = await P.locator('nav[aria-label=Admin]').innerText();
+    check('content role sees Site content', /Site content/.test(nav));
+    const settingsFile = path.join(DATA, 'content', 'settings.json');
+    await P.goto(base + '/admin/content', { waitUntil: 'networkidle' });
+    await P.locator('input[name=phone]').fill('0711 222 333');
+    await P.locator('input[name=whatsapp]').fill('0722 444 555');
+    await P.locator('input[name=figValue]').first().fill('6,000+');
+    await P.locator('input[name=rate]').fill('12');
+    await P.getByRole('button', { name: 'Save changes' }).click();
+    await P.getByText('Saved. The website now shows these details.').waitFor();
+    const home = await text('/');
+    check('new phone shows on the homepage (header, footer, call links)', home.includes('0711 222 333') && home.includes('tel:+254711222333') && !home.includes('tel:+254709888777'));
+    check('new WhatsApp number is used for WhatsApp links', home.includes('wa.me/254722444555') && !home.includes('wa.me/254709888777'));
+    check('edited homepage figure shows', home.includes('6,000+'));
+    const contactPage = await text('/contact');
+    check('contact page shows the new numbers', contactPage.includes('0711 222 333') && contactPage.includes('0722 444 555') && contactPage.includes('tel:+254711222333'));
+    const car = await text('/vehicles/toyota-v8-2017-9527');
+    check('car pages use the new numbers', car.includes('tel:+254711222333') && car.includes('wa.me/254722444555'));
+    check('finance estimate saved', JSON.parse(fs.readFileSync(settingsFile, 'utf8')).estimate.rate === 12);
+    // a mistake is caught and nothing is saved
+    await P.locator('input[name=phone]').fill('call us');
+    await P.getByRole('button', { name: 'Save changes' }).click();
+    await P.getByText('Nothing was saved yet').waitFor();
+    check('invalid phone is rejected and the old details stay live', (await P.getByText('Enter a phone number').count()) > 0 && JSON.parse(fs.readFileSync(settingsFile, 'utf8')).contact.phone === '0711 222 333' && (await P.locator('input[name=whatsapp]').inputValue()) === '0722 444 555');
+
+    // team
+    await P.goto(base + '/admin/content/team', { waitUntil: 'networkidle' });
+    const addTeam = P.locator('details', { has: P.locator('summary', { hasText: '+ Add a team member' }) });
+    await addTeam.locator('summary').click();
+    await addTeam.locator('input[name=name]').fill('Tess Tester');
+    await addTeam.locator('input[name=role]').fill('Service Advisor');
+    await addTeam.locator('textarea[name=bio]').fill('Looks after clients after they collect their cars.');
+    await addTeam.locator('input[type=file]').setInputFiles(path.join(IMG, 'p1.jpg'));
+    await P.waitForFunction(() => document.querySelector('details[open] input[name=photo]').value.startsWith('/media/uploads/maridady/'), null, { timeout: 20000 });
+    await addTeam.getByRole('button', { name: 'Add team member' }).click();
+    await P.getByText('Added Tess Tester.').waitFor();
+    const teamFile = () => JSON.parse(fs.readFileSync(path.join(DATA, 'content', 'team.json'), 'utf8')).items;
+    const last = () => teamFile().length - 1;
+    const photo = teamFile()[last()].photo;
+    const teamHtml = await text('/team');
+    check('new team member with photo is added at the end of the team page', teamFile()[last()].name === 'Tess Tester' && teamFile()[0].name !== 'Tess Tester' && teamHtml.includes('Tess Tester') && teamHtml.includes('Service Advisor') && teamHtml.includes(encodeURIComponent(photo)));
+    await P.getByRole('button', { name: 'Move Tess Tester up' }).click();
+    await P.getByText('Order saved.').waitFor();
+    check('team order can be changed', teamFile()[last() - 1].name === 'Tess Tester');
+    const row = P.locator('li', { hasText: 'Tess Tester' });
+    await row.locator('summary', { hasText: 'Edit' }).click();
+    await row.locator('input[name=role]').fill('Head of Aftersales');
+    await row.getByRole('button', { name: 'Save', exact: true }).click();
+    await P.getByText('Saved Tess Tester.').waitFor();
+    check('team member can be edited', (await text('/team')).includes('Head of Aftersales'));
+    const photoPath = path.join(DATA, photo.replace(/^\/media\//, ''));
+    const hadPhoto = fs.existsSync(photoPath);
+    await row.locator('summary', { hasText: 'Delete' }).click();
+    await P.getByRole('button', { name: 'Delete Tess Tester' }).click();
+    await P.getByText('Deleted.').waitFor();
+    check('deleted team member disappears and the photo file is removed', !(await text('/team')).includes('Tess Tester') && hadPhoto && !fs.existsSync(photoPath));
+
+    // new owners
+    await P.goto(base + '/admin/content/owners', { waitUntil: 'networkidle' });
+    const addOwner = P.locator('details', { has: P.locator('summary', { hasText: '+ Add a handover photo' }) });
+    await addOwner.locator('summary').click();
+    await addOwner.locator('input[name=title]').fill('Mazda CX-5 handover test');
+    await addOwner.locator('input[name=date]').fill('2026-11-20');
+    await addOwner.getByRole('button', { name: 'Add photo' }).click();
+    await P.waitForTimeout(1000);
+    check('a handover cannot be saved without a photo (typed details are kept)', !(await addOwner.locator('input[type=file]').evaluate((el) => el.validity.valid)) && !fs.existsSync(path.join(DATA, 'content', 'deliveries.json')) && (await addOwner.locator('input[name=title]').inputValue()) === 'Mazda CX-5 handover test');
+    await addOwner.locator('input[type=file]').setInputFiles(path.join(IMG, 'p0.jpg'));
+    await P.waitForFunction(() => document.querySelector('details[open] input[name=image]').value.startsWith('/media/uploads/maridady/'), null, { timeout: 20000 });
+    await addOwner.getByRole('button', { name: 'Add photo' }).click();
+    await P.getByText('Added Mazda CX-5 handover test.').waitFor();
+    check('new handover photo shows on the homepage', (await text('/')).includes('Mazda CX-5 handover test'));
+
+    // testimonials
+    await P.goto(base + '/admin/content/testimonials', { waitUntil: 'networkidle' });
+    const first = P.locator('li', { has: P.locator('summary', { hasText: 'Edit' }) }).first();
+    await first.locator('summary', { hasText: 'Edit' }).click();
+    await first.locator('textarea[name=text]').fill('Edited testimonial text for the automated check, thank you Maridady.');
+    await first.getByRole('button', { name: 'Save', exact: true }).click();
+    await P.getByText(/^Saved /).first().waitFor();
+    let seen = false;
+    for (let i = 0; i < 10 && !seen; i++) { seen = (await text('/reviews')).includes('Edited testimonial text for the automated check'); if (!seen) await P.waitForTimeout(1000); }
+    check('edited testimonial shows on the reviews page', seen);
+
+    // permissions
+    const S = await mk(); await signIn(S, 'sam@test.local', 'staff-pass-12345');
+    await S.p.goto(base + '/admin/content', { waitUntil: 'networkidle' });
+    check('sales role cannot open Site content', S.p.url().endsWith('/admin'));
+  });
+
   // ---------- backup and restore ----------
   await step('backup', async () => {
     await O.p.goto(base + '/admin/backup', { waitUntil: 'networkidle' });
     const res = await O.c.request.get(base + '/admin/backup/download');
     const file = await res.json();
-    check('backup download contains stock, staff and articles', res.status() === 200 && file.app === 'maridady-concept' && Object.keys(file.documents).some((k) => k.startsWith('stock/')) && Object.keys(file.documents).some((k) => k.startsWith('staff/')) && Object.keys(file.documents).some((k) => k.startsWith('posts/')), String(Object.keys(file.documents).length));
+    check('backup download contains stock, staff, articles and site content', res.status() === 200 && file.app === 'maridady-concept' && Object.keys(file.documents).some((k) => k.startsWith('stock/')) && Object.keys(file.documents).some((k) => k.startsWith('staff/')) && Object.keys(file.documents).some((k) => k.startsWith('posts/')) && Object.keys(file.documents).some((k) => k.startsWith('content/')), String(Object.keys(file.documents).length));
     const anon = await fetch(base + '/admin/backup/download');
     check('backup download refuses anonymous visitors', anon.status === 401);
     const victim = path.join(DATA, 'stock', 'toyota-harrier-2019-9521.json');

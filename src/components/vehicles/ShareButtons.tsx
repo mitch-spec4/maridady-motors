@@ -9,7 +9,7 @@ export function ShareButtons({ url, title }: { url: string; title: string }) {
   const [copied, setCopied] = useState(false);
   const enc = encodeURIComponent;
   const item =
-    "inline-flex items-center gap-2 rounded-full border border-white/15 px-4 py-2.5 text-xs font-semibold text-silver transition-colors hover:border-white hover:text-white";
+    "inline-flex items-center gap-2 rounded-md border border-white/15 px-4 py-2.5 text-xs font-semibold text-silver transition-colors hover:border-white hover:text-white";
 
   async function copy() {
     try {

@@ -10,6 +10,8 @@ import { Notice } from "@/components/ui/Notice";
 import { Reveal } from "@/components/ui/Reveal";
 import { EnquiryForm } from "@/components/forms/EnquiryForm";
 import { dealerFields } from "@/lib/forms/definitions";
+import { telHref, dealersPhone, dealersEmail } from "@/lib/contact";
+import { getContact } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Partners — Dealers' Corner",
@@ -31,7 +33,8 @@ const importerBenefits = [
   "Be chosen by local customers to import on their behalf once they identify a car overseas.",
 ];
 
-export default function PartnersPage() {
+export default async function PartnersPage() {
+  const contact = await getContact();
   return (
     <>
       <PageHero
@@ -95,13 +98,13 @@ export default function PartnersPage() {
             />
             <ul className="mt-10 space-y-4 text-sm">
               <li>
-                <a href={business.dealersPhoneHref} className="inline-flex items-center gap-3 font-semibold hover:underline">
-                  <Phone aria-hidden className="size-4" /> {business.dealersPhoneDisplay}
+                <a href={telHref(dealersPhone(contact))} className="inline-flex items-center gap-3 font-semibold hover:underline">
+                  <Phone aria-hidden className="size-4" /> {dealersPhone(contact)}
                 </a>
               </li>
               <li>
-                <a href={`mailto:${business.dealersEmail}`} className="inline-flex items-center gap-3 font-semibold hover:underline">
-                  <Mail aria-hidden className="size-4" /> {business.dealersEmail}
+                <a href={`mailto:${dealersEmail(contact)}`} className="inline-flex items-center gap-3 font-semibold hover:underline">
+                  <Mail aria-hidden className="size-4" /> {dealersEmail(contact)}
                 </a>
               </li>
             </ul>
@@ -118,7 +121,7 @@ export default function PartnersPage() {
 
 function BenefitCard({ index, title, items }: { index: string; title: string; items: string[] }) {
   return (
-    <Reveal className="rounded-[1.5rem] border border-white/10 bg-charcoal p-8 sm:p-12">
+    <Reveal className="rounded-lg border border-white/10 bg-charcoal p-8 sm:p-12">
       <p className="font-display text-5xl text-mist">{index}</p>
       <h2 className="mt-6 font-display text-4xl leading-tight">{title}</h2>
       <ul className="mt-8 space-y-4">

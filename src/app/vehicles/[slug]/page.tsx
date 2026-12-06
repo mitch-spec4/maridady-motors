@@ -4,8 +4,8 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowLeftRight, ArrowUpRight, BookmarkCheck, CalendarCheck, Calculator, Check, ExternalLink, HandCoins, Phone, Ship } from "lucide-react";
 import { SNAPSHOT_DATE } from "@/data/vehicles";
 import { getPublicVehicle, getPublishedVehicles, getSimilarCards } from "@/lib/stock/queries";
-import { isFeatured, stockIdOf, vehicleTitle } from "@/lib/stock/types";
-import { business, siteUrl, whatsappUrl } from "@/lib/site";
+import { isFeatured, isRepresentative, knownColour, stockIdOf, vehicleTitle } from "@/lib/stock/types";
+import { siteUrl } from "@/lib/site";
 import { formatKES, formatKm, formatNumber } from "@/lib/format";
 import { VehicleGallery } from "@/components/vehicles/VehicleGallery";
 import { VehicleCard } from "@/components/vehicles/VehicleCard";
@@ -22,7 +22,9 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { breadcrumbLd, vehicleLd } from "@/lib/seo";
 import { Notice } from "@/components/ui/Notice";
 import { formatDate } from "@/lib/format";
-import { ESTIMATE, estimateMonthly } from "@/lib/finance";
+import { estimateMonthly } from "@/lib/finance";
+import { telHref, whatsappLink } from "@/lib/contact";
+import { getContact, getSettings } from "@/lib/content";
 
 export async function generateStaticParams() {
   const slugs = (await getPublishedVehicles()).map((v) => ({ slug: v.slug }));
@@ -36,14 +38,15 @@ export async function generateMetadata({ params }: PageProps<"/vehicles/[slug]">
   const title = vehicleTitle(v);
   return {
     title,
-    description: `${title} — ${v.colour}, ${v.transmission.toLowerCase()}, ${v.fuel.toLowerCase()}${
+    description: `${title} — ${knownColour(v) ? `${knownColour(v)}, ` : ""}${v.transmission.toLowerCase()}, ${v.fuel.toLowerCase()}${
       v.price ? `, listed at ${formatKES(v.price)}` : ""
     }. Enquire with Maridady Motors, Ridgeways, Nairobi.`,
-    openGraph: { images: [{ url: v.images[0] }] },
+    ...(isRepresentative(v) ? {} : { openGraph: { images: [{ url: v.images[0] }] } }),
   };
 }
 
 export default async function VehiclePage({ params }: PageProps<"/vehicles/[slug]">) {
+  const contact = await getContact();
   const { slug } = await params;
   const v = await getPublicVehicle(slug);
   if (!v) notFound();
@@ -66,16 +69,17 @@ export default async function VehiclePage({ params }: PageProps<"/vehicles/[slug
     ["Duty", v.duty ?? "Not stated"],
     ["Interior", v.interior ?? "Not stated"],
     ...(v.location ? ([["Location", v.location]] as [string, string][]) : []),
-    ["Listed by", v.source === "maridady" ? "Maridady Motors (imported listing)" : v.source === "dealer" ? "Dealer" : "Private seller"],
+    ["Listed by", v.source === "maridady" ? (v.sourceUrl ? "Maridady Motors (imported listing)" : "Maridady Motors") : v.source === "dealer" ? "Dealer" : "Private seller"],
   ];
   const stockId = stockIdOf(v);
   const waMessage = [
-    `Hello Maridady Motors, I'm interested in the ${title} (${v.colour})`,
+    `Hello Maridady Motors, I'm interested in the ${title}${knownColour(v) ? ` (${knownColour(v)})` : ""}`,
     v.price !== null ? ` listed at ${formatKES(v.price)}` : "",
     stockId ? `, stock ID ${stockId}` : "",
     `. ${pageUrl}\nIs it still available?`,
   ].join("");
-  const monthly = v.price ? estimateMonthly(v.price) : null;
+  const estimate = (await getSettings()).estimate;
+  const monthly = v.price ? estimateMonthly(v.price, estimate) : null;
   const financeHref = `/car-loan-calculator?vehicle=${encodeURIComponent(v.slug)}#apply`;
   const tradeInHref = `/trade-in?vehicle=${encodeURIComponent(v.slug)}#trade-in-form`;
   const q = `vehicle=${encodeURIComponent(v.slug)}`;
@@ -106,7 +110,7 @@ export default async function VehiclePage({ params }: PageProps<"/vehicles/[slug
 
       <section className="container-luxe grid gap-12 py-10 lg:grid-cols-[1.45fr_1fr] lg:gap-14">
         <div>
-          <VehicleGallery images={v.images} name={title} />
+          <VehicleGallery images={v.images} name={title} credit={isRepresentative(v) ? v.photoCredit : undefined} />
         </div>
 
         <div className="lg:sticky lg:top-28 lg:self-start">
@@ -148,14 +152,16 @@ export default async function VehiclePage({ params }: PageProps<"/vehicles/[slug
               <p className="mt-3 text-sm text-silver">
                 Or about <span className="font-semibold text-white">{formatKES(Math.round(monthly / 100) * 100)}/month</span>{" "}
                 <span className="text-mist">
-                  with a {ESTIMATE.deposit * 100}% deposit over {ESTIMATE.months} months at {ESTIMATE.rate}% p.a. (illustrative)
+                  with a {estimate.depositPercent}% deposit over {estimate.months} months at {estimate.rate}% p.a. (illustrative)
                 </span>
               </p>
             )}
             <p className="mt-4 text-xs leading-relaxed text-mist">
-              {v.source === "maridady"
-                ? `As listed on maridadymotors.com on ${formatDate(SNAPSHOT_DATE)}. Confirm the current price and availability with Maridady Motors.`
-                : "Price and details were supplied by the owner and reviewed by the site owner. Confirm everything before you buy."}
+              {v.source !== "maridady"
+                ? "Price and details were supplied by the seller and checked before publishing. Confirm everything before you buy."
+                : v.sourceUrl
+                  ? `As listed on maridadymotors.com on ${formatDate(SNAPSHOT_DATE)}. Confirm the current price and availability with Maridady Motors.`
+                  : "Confirm the current price and availability with Maridady Motors."}
             </p>
           </div>
 
@@ -168,23 +174,23 @@ export default async function VehiclePage({ params }: PageProps<"/vehicles/[slug
           {!sold && (
             <div className="mt-8 grid gap-3 sm:grid-cols-2">
               <a
-                href={whatsappUrl(waMessage)}
+                href={whatsappLink(contact, waMessage)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-brand-orange px-6 py-4 text-sm font-semibold text-ink transition-colors hover:bg-brand-orange-light"
+                className="inline-flex items-center justify-center gap-2 rounded-md bg-brand-orange px-6 py-4 text-sm font-semibold text-ink transition-colors hover:bg-brand-orange-light"
               >
                 <WhatsAppIcon className="size-4" /> Enquire on WhatsApp
               </a>
               <a
-                href={business.phoneHref}
-                className="inline-flex items-center justify-center gap-2 rounded-full border border-white/20 px-6 py-4 text-sm font-semibold transition-colors hover:border-white"
+                href={telHref(contact.phone)}
+                className="inline-flex items-center justify-center gap-2 rounded-md border border-white/20 px-6 py-4 text-sm font-semibold transition-colors hover:border-white"
               >
-                <Phone aria-hidden className="size-4" /> {business.phoneDisplay}
+                <Phone aria-hidden className="size-4" /> {contact.phone}
               </a>
             </div>
           )}
           {!sold && (
-            <ul className="mt-4 grid gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 text-sm sm:grid-cols-2">
+            <ul className="mt-4 grid gap-px overflow-hidden rounded-lg border border-white/10 bg-white/10 text-sm sm:grid-cols-2">
               {actions.map((a) => (
                 <li key={a.label} className="bg-ink">
                   <Link href={a.href} className="group flex items-center gap-3 px-5 py-4 transition-colors hover:bg-white/[0.04]">
@@ -219,7 +225,7 @@ export default async function VehiclePage({ params }: PageProps<"/vehicles/[slug
             <h2 className="font-display text-4xl">Overview</h2>
             <div className="mt-6 space-y-4 leading-relaxed text-silver">
               <p>
-                {v.year} {v.make} {v.model} in {v.colour.toLowerCase() || "the listed colour"}, with a{" "}
+                {v.year} {v.make} {v.model}{knownColour(v) ? ` in ${knownColour(v)!.toLowerCase()}` : ""}, with a{" "}
                 {v.engineCc ? `${formatNumber(v.engineCc)} cc ` : ""}
                 {v.fuel.toLowerCase()} engine and {v.transmission.toLowerCase()} transmission.
                 {v.seats ? ` It seats ${v.seats}.` : ""} The vehicle is listed as {v.condition.toLowerCase()}
@@ -228,8 +234,8 @@ export default async function VehiclePage({ params }: PageProps<"/vehicles/[slug
             </div>
             {v.description && <p className="mt-4 whitespace-pre-line leading-relaxed text-silver">{v.description}</p>}
             {v.notes.length > 0 && (
-              <figure className="mt-8 rounded-2xl border border-white/10 bg-charcoal p-6">
-                <figcaption className="eyebrow text-mist">{v.source === "maridady" ? "Listing notes from maridadymotors.com" : "Seller notes"}</figcaption>
+              <figure className="mt-8 rounded-lg border border-white/10 bg-charcoal p-6">
+                <figcaption className="eyebrow text-mist">{v.source !== "maridady" ? "Seller notes" : v.sourceUrl ? "Listing notes from maridadymotors.com" : "Notes"}</figcaption>
                 <div className="mt-4 space-y-1.5 text-sm leading-relaxed text-silver">
                   {v.notes.map((n, i) => (
                     <p key={i}>{n}</p>
@@ -278,7 +284,7 @@ export default async function VehiclePage({ params }: PageProps<"/vehicles/[slug
 
         {!sold && (
         <aside id="enquire" className="scroll-mt-28">
-          <div className="rounded-[1.25rem] border border-white/10 bg-charcoal p-6 sm:p-8 lg:sticky lg:top-28">
+          <div className="rounded-lg border border-white/10 bg-charcoal p-6 sm:p-8 lg:sticky lg:top-28">
             <h2 className="font-display text-3xl">Enquire about this vehicle</h2>
             <p className="mt-2 text-sm text-mist">{title}</p>
             <EnquiryForm
@@ -318,7 +324,7 @@ export default async function VehiclePage({ params }: PageProps<"/vehicles/[slug
         <RecentlyViewed exclude={v.slug} />
       </div>
       {!sold && (
-        <VehicleStickyBar slug={v.slug} title={title} priceLabel={v.price !== null ? formatKES(v.price) : "Price on request"} whatsappHref={whatsappUrl(waMessage)} />
+        <VehicleStickyBar slug={v.slug} title={title} priceLabel={v.price !== null ? formatKES(v.price) : "Price on request"} whatsappHref={whatsappLink(contact, waMessage)} />
       )}
     </>
   );
@@ -326,7 +332,7 @@ export default async function VehiclePage({ params }: PageProps<"/vehicles/[slug
 
 function QuickSpec({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl border border-white/10 p-3">
+    <div className="rounded-md border border-white/10 p-3">
       <dt className="text-[0.6875rem] text-mist">{label}</dt>
       <dd className="mt-1 truncate font-semibold">{value}</dd>
     </div>

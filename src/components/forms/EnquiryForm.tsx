@@ -5,13 +5,14 @@ import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { AlertCircle, CheckCircle2, ImagePlus, Loader2, Mail, RotateCcw, TriangleAlert, X } from "lucide-react";
-import { business, whatsappUrl } from "@/lib/site";
 import { cn } from "@/lib/format";
 import { sanitize, validateField } from "@/lib/forms/validate";
 import { resizeImage, uploadPhoto } from "@/lib/resizeImage";
 import type { EnquiryResponse, FieldConfig, FormKind } from "@/lib/forms/types";
 import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
 import { useFormsMode } from "./FormsConfig";
+import { useContact } from "@/components/site/ContactProvider";
+import { telHref, whatsappLink } from "@/lib/contact";
 
 type Props = {
   kind: FormKind;
@@ -39,6 +40,7 @@ type Status =
  * on the server. The wording always reflects how enquiries are really handled (demo inbox or live delivery).
  */
 export function EnquiryForm({ kind, subject, fields, submitLabel = "Submit enquiry", tone = "dark", className, context, photos = false }: Props) {
+  const contact = useContact();
   const uid = useId();
   const mode = useFormsMode();
   const initial = Object.fromEntries(fields.map((f) => [f.name, f.defaultValue ?? ""]));
@@ -152,17 +154,17 @@ export function EnquiryForm({ kind, subject, fields, submitLabel = "Submit enqui
   const sending = status.state === "sending";
 
   const inputBase = cn(
-    "w-full rounded-xl border px-4 text-sm transition-colors focus:outline-none",
+    "w-full rounded-md border px-4 text-sm transition-colors focus:outline-none",
     light
       ? "border-ink/15 bg-white text-ink placeholder:text-graphite/70 focus:border-ink"
       : "border-white/10 bg-ink text-white placeholder:text-mist focus:border-white/50",
   );
   const secondaryBtn = cn(
-    "inline-flex items-center justify-center gap-2 rounded-full border px-5 py-3 text-sm font-semibold transition-colors",
+    "inline-flex items-center justify-center gap-2 rounded-md border px-5 py-3 text-sm font-semibold transition-colors",
     light ? "border-ink/20 hover:border-ink" : "border-white/20 hover:border-white",
   );
   const primaryBtn = cn(
-    "inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-semibold transition-colors",
+    "inline-flex items-center justify-center gap-2 rounded-md px-5 py-3 text-sm font-semibold transition-colors",
     light ? "bg-ink text-white hover:bg-charcoal" : "bg-brand-orange text-ink hover:bg-brand-orange-light",
   );
 
@@ -176,7 +178,7 @@ export function EnquiryForm({ kind, subject, fields, submitLabel = "Submit enqui
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
             role="status"
-            className={cn("rounded-[1.25rem] border p-6 sm:p-8", light ? "border-ink/10 bg-paper text-ink" : "border-white/10 bg-ink")}
+            className={cn("rounded-lg border p-6 sm:p-8", light ? "border-ink/10 bg-paper text-ink" : "border-white/10 bg-ink")}
           >
             <CheckCircle2 aria-hidden className="size-8" />
             <h3 className="mt-5 font-display text-3xl">
@@ -185,7 +187,7 @@ export function EnquiryForm({ kind, subject, fields, submitLabel = "Submit enqui
             <p className="mt-2 text-xs font-semibold uppercase tracking-[0.18em] text-mist">Reference {status.id}</p>
             <p className={cn("mt-4 text-sm leading-relaxed", light ? "text-graphite" : "text-silver")}>
               {isReview ? (
-                <>Your review will appear on this site once the site owner has approved it. It is not sent to Maridady Motors.</>
+                <>Your review will appear on this site once it has been approved.{live ? "" : " It is not sent to Maridady Motors."}</>
               ) : kind === "alert" ? (
                 <>
                   We will email you when a matching car is listed{live ? "" : " on this concept site"}. Cars that match already
@@ -206,11 +208,11 @@ export function EnquiryForm({ kind, subject, fields, submitLabel = "Submit enqui
               )}
             </p>
             <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-              {!isReview && kind !== "alert" && <a href={whatsappUrl(handoff)} target="_blank" rel="noopener noreferrer" className={live ? secondaryBtn : primaryBtn}>
+              {!isReview && kind !== "alert" && <a href={whatsappLink(contact, handoff)} target="_blank" rel="noopener noreferrer" className={live ? secondaryBtn : primaryBtn}>
                 <WhatsAppIcon className="size-4" /> {live ? "Also message on WhatsApp" : "Continue on WhatsApp"}
               </a>}
               {!isReview && kind !== "alert" && <a
-                href={`mailto:${business.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(summary)}`}
+                href={`mailto:${contact.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(summary)}`}
                 className={secondaryBtn}
               >
                 <Mail aria-hidden className="size-4" /> {live ? "Email as well" : "Email instead"}
@@ -238,7 +240,7 @@ export function EnquiryForm({ kind, subject, fields, submitLabel = "Submit enqui
             <p
               id={`${uid}-note`}
               className={cn(
-                "mb-6 flex items-start gap-2 rounded-xl border px-4 py-3 text-xs leading-relaxed",
+                "mb-6 flex items-start gap-2 rounded-md border px-4 py-3 text-xs leading-relaxed",
                 light ? "border-ink/10 bg-paper text-graphite" : "border-white/10 bg-white/[0.03] text-silver",
               )}
             >
@@ -265,20 +267,20 @@ export function EnquiryForm({ kind, subject, fields, submitLabel = "Submit enqui
             </p>
 
             {showSummary && errorCount > 0 && (
-              <div role="alert" className="mb-6 rounded-xl border border-red-400/40 bg-red-500/10 px-4 py-3 text-sm text-red-200">
+              <div role="alert" className="mb-6 rounded-md border border-red-400/40 bg-red-500/10 px-4 py-3 text-sm text-red-200">
                 {errorCount === 1 ? "One field needs attention." : `${errorCount} fields need attention.`}
               </div>
             )}
             {status.state === "error" && (
-              <div role="alert" className="mb-6 flex gap-3 rounded-xl border border-red-400/40 bg-red-500/10 px-4 py-3 text-sm text-red-200">
+              <div role="alert" className="mb-6 flex gap-3 rounded-md border border-red-400/40 bg-red-500/10 px-4 py-3 text-sm text-red-200">
                 <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
                 <span>
                   {status.message} You can also contact Maridady Motors on{" "}
-                  <a className="underline" href={business.phoneHref}>
-                    {business.phoneDisplay}
+                  <a className="underline" href={telHref(contact.phone)}>
+                    {contact.phone}
                   </a>{" "}
                   or{" "}
-                  <a className="underline" href={whatsappUrl(handoff)} target="_blank" rel="noopener noreferrer">
+                  <a className="underline" href={whatsappLink(contact, handoff)} target="_blank" rel="noopener noreferrer">
                     WhatsApp
                   </a>
                   .
@@ -394,7 +396,7 @@ export function EnquiryForm({ kind, subject, fields, submitLabel = "Submit enqui
               type="submit"
               disabled={sending || uploading > 0}
               className={cn(
-                "mt-8 inline-flex w-full items-center justify-center gap-2 rounded-full px-7 py-4 text-sm font-semibold transition-colors disabled:cursor-wait disabled:opacity-70 sm:w-auto",
+                "mt-8 inline-flex w-full items-center justify-center gap-2 rounded-md px-7 py-4 text-sm font-semibold transition-colors disabled:cursor-wait disabled:opacity-70 sm:w-auto",
                 light ? "bg-ink text-white hover:bg-charcoal" : "bg-brand-orange text-ink hover:bg-brand-orange-light",
               )}
             >

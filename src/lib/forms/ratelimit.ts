@@ -17,10 +17,17 @@ export function rateLimit(key: string, limit: number, windowMs: number) {
   hits.set(key, recent);
   if (hits.size > 2000) {
     for (const [k, v] of hits) if (v.every((t) => now - t >= windowMs)) hits.delete(k);
+    // Hard cap so a flood of distinct keys cannot grow memory without bound: drop the oldest entries.
+    for (const k of hits.keys()) {
+      if (hits.size <= 5000) break;
+      hits.delete(k);
+    }
   }
   return { ok: true as const, retryAfter: 0 };
 }
 
+/** Vercel sets x-vercel-forwarded-for itself, so it cannot be spoofed by the visitor; the others are fallbacks. */
 export function clientIp(headers: Headers) {
-  return headers.get("x-forwarded-for")?.split(",")[0]?.trim() || headers.get("x-real-ip") || "unknown";
+  const first = (h: string) => headers.get(h)?.split(",")[0]?.trim();
+  return first("x-vercel-forwarded-for") || first("x-forwarded-for") || headers.get("x-real-ip") || "unknown";
 }

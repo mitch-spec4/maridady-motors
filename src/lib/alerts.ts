@@ -6,6 +6,7 @@ import { getRetentionDays } from "@/lib/forms/config";
 import { formatKES } from "@/lib/format";
 import { siteUrl } from "@/lib/site";
 import { vehicleTitle, type Vehicle } from "@/lib/stock/types";
+import { getContact } from "@/lib/content";
 
 /**
  * Car alerts (the old site's "Email and SMS Alerts"): a visitor describes the car they want and is emailed when a
@@ -86,8 +87,10 @@ export const describe = (a: CarAlert) =>
 
 const line = (v: Vehicle) => `• ${vehicleTitle(v)}${v.price ? `, ${formatKES(v.price)}` : ""}\n  ${siteUrl}/vehicles/${v.slug}`;
 
-const footer = (a: CarAlert) =>
-  `\n\nMaridady Motors, Kiambu Road, Ridgeways, Nairobi · 0709 888 777\nStop this alert: ${stopLink(a.id)}`;
+const footer = async (a: CarAlert) => {
+  const c = await getContact();
+  return `\n\nMaridady Motors, ${c.addressShort} · ${c.phone}\nStop this alert: ${stopLink(a.id)}`;
+};
 
 /** Saves a new alert and emails the cars that already match. */
 export async function createAlert(a: CarAlert, current: Vehicle[]) {
@@ -100,7 +103,7 @@ export async function createAlert(a: CarAlert, current: Vehicle[]) {
     text:
       `Hello ${a.name.split(/\s+/)[0]},\n\nWe will email you when a car matching "${describe(a)}" is listed.` +
       (now.length ? `\n\nThese match already:\n\n${now.map(line).join("\n")}` : "\n\nNothing matches right now; we'll let you know as soon as something does.") +
-      footer(a),
+      await footer(a),
   });
   return now.length;
 }
@@ -125,7 +128,7 @@ export async function notifyAlerts(v: Vehicle) {
       await sendEmail({
         to: a.email,
         subject: `New at Maridady Motors: ${vehicleTitle(v)}`,
-        text: `Hello ${a.name.split(/\s+/)[0]},\n\nA car matching your alert (${describe(a)}) has just been listed:\n\n${line(v)}` + footer(a),
+        text: `Hello ${a.name.split(/\s+/)[0]},\n\nA car matching your alert (${describe(a)}) has just been listed:\n\n${line(v)}` + (await footer(a)),
       });
       n++;
     }

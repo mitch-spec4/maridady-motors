@@ -3,9 +3,10 @@ import Link from "next/link";
 import { Download } from "lucide-react";
 import { mpesaMode, maskPhone } from "@/lib/payments/mpesa";
 import { isBuiltIn, listPayments, listProducts, paymentLabel, refundedTotal, type Payment } from "@/lib/payments/store";
+import { LISTING_FEE_ID } from "@/lib/payments/fee";
 import { formatDate, formatKES, cn } from "@/lib/format";
 import { AdminFrame, Banner, Empty, btnClass, fieldClass, ghostBtn } from "../AdminFrame";
-import { applyAction, checkStatusAction, dismissRefundAction, refundAction, saveProductAction, simulateAction, toggleProductAction } from "./actions";
+import { applyAction, checkStatusAction, dismissRefundAction, refundAction, saveListingFeeAction, saveProductAction, simulateAction, toggleProductAction } from "./actions";
 
 export const metadata: Metadata = { title: "Payments" };
 
@@ -41,6 +42,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/payme
   const q = (typeof sp.q === "string" ? sp.q : "").trim().toLowerCase().slice(0, 60);
   const status = typeof sp.status === "string" ? sp.status : "";
   const [all, products] = await Promise.all([listPayments(), listProducts()]);
+  const fee = products.find((p) => p.id === LISTING_FEE_ID)!;
   const rows = all.filter((p) => (!status || (status === "refund" ? Boolean(p.refundRequest) : p.status === status)) && (!q || `${p.id} ${p.email} ${p.productName} ${p.mpesaReceipt ?? ""}`.toLowerCase().includes(q)));
   const paid = all.filter((p) => p.status === "paid");
   const real = paid.filter((p) => p.mode === "live");
@@ -59,7 +61,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/payme
           ["Refund requests", String(all.filter((p) => p.refundRequest).length)],
           ["Needs action", String(all.filter(needsAction).length)],
         ].map(([k, v]) => (
-          <div key={k} className="rounded-xl border border-white/10 p-4">
+          <div key={k} className="rounded-md border border-white/10 p-4">
             <dt className="text-xs text-mist">{k}</dt>
             <dd className="mt-1 font-display text-3xl">{v}</dd>
           </div>
@@ -68,7 +70,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/payme
 
       <div className="mt-8 flex flex-wrap items-center gap-2">
         {[["", "All"], ["pending", "Pending"], ["paid", "Paid"], ["failed", "Failed"], ["refund", "Refund requested"]].map(([k, label]) => (
-          <Link key={k} href={k ? `/admin/payments?status=${k}` : "/admin/payments"} aria-current={status === k ? "page" : undefined} className={cn("rounded-full border px-4 py-2 text-xs font-semibold", status === k ? "border-white bg-white text-ink" : "border-white/15 text-silver hover:border-white/40")}>
+          <Link key={k} href={k ? `/admin/payments?status=${k}` : "/admin/payments"} aria-current={status === k ? "page" : undefined} className={cn("rounded-md border px-4 py-2 text-xs font-semibold", status === k ? "border-white bg-white text-ink" : "border-white/15 text-silver hover:border-white/40")}>
             {label}
           </Link>
         ))}
@@ -85,7 +87,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/payme
       ) : (
         <ul className="mt-6 space-y-3">
           {rows.map((p) => (
-            <li key={p.id} className="rounded-[1.25rem] border border-white/10 bg-charcoal">
+            <li key={p.id} className="rounded-lg border border-white/10 bg-charcoal">
               <details>
                 <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-3 p-5">
                   <span>
@@ -99,8 +101,8 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/payme
                   </span>
                   <span className="flex items-center gap-3 text-right text-sm">
                     <span className="font-semibold">{formatKES(p.amount)}</span>
-                    <span className="rounded-full border border-white/15 px-2.5 py-1 text-[0.625rem] uppercase tracking-[0.12em] text-mist">{p.mode}</span>
-                    <span className={cn("rounded-full border px-2.5 py-1 text-xs font-semibold", tone(p))}>{needsAction(p) ? "Needs action" : paymentLabel(p)}</span>
+                    <span className="rounded-md border border-white/15 px-2.5 py-1 text-[0.625rem] uppercase tracking-[0.12em] text-mist">{p.mode}</span>
+                    <span className={cn("rounded-md border px-2.5 py-1 text-xs font-semibold", tone(p))}>{needsAction(p) ? "Needs action" : paymentLabel(p)}</span>
                   </span>
                 </summary>
                 <div className="space-y-4 border-t border-white/10 p-5 text-sm">
@@ -131,10 +133,18 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/payme
                     </form>
                   )}
                   {needsAction(p) && (
-                    <form action={applyAction} className="space-y-3 rounded-xl border border-red-300/30 bg-red-500/10 px-4 py-3 text-red-100">
+                    <form action={applyAction} className="space-y-3 rounded-md border border-red-300/30 bg-red-500/10 px-4 py-3 text-red-100">
                       <input type="hidden" name="id" value={p.id} />
                       <p>
-                        Paid, but {p.kind === "ad" ? "this advert has to be arranged by hand" : p.kind === "feature" ? "the listing could not be featured automatically" : "the plan could not be started automatically"}.
+                        Paid, but{" "}
+                        {p.kind === "ad"
+                          ? "this advert has to be arranged by hand"
+                          : p.kind === "feature"
+                            ? "the listing could not be featured automatically"
+                            : p.kind === "listing"
+                              ? "the fee could not be recorded on the listing (it may have been deleted, or its fee was already paid or waived). Refund it, or mark it done"
+                              : "the plan could not be started automatically"}
+                        .
                       </p>
                       <div className="flex flex-wrap gap-3">
                         {p.kind !== "ad" && <button name="outcome" value="retry" className={btnClass}>Try again</button>}
@@ -143,7 +153,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/payme
                     </form>
                   )}
                   {p.refundRequest && (
-                    <p className="rounded-xl border border-sky-300/30 bg-sky-500/10 px-4 py-3 text-sky-100">
+                    <p className="rounded-md border border-sky-300/30 bg-sky-500/10 px-4 py-3 text-sky-100">
                       Refund requested {formatDate(p.refundRequest.at)}: “{p.refundRequest.reason}”
                     </p>
                   )}
@@ -180,13 +190,30 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/payme
         </ul>
       )}
 
+      <h2 className="mt-16 font-display text-3xl">Listing fee</h2>
+      <p className="mt-2 max-w-2xl text-sm text-silver">
+        What members pay by M-Pesa to post a vehicle. A listing is reviewed only once its fee is paid; you can waive it for a listing in Stock. Members with an active plan list
+        without paying it. Switch it off to make posting free.
+      </p>
+      <form action={saveListingFeeAction} className="mt-5 flex flex-wrap items-end gap-4 rounded-lg border border-white/10 bg-charcoal p-5">
+        <label className="text-xs text-mist">
+          Fee (KES)
+          <input name="price" required inputMode="numeric" defaultValue={fee.price} aria-label="Listing fee in KES" className={cn(fieldClass, "mt-1 !w-40")} />
+        </label>
+        <label className="flex items-center gap-2 pb-3 text-sm">
+          <input type="checkbox" name="active" defaultChecked={fee.active} className="size-4 accent-white" /> Charge a listing fee
+        </label>
+        <button className={btnClass}>Save listing fee</button>
+        <span className="pb-3 text-xs text-mist">Now: {fee.active ? `${formatKES(fee.price)} per listing` : "off (posting is free)"}</span>
+      </form>
+
       <h2 className="mt-16 font-display text-3xl">Products</h2>
       <p className="mt-2 max-w-2xl text-sm text-silver">
-        The two featured-listing prices are the ones published by Maridady Motors. Add anything else (dealer subscriptions, paid adverts) with your own price: nothing is priced for you.
+        The two featured-listing prices are the ones published by Maridady Motors. Add anything else (dealer subscriptions, paid adverts) with your own price: nothing is priced for you. An active dealer subscription also covers listing fees.
       </p>
       <ul className="mt-5 space-y-2">
-        {products.map((p) => (
-          <li key={p.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 px-4 py-3 text-sm">
+        {products.filter((p) => p.id !== LISTING_FEE_ID).map((p) => (
+          <li key={p.id} className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-white/10 px-4 py-3 text-sm">
             <span>
               <strong>{p.name}</strong> · {formatKES(p.price)} · {p.days} days · {p.kind}
               {!p.active && <span className="ml-2 text-amber-200">off</span>}
@@ -202,7 +229,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/payme
           </li>
         ))}
       </ul>
-      <form action={saveProductAction} className="mt-5 grid gap-3 rounded-[1.25rem] border border-white/10 bg-charcoal p-5 sm:grid-cols-6">
+      <form action={saveProductAction} className="mt-5 grid gap-3 rounded-lg border border-white/10 bg-charcoal p-5 sm:grid-cols-6">
         <input name="name" required placeholder="Name, e.g. Dealer plan — 30 days" aria-label="Product name" className={cn(fieldClass, "sm:col-span-2")} />
         <select name="kind" aria-label="Type" className={fieldClass} defaultValue="subscription">
           <option value="subscription">Dealer subscription</option>

@@ -25,7 +25,7 @@ export default function ReportsPage() {
 }
 
 const Card = ({ title, children }: { title: string; children: React.ReactNode }) => (
-  <section className="rounded-[1.25rem] border border-white/10 bg-charcoal p-5">
+  <section className="rounded-lg border border-white/10 bg-charcoal p-5">
     <h2 className="font-display text-2xl">{title}</h2>
     <div className="mt-4 space-y-2 text-sm text-silver">{children}</div>
   </section>

@@ -277,7 +277,7 @@ export const callbackFields: FieldConfig[] = [
 
 export const reviewFields: FieldConfig[] = [
   name,
-  { ...email, hint: "Not shown. Only used if the site owner needs to check your review." },
+  { ...email, hint: "Not shown. Only used if we need to check your review." },
   {
     name: "rating",
     label: "Your rating",
@@ -301,7 +301,7 @@ export const reviewFields: FieldConfig[] = [
     type: "select",
     required: true,
     options: ["You may publish my first name and review"],
-    hint: "Only your first name and last initial are shown, after the site owner approves your review.",
+    hint: "Only your first name and last initial are shown, after your review is approved.",
   },
 ];
 
@@ -572,7 +572,7 @@ export const carrierFields: FieldConfig[] = [
 
 export const carReviewFields: FieldConfig[] = [
   name,
-  { ...email, hint: "Not shown. Only used if the site owner needs to check your review." },
+  { ...email, hint: "Not shown. Only used if we need to check your review." },
   { name: "make", label: "Make", type: "select", required: true, half: true, options: [...allMakes, "Other"] },
   { name: "model", label: "Model", required: true, half: true },
   {
@@ -598,7 +598,7 @@ export const carReviewFields: FieldConfig[] = [
     type: "select",
     required: true,
     options: ["You may publish my first name and review"],
-    hint: "Only your first name and last initial are shown, after the site owner approves your review.",
+    hint: "Only your first name and last initial are shown, after your review is approved.",
   },
 ];
 

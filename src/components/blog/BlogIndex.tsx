@@ -22,7 +22,7 @@ export function BlogIndex({ posts }: { posts: Post[] }) {
               aria-pressed={active === c}
               onClick={() => setActive(c)}
               className={cn(
-                "rounded-full border px-4 py-2.5 text-sm font-semibold transition-colors",
+                "rounded-md border px-4 py-2.5 text-sm font-semibold transition-colors",
                 active === c ? "border-white bg-white text-ink" : "border-white/15 text-silver hover:border-white/40 hover:text-white",
               )}
             >

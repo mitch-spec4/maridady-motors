@@ -10,6 +10,7 @@ import { PostCard } from "@/components/blog/PostCard";
 import { ButtonLink } from "@/components/ui/Button";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { articleLd, breadcrumbLd } from "@/lib/seo";
+import { isLaunched } from "@/lib/forms/config";
 
 export async function generateStaticParams() {
   return (await getAllPosts()).map((p) => ({ slug: p.slug }));
@@ -54,7 +55,7 @@ export default async function ArticlePage({ params }: PageProps<"/blog/[slug]">)
           </h1>
           <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-silver">{post.excerpt}</p>
         </div>
-        <div className="relative mt-14 aspect-[16/9] overflow-hidden rounded-[1.5rem] bg-carbon lg:aspect-[2/1]">
+        <div className="relative mt-14 aspect-[16/9] overflow-hidden rounded-lg bg-carbon lg:aspect-[2/1]">
           <Image src={post.image} alt="" fill priority sizes="100vw" style={{ objectPosition: post.focus }} className="object-cover" />
         </div>
       </header>
@@ -73,8 +74,9 @@ export default async function ArticlePage({ params }: PageProps<"/blog/[slug]">)
               </>
             ) : (
               <>
-                Written by the team running this independent concept site, not by Maridady Motors. Confirm current details with Maridady Motors or official sources such
-                as KEBS, KRA and NTSA.
+                {isLaunched()
+                  ? "Written by the Maridady Motors team. Rules and rates change, so confirm current details with official sources such as KEBS, KRA and NTSA."
+                  : "Written by the team running this independent concept site, not by Maridady Motors. Confirm current details with Maridady Motors or official sources such as KEBS, KRA and NTSA."}
               </>
             )}
           </Notice>

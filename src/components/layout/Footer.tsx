@@ -1,9 +1,12 @@
 import Link from "next/link";
 import { ArrowUpRight, Mail, MapPin, Phone } from "lucide-react";
-import { business, dealerNav, primaryNav, whatsappUrl } from "@/lib/site";
+import { business, dealerNav, primaryNav } from "@/lib/site";
 import { Logo } from "./Logo";
 import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
 import { NewsletterForm } from "./NewsletterForm";
+import { telHref, whatsappLink } from "@/lib/contact";
+import { getContact } from "@/lib/content";
+import { isLaunched } from "@/lib/forms/config";
 
 const services = [
   { label: "All Vehicles", href: "/vehicles" },
@@ -23,7 +26,9 @@ const services = [
   { label: "Our team", href: "/team" },
 ];
 
-export function Footer() {
+export async function Footer() {
+  const contact = await getContact();
+  const launched = isLaunched();
   return (
     <footer className="border-t hairline bg-ink">
       <div className="container-luxe">
@@ -35,20 +40,20 @@ export function Footer() {
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <a
-                href={whatsappUrl("Hello Maridady Motors, I would like to make an enquiry.")}
+                href={whatsappLink(contact, "Hello Maridady Motors, I would like to make an enquiry.")}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-full bg-brand-orange px-5 py-3 text-[0.8125rem] font-semibold text-ink transition-colors hover:bg-brand-orange-light"
+                className="inline-flex items-center gap-2 rounded-md bg-brand-orange px-5 py-3 text-[0.8125rem] font-semibold text-ink transition-colors hover:bg-brand-orange-light"
               >
                 <WhatsAppIcon className="size-4" /> WhatsApp
               </a>
-              {business.social.map((sn) => (
+              {contact.social.map((sn) => (
                 <a
                   key={sn.href}
                   href={sn.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-white/20 px-4 py-3 text-[0.8125rem] font-semibold transition-colors hover:border-white"
+                  className="inline-flex items-center gap-1.5 rounded-md border border-white/20 px-4 py-3 text-[0.8125rem] font-semibold transition-colors hover:border-white"
                 >
                   {sn.label} <ArrowUpRight aria-hidden className="size-3.5" />
                 </a>
@@ -65,8 +70,8 @@ export function Footer() {
             <ul className="mt-6 space-y-4 text-sm text-silver">
               <li className="flex gap-3">
                 <MapPin aria-hidden className="mt-0.5 size-4 shrink-0 text-mist" />
-                <a href={business.mapsUrl} target="_blank" rel="noopener noreferrer" className="hover:text-white">
-                  {business.addressLines.map((l) => (
+                <a href={contact.mapsUrl} target="_blank" rel="noopener noreferrer" className="hover:text-white">
+                  {contact.addressLines.map((l) => (
                     <span key={l} className="block">
                       {l}
                     </span>
@@ -75,14 +80,14 @@ export function Footer() {
               </li>
               <li className="flex gap-3">
                 <Phone aria-hidden className="mt-0.5 size-4 shrink-0 text-mist" />
-                <a href={business.phoneHref} className="hover:text-white">
-                  {business.phoneDisplay}
+                <a href={telHref(contact.phone)} className="hover:text-white">
+                  {contact.phone}
                 </a>
               </li>
               <li className="flex gap-3">
                 <Mail aria-hidden className="mt-0.5 size-4 shrink-0 text-mist" />
-                <a href={`mailto:${business.email}`} className="hover:text-white">
-                  {business.email}
+                <a href={`mailto:${contact.email}`} className="hover:text-white">
+                  {contact.email}
                 </a>
               </li>
             </ul>
@@ -96,19 +101,26 @@ export function Footer() {
             <Link href="/account" className="text-silver underline underline-offset-4 hover:text-white">
               create a free account
             </Link>{" "}
-            to post vehicles for the owner of this concept site to review.
+            to post vehicles{launched ? " for the Maridady Motors team to check and publish." : " for the owner of this concept site to review."}
           </p>
         </div>
 
         <div className="flex flex-col gap-4 border-t hairline py-8 text-xs leading-relaxed text-mist md:flex-row md:items-start md:justify-between">
-          <p className="max-w-3xl">
-            <strong className="font-semibold text-silver">Concept redesign for {business.legalName}.</strong> A preview of the new website,
-            not yet the official site. Prices and availability must be confirmed with Maridady Motors. Official website:{" "}
-            <a href={business.liveSite} target="_blank" rel="noopener noreferrer" className="underline hover:text-white">
-              maridadymotors.com
-            </a>
-            .
-          </p>
+          {launched ? (
+            <p className="max-w-3xl">
+              <strong className="font-semibold text-silver">{business.legalName}.</strong> Prices and availability can change; please confirm with
+              our team before you buy.
+            </p>
+          ) : (
+            <p className="max-w-3xl">
+              <strong className="font-semibold text-silver">Concept redesign for {business.legalName}.</strong> A preview of the new website,
+              not yet the official site. Prices and availability must be confirmed with Maridady Motors. Official website:{" "}
+              <a href={business.liveSite} target="_blank" rel="noopener noreferrer" className="underline hover:text-white">
+                maridadymotors.com
+              </a>
+              .
+            </p>
+          )}
           <p className="shrink-0">
             <Link href="/terms" className="underline hover:text-white">
               Terms
@@ -117,7 +129,7 @@ export function Footer() {
             <Link href="/privacy" className="underline hover:text-white">
               Privacy
             </Link>{" "}
-            · Concept design · 2026
+            · {launched ? `© 2026 ${business.legalName}` : "Concept design · 2026"}
           </p>
         </div>
       </div>

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Camera, ClipboardCheck, MessagesSquare, ShieldCheck } from "lucide-react";
 import { scenes } from "@/data/vehicles";
-import { business, whatsappUrl } from "@/lib/site";
+
 import { PageHero } from "@/components/ui/PageHero";
 import { ProcessTimeline } from "@/components/ui/ProcessTimeline";
 import { SectionHeading } from "@/components/ui/SectionHeading";
@@ -10,6 +10,8 @@ import { Notice } from "@/components/ui/Notice";
 import { Reveal } from "@/components/ui/Reveal";
 import { EnquiryForm } from "@/components/forms/EnquiryForm";
 import { saleFields } from "@/lib/forms/definitions";
+import { telHref, whatsappLink } from "@/lib/contact";
+import { getContact } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Sale on Behalf",
@@ -40,7 +42,8 @@ const benefits = [
   },
 ];
 
-export default function SalePage() {
+export default async function SalePage() {
+  const contact = await getContact();
   return (
     <>
       <PageHero
@@ -57,7 +60,7 @@ export default function SalePage() {
       >
         <div className="flex flex-wrap gap-3">
           <ButtonLink href="#submit-vehicle">Submit your vehicle</ButtonLink>
-          <ButtonLink href={whatsappUrl("Hello Maridady Motors, I'd like to sell my car through you.")} variant="outline">
+          <ButtonLink href={whatsappLink(contact, "Hello Maridady Motors, I'd like to sell my car through you.")} variant="outline">
             Ask on WhatsApp
           </ButtonLink>
         </div>
@@ -68,11 +71,11 @@ export default function SalePage() {
           <SectionHeading
             eyebrow="Why sell through a dealer"
             title="Less hassle, better presentation"
-            intro="The live Maridady website advertises that you can sell your car for free. Featured placement is available at an extra cost."
+            intro="Hand the car to the team and they present it to buyers for you, or post it yourself from your account."
           />
           <ul className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {benefits.map((b, i) => (
-              <Reveal as="li" key={b.title} delay={i * 0.06} className="rounded-[1.25rem] border border-white/10 bg-charcoal p-7">
+              <Reveal as="li" key={b.title} delay={i * 0.06} className="rounded-lg border border-white/10 bg-charcoal p-7">
                 <b.icon aria-hidden className="size-6 text-silver" strokeWidth={1.5} />
                 <h3 className="mt-8 font-display text-2xl">{b.title}</h3>
                 <p className="mt-3 text-sm leading-relaxed text-mist">{b.body}</p>
@@ -113,8 +116,8 @@ export default function SalePage() {
             />
             <p className="mt-8 text-sm text-graphite">
               Prefer to talk? Call{" "}
-              <a href={business.phoneHref} className="font-semibold text-ink underline underline-offset-4">
-                {business.phoneDisplay}
+              <a href={telHref(contact.phone)} className="font-semibold text-ink underline underline-offset-4">
+                {contact.phone}
               </a>
               .
             </p>
@@ -127,7 +130,7 @@ export default function SalePage() {
         <div className="container-luxe">
           <SectionHeading align="center" eyebrow="Ready when you are" title="Talk to the sales team today" />
           <div className="mt-10 flex flex-wrap justify-center gap-3">
-            <ButtonLink href={whatsappUrl("Hello Maridady Motors, I'd like to sell my car through you.")}>WhatsApp us</ButtonLink>
+            <ButtonLink href={whatsappLink(contact, "Hello Maridady Motors, I'd like to sell my car through you.")}>WhatsApp us</ButtonLink>
             <ButtonLink href="/contact" variant="outline">
               Contact details
             </ButtonLink>

@@ -19,7 +19,7 @@ const str = (fd: FormData, k: string) => (typeof fd.get(k) === "string" ? (fd.ge
 /** Always answers the same way, so it cannot be used to find out who has an account. The email is sent after the response. */
 export async function requestResetAction(_prev: ResetState, fd: FormData): Promise<ResetState> {
   if (!accountsEnabled()) return { error: "Accounts are not available right now." };
-  if (!(await getSenderConfig())) return { error: "Resetting by email is not switched on for this site yet. Please ask the site owner to reset your password." };
+  if (!(await getSenderConfig())) return { error: "Resetting by email is not switched on for this site yet. Please contact us and we will reset your password." };
   if (!rateLimit(`reset:${clientIp(await headers())}`, 5, 60 * 60 * 1000).ok) return { error: "Too many requests. Please try again later." };
 
   const email = normaliseEmail(str(fd, "email"));

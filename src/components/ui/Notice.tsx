@@ -17,8 +17,8 @@ export function Notice({
     <div
       role="note"
       className={cn(
-        "flex gap-3 rounded-2xl border p-4 text-sm leading-relaxed",
-        tone === "dark" ? "border-white/10 bg-white/[0.03] text-silver" : "border-ink/10 bg-ink/[0.03] text-graphite",
+        "flex gap-3 rounded-lg p-4 text-sm leading-relaxed",
+        tone === "dark" ? "bg-white/[0.04] text-silver" : "bg-ink/[0.04] text-graphite",
         className,
       )}
     >
@@ -35,7 +35,7 @@ export function Tag({ children, tone = "dark", className }: { children: React.Re
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-full border px-2.5 py-1 text-[0.625rem] font-semibold uppercase tracking-[0.18em]",
+        "inline-flex items-center rounded-md border px-2.5 py-1 text-[0.625rem] font-semibold uppercase tracking-[0.18em]",
         tone === "dark" ? "border-white/15 text-silver" : "border-ink/15 text-graphite",
         className,
       )}

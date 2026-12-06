@@ -74,11 +74,20 @@ export type Vehicle = {
   /** A paid or scheduled feature ends at this time; empty means featured until switched off. */
   featuredUntil?: string;
   rejectionReason?: string;
+  /** Members' listings posted while a listing fee applies. "unpaid" listings wait for the fee before they go for review. */
+  listingFee?: { status: "unpaid" | "paid" | "waived"; paymentId?: string; at?: string; by?: string };
   listedAt: string;
   updatedAt: string;
   /** Position on the original site (0 = newest); used only to order the imported snapshot. */
   rank?: number;
+  /**
+   * Set when the listing shows a freely licensed photo of the same model instead of the car itself (until the
+   * dealership's own photos are added). Always labelled "Representative photo" with the photographer's credit.
+   */
+  photoCredit?: PhotoCredit;
 };
+
+export type PhotoCredit = { author: string; license: string; licenseUrl: string; source: string };
 
 /** The small subset of a listing needed to draw a card; keeps list pages light. */
 export type VehicleCardData = Pick<
@@ -99,12 +108,16 @@ export type VehicleCardData = Pick<
   | "importOffer"
   | "listedAt"
   | "source"
-> & { stockId?: string; image: string; image2?: string; featured: boolean; location: string | null; status: "published" | "reserved" | "sold" };
+> & { stockId?: string; representative?: boolean; image: string; image2?: string; featured: boolean; location: string | null; status: "published" | "reserved" | "sold" };
 
 /** The locations the original site filters by. A listing may state any place; these match by name (for example "Westlands, Nairobi" is in Nairobi). */
 export const locationOptions = ["Nairobi", "On Ship", "At Port Clearing", "Imports"] as const;
 
 export const vehicleTitle = (v: Pick<Vehicle, "year" | "make" | "model">) => `${v.year} ${v.make} ${v.model}`;
+
+/** A listing still waiting for review whose fee is unpaid (while the fee is switched on), so it cannot be approved yet. */
+export const feeDue = (v: Pick<Vehicle, "listingFee" | "status">, feeActive: boolean) =>
+  feeActive && v.listingFee?.status === "unpaid" && (v.status === "pending" || v.status === "rejected");
 
 /** Featured and not past its end date. Cached lists may lag by up to an hour. */
 export const isFeatured = (v: Pick<Vehicle, "featured" | "featuredUntil">) =>
@@ -112,6 +125,13 @@ export const isFeatured = (v: Pick<Vehicle, "featured" | "featuredUntil">) =>
 
 /** Maridady's own stock number, kept in the listing notes ("Stock ID E118-036"). */
 export const stockIdOf = (v: Pick<Vehicle, "notes">) => v.notes.map((n) => /^Stock ID (\S+)/.exec(n)?.[1]).find(Boolean);
+
+/** The listed colour, or undefined when the listing does not state one. */
+export const knownColour = (v: Pick<Vehicle, "colour">) => (v.colour && v.colour !== "Not stated" ? v.colour : undefined);
+
+/** True while the listing still shows a representative model photo rather than photos of the car itself. */
+export const isRepresentative = (v: Pick<Vehicle, "images" | "photoCredit">) =>
+  Boolean(v.photoCredit) && v.images.length > 0 && v.images.every((i) => i.startsWith("/images/representative/"));
 
 export function toCard(v: Vehicle): VehicleCardData {
   return {
@@ -132,6 +152,7 @@ export function toCard(v: Vehicle): VehicleCardData {
     listedAt: v.listedAt,
     source: v.source,
     stockId: stockIdOf(v),
+    ...(isRepresentative(v) ? { representative: true } : {}),
     image: v.images[0] ?? "",
     image2: v.images[1],
     featured: isFeatured(v),

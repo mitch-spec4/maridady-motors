@@ -3,7 +3,7 @@ import Image from "next/image";
 import { Suspense } from "react";
 import { CalendarClock, FileText, Percent, Sparkles } from "lucide-react";
 import { scenes } from "@/data/vehicles";
-import { business, whatsappUrl } from "@/lib/site";
+
 import { PageHero } from "@/components/ui/PageHero";
 import { ButtonLink } from "@/components/ui/Button";
 import { SectionHeading } from "@/components/ui/SectionHeading";
@@ -11,6 +11,8 @@ import { ProcessTimeline } from "@/components/ui/ProcessTimeline";
 import { Reveal } from "@/components/ui/Reveal";
 import { LoanCalculator } from "@/components/LoanCalculator";
 import { FinanceForm, FormSkeleton } from "@/components/forms/LinkedForms";
+import { whatsappLink } from "@/lib/contact";
+import { getContact, getSettings } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Car Loan Calculator & Bank Asset Finance",
@@ -61,7 +63,8 @@ const highlights = [
   { icon: FileText, title: "Up to 100% finance", body: "For employed applicants, depending on net salary; up to 80% for business people." },
 ];
 
-export default function LoanPage({ searchParams }: PageProps<"/car-loan-calculator">) {
+export default async function LoanPage({ searchParams }: PageProps<"/car-loan-calculator">) {
+  const contact = await getContact();
   return (
     <>
       <PageHero
@@ -100,12 +103,12 @@ export default function LoanPage({ searchParams }: PageProps<"/car-loan-calculat
 
       <section id="calculator" className="scroll-mt-24 py-20 sm:py-28">
         <div className="container-luxe">
-          <LoanCalculator />
+          <LoanCalculator start={(await getSettings()).estimate} />
         </div>
       </section>
 
       <section className="container-luxe pb-20 sm:pb-28">
-        <Reveal className="overflow-hidden rounded-[1.5rem]">
+        <Reveal className="overflow-hidden rounded-lg">
           <Image
             src="/images/site/asset-finance.jpg"
             alt="Asset finance approved banner from the Maridady Motors bank asset finance page"
@@ -125,7 +128,7 @@ export default function LoanPage({ searchParams }: PageProps<"/car-loan-calculat
               title="Get a finance quote"
               intro="We arrange financing for salaried individuals, businesses and the self-employed through a network of financiers. Tell us about the car and your plan, and the team will come back with options."
             />
-            <div className="mt-10 rounded-[1.25rem] border border-white/10 bg-ink p-7">
+            <div className="mt-10 rounded-lg border border-white/10 bg-ink p-7">
               <Sparkles aria-hidden className="size-5 text-brand-orange-light" strokeWidth={1.5} />
               <h3 className="mt-5 font-display text-2xl">Flexi-Pay</h3>
               <p className="mt-3 text-sm leading-relaxed text-mist">
@@ -145,7 +148,7 @@ export default function LoanPage({ searchParams }: PageProps<"/car-loan-calculat
           <SectionHeading eyebrow="Requirements" title="Documents the bank will ask for" />
           <div className="mt-14 grid gap-6 lg:grid-cols-3">
             {requirements.map((r, i) => (
-              <Reveal key={r.title} delay={i * 0.08} className="rounded-[1.25rem] border border-white/10 bg-ink p-8">
+              <Reveal key={r.title} delay={i * 0.08} className="rounded-lg border border-white/10 bg-ink p-8">
                 <FileText aria-hidden className="size-6 text-silver" strokeWidth={1.5} />
                 <h3 className="mt-6 font-display text-3xl">{r.title}</h3>
                 <ul className="mt-6 space-y-3 text-sm text-silver">
@@ -170,12 +173,12 @@ export default function LoanPage({ searchParams }: PageProps<"/car-loan-calculat
             intro={
               <>
                 Send all documents to WhatsApp{" "}
-                <a href={whatsappUrl("Hello Maridady Motors, I'd like to send my documents for bank asset finance.")} target="_blank" rel="noopener noreferrer" className="text-white underline underline-offset-4">
-                  {business.phoneDisplay}
+                <a href={whatsappLink(contact, "Hello Maridady Motors, I'd like to send my documents for bank asset finance.")} target="_blank" rel="noopener noreferrer" className="text-white underline underline-offset-4">
+                  {contact.whatsapp}
                 </a>{" "}
                 or email{" "}
-                <a href={`mailto:${business.email}`} className="text-white underline underline-offset-4">
-                  {business.email}
+                <a href={`mailto:${contact.email}`} className="text-white underline underline-offset-4">
+                  {contact.email}
                 </a>
                 .
               </>

@@ -22,8 +22,8 @@ function LinkedBadge({ v, light }: { v: Vehicle; light?: boolean }) {
     <p
       className={
         light
-          ? "mb-6 flex items-center gap-3 rounded-2xl border border-ink/10 bg-paper px-4 py-3 text-sm text-ink"
-          : "mb-6 flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm"
+          ? "mb-6 flex items-center gap-3 rounded-lg border border-ink/10 bg-paper px-4 py-3 text-sm text-ink"
+          : "mb-6 flex items-center gap-3 rounded-lg border border-white/10 bg-white/[0.04] px-4 py-3 text-sm"
       }
     >
       <CarFront aria-hidden className="size-4 shrink-0" />
@@ -86,11 +86,11 @@ export async function AppointmentForm({ searchParams }: { searchParams: Search }
 
 function ChooseCar({ action }: { action: string }) {
   return (
-    <div className="rounded-[1.25rem] border border-ink/10 bg-paper p-8">
+    <div className="rounded-lg border border-ink/10 bg-paper p-8">
       <CarFront aria-hidden className="size-6" />
       <p className="mt-4 font-display text-3xl">Choose a car first</p>
       <p className="mt-2 text-sm text-graphite">Open the car you are interested in and use &ldquo;{action}&rdquo; on its page.</p>
-      <Link href="/vehicles" className="mt-6 inline-flex rounded-full bg-ink px-6 py-3 text-sm font-semibold text-white">
+      <Link href="/vehicles" className="mt-6 inline-flex rounded-md bg-ink px-6 py-3 text-sm font-semibold text-white">
         Browse vehicles
       </Link>
     </div>
@@ -127,7 +127,7 @@ export function FormSkeleton({ light, rows = 6 }: { light?: boolean; rows?: numb
       {Array.from({ length: rows }, (_, i) => (
         <div key={i} className={i % 3 === 2 ? "sm:col-span-2" : ""}>
           <div className={`h-3 w-24 rounded ${bar}`} />
-          <div className={`mt-3 h-12 rounded-xl ${bar}`} />
+          <div className={`mt-3 h-12 rounded-md ${bar}`} />
         </div>
       ))}
       <div className={`h-12 w-48 rounded-full ${bar}`} />

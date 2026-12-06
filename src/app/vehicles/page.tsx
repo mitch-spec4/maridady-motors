@@ -8,6 +8,7 @@ import { PageHero } from "@/components/ui/PageHero";
 import { Notice } from "@/components/ui/Notice";
 import { InventoryBrowser, PAGE_SIZE } from "@/components/vehicles/InventoryBrowser";
 import { VehicleCard } from "@/components/vehicles/VehicleCard";
+import { isLaunched } from "@/lib/forms/config";
 
 export const metadata: Metadata = {
   title: "All Vehicles",
@@ -33,9 +34,18 @@ export default async function VehiclesPage() {
       />
       <section className="container-luxe py-16 sm:py-20">
         <Notice title="About these listings" className="mb-10">
-          Vehicles marked as Maridady stock were captured from maridadymotors.com on {formatDate(SNAPSHOT_DATE)}; prices, mileage and
-          availability may have changed—please confirm with Maridady Motors. Dealer and private-seller listings are posted
-          by their owners and reviewed by the owner of this concept site.
+          {isLaunched() ? (
+            <>
+              Prices, mileage and availability can change—please confirm with our team before you buy. Dealer and private-seller listings are
+              posted by their owners and checked by the Maridady Motors team.
+            </>
+          ) : (
+            <>
+              Vehicles marked as Maridady stock were captured from maridadymotors.com on {formatDate(SNAPSHOT_DATE)}; prices, mileage and
+              availability may have changed—please confirm with Maridady Motors. Dealer and private-seller listings are posted
+              by their owners and reviewed by the owner of this concept site.
+            </>
+          )}
         </Notice>
         <Suspense fallback={<StaticFallback cards={cards} />}>
           <InventoryBrowser vehicles={cards} />
@@ -49,7 +59,7 @@ export default async function VehiclesPage() {
 function StaticFallback({ cards }: { cards: VehicleCardData[] }) {
   return (
     <div className="lg:pl-[calc(18rem+3.5rem)]">
-      <div className="h-13 rounded-full border border-white/10 bg-charcoal" />
+      <div className="h-13 rounded-md border border-white/10 bg-charcoal" />
       <ul className="mt-16 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
         {[...cards].sort((a, b) => Number(b.featured) - Number(a.featured)).slice(0, PAGE_SIZE).map((v, i) => (
           <li key={v.slug}>

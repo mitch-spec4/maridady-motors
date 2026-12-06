@@ -1,9 +1,10 @@
 "use server";
 
+import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { requirePerm } from "@/lib/admin/session";
 import { actorName, audit } from "@/lib/audit";
-import { applyPayment, completePayment, failPayment, getPayment, isBuiltIn, listProducts, reconcile, refundedTotal, savePayment, saveProduct, type ProductKind } from "@/lib/payments/store";
+import { applyPayment, completePayment, failPayment, getPayment, isBuiltIn, listingFeeProduct, listProducts, reconcile, refundedTotal, savePayment, saveProduct, type ProductKind } from "@/lib/payments/store";
 import { notify } from "@/lib/notify";
 
 const str = (fd: FormData, k: string) => (typeof fd.get(k) === "string" ? (fd.get(k) as string).trim() : "");
@@ -99,4 +100,16 @@ export async function toggleProductAction(fd: FormData) {
     await audit(admin, p.active ? "Switched product off" : "Switched product on", p.id);
   }
   back();
+}
+
+/** The fee members pay to post a vehicle. Switching it off lets every new listing go straight for review. */
+export async function saveListingFeeAction(fd: FormData) {
+  const admin = await requirePerm("payments");
+  const price = Number(str(fd, "price").replace(/[,\s]/g, ""));
+  if (!Number.isInteger(price) || price < 1 || price > 1_000_000) back("Enter a listing fee between KES 1 and KES 1,000,000.");
+  const active = fd.get("active") === "on";
+  await saveProduct({ ...(await listingFeeProduct()), price, active });
+  updateTag("products");
+  await audit(admin, "Set listing fee", "Listing fee", `KES ${price} · ${active ? "on" : "off"}`);
+  back("Listing fee saved.");
 }

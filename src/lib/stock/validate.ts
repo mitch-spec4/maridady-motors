@@ -42,6 +42,8 @@ export const CURRENT_MAX_YEAR = 2027;
 
 const UPLOAD = /^\/media\/uploads\/([a-z0-9]{5,32})\/[a-f0-9]{32}\.(?:jpg|png|webp)$/;
 const SEED_IMAGE = /^\/images\/stock\/[a-z0-9-]+\/\d+\.jpg$/;
+/** A labelled photo of the same model (see src/data/representative-photos.json), kept until the car's own photos are added. */
+const MODEL_PHOTO = /^\/images\/representative\/[a-z0-9-]+\.jpg$/;
 /** Stand-in shown for bulk-imported vehicles until real photographs are added. */
 export const PLACEHOLDER_IMAGE = "/images/site/photo-soon.jpg";
 
@@ -129,7 +131,7 @@ export function parseListing(fd: FormData, opts: { admin: boolean; ownerKey: str
     else {
       for (const img of images) {
         const m = UPLOAD.exec(img);
-        const ok = m ? opts.admin || m[1] === opts.ownerKey : opts.admin && (SEED_IMAGE.test(img) || img === PLACEHOLDER_IMAGE);
+        const ok = m ? opts.admin || m[1] === opts.ownerKey : opts.admin && (SEED_IMAGE.test(img) || MODEL_PHOTO.test(img) || img === PLACEHOLDER_IMAGE);
         if (!ok) {
           errors.images = "One of the photos is not valid. Remove it and upload it again.";
           break;
@@ -137,6 +139,9 @@ export function parseListing(fd: FormData, opts: { admin: boolean; ownerKey: str
       }
     }
   }
+  // The car's own photos replace the stand-in (model photo or "photos coming soon") as soon as one is added.
+  const own = images.filter((i) => !MODEL_PHOTO.test(i) && i !== PLACEHOLDER_IMAGE);
+  if (own.length) images = own;
 
   if (Object.keys(errors).length || !make || !model || !year || !transmission || !fuel || !body || !condition) {
     return { errors, fields: undefined };

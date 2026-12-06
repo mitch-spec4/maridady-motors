@@ -12,10 +12,10 @@ export function SavedLink() {
     <Link
       href="/saved"
       aria-label={`Saved vehicles (${saved.length})`}
-      className="relative grid size-11 place-items-center rounded-full border border-white/15 text-silver transition-colors hover:border-white/40 hover:text-white"
+      className="relative grid size-11 place-items-center rounded-md text-silver transition-colors hover:bg-white/5 hover:text-white"
     >
       <Heart aria-hidden className="size-4" />
-      <span className="absolute -right-1 -top-1 grid min-w-5 place-items-center rounded-full bg-white px-1 text-[0.625rem] font-bold leading-5 text-ink">{saved.length}</span>
+      <span className="absolute -right-1 -top-1 grid min-w-5 place-items-center rounded-md bg-white px-1 text-[0.625rem] font-bold leading-5 text-ink">{saved.length}</span>
     </Link>
   );
 }

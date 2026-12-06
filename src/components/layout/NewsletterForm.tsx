@@ -2,11 +2,13 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { Loader2 } from "lucide-react";
+import { useFormsMode } from "@/components/forms/FormsConfig";
 
 type State = { s: "idle" } | { s: "sending" } | { s: "done"; mode: "confirm" | "recorded" } | { s: "error"; message: string };
 
 export function NewsletterForm() {
   const id = useId();
+  const launched = useFormsMode() === "live";
   const [email, setEmail] = useState("");
   const [honeypot, setHoneypot] = useState("");
   const [state, setState] = useState<State>({ s: "idle" });
@@ -38,7 +40,9 @@ export function NewsletterForm() {
       <p role="status" className="text-sm leading-relaxed text-silver">
         {state.mode === "confirm"
           ? "Almost done — check your inbox and open the confirmation link."
-          : "Thanks. This is a concept site: your address is saved to the site owner's private list and marked unconfirmed, because confirmation emails are not switched on yet."}
+          : launched
+            ? "Thanks — you are on the list."
+            : "Thanks. This is a concept site: your address is saved to the site owner's private list and marked unconfirmed, because confirmation emails are not switched on yet."}
       </p>
     );
   }
@@ -58,11 +62,11 @@ export function NewsletterForm() {
           placeholder="Your email address"
           aria-invalid={state.s === "error" ? true : undefined}
           aria-describedby={state.s === "error" ? `${id}-err` : undefined}
-          className="h-11 min-w-0 flex-1 rounded-full border border-white/15 bg-ink px-4 text-sm text-white placeholder:text-mist focus:border-white/50 focus:outline-none"
+          className="h-11 min-w-0 flex-1 rounded-md border border-white/15 bg-ink px-4 text-sm text-white placeholder:text-mist focus:border-white/50 focus:outline-none"
         />
         <button
           disabled={state.s === "sending"}
-          className="inline-flex h-11 items-center gap-2 rounded-full bg-brand-orange px-5 text-xs font-semibold text-ink hover:bg-brand-orange-light disabled:opacity-70"
+          className="inline-flex h-11 items-center gap-2 rounded-md bg-brand-orange px-5 text-xs font-semibold text-ink hover:bg-brand-orange-light disabled:opacity-70"
         >
           {state.s === "sending" && <Loader2 aria-hidden className="size-3.5 animate-spin" />}
           Subscribe

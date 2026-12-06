@@ -7,9 +7,10 @@ import { notify } from "@/lib/notify";
 import { business } from "@/lib/site";
 import { AlreadyExistsError, getJson, listPaths, putJson, readAllJson, remove } from "@/lib/storage";
 import { readStock, writeStock } from "@/lib/stock/store";
+import { LISTING_FEE_ID, listingFeeDefault } from "./fee";
 import { stkQuery, type Mode } from "./mpesa";
 
-export type ProductKind = "feature" | "subscription" | "ad";
+export type ProductKind = "feature" | "subscription" | "ad" | "listing";
 export type Product = { id: string; name: string; kind: ProductKind; price: number; days: number; description: string; active: boolean };
 
 export type Payment = {
@@ -48,13 +49,16 @@ const builtIn: Product[] = [
 
 const PRODUCT_ID = /^[a-z0-9-]{3,40}$/;
 
+/** Every product, read fresh: the listing fee first, then the published featured prices, then the owner's own products. */
 export async function listProducts(): Promise<Product[]> {
   const custom = await readAllJson<Product>("products/", 100);
-  return [...builtIn, ...custom.sort((a, b) => a.name.localeCompare(b.name))];
+  const fee = { ...listingFeeDefault, ...custom.find((p) => p.id === LISTING_FEE_ID) };
+  return [fee, ...builtIn, ...custom.filter((p) => p.id !== LISTING_FEE_ID).sort((a, b) => a.name.localeCompare(b.name))];
 }
+export const listingFeeProduct = async () => (await listProducts())[0];
 export const getProduct = async (id: string) => (PRODUCT_ID.test(id) ? ((await listProducts()).find((p) => p.id === id) ?? null) : null);
 export const saveProduct = (p: Product) => putJson(`products/${p.id}.json`, p);
-export const isBuiltIn = (id: string) => builtIn.some((p) => p.id === id);
+export const isBuiltIn = (id: string) => id === LISTING_FEE_ID || builtIn.some((p) => p.id === id);
 
 export const getPayment = async (id: string) => (PAYMENT_ID.test(id) ? getJson<Payment>(`payments/${id}.json`) : null);
 export const savePayment = (p: Payment) => putJson(`payments/${p.id}.json`, p);
@@ -106,6 +110,15 @@ export async function applyPayment(p: Payment): Promise<boolean> {
         revalidateTag("stock", { expire: 0 });
         return true;
       }
+    } else if (p.kind === "listing" && p.listingSlug) {
+      // The fee sends the listing for review. A listing that is gone, or was already paid or waived, needs a person (usually a refund).
+      const v = await readStock(p.listingSlug);
+      if (v && v.ownerId === p.ownerId && v.listingFee?.status === "unpaid") {
+        const now = new Date().toISOString();
+        await writeStock({ ...v, listingFee: { status: "paid", paymentId: p.id, at: now }, updatedAt: now });
+        revalidateTag("stock", { expire: 0 });
+        return true;
+      }
     } else if (p.kind === "subscription") {
       const u = await getUserById(p.ownerId);
       if (u) {
@@ -137,7 +150,8 @@ export async function completePayment(id: string, by: string, receipt?: string) 
   }
   await savePayment(p);
   await audit(by, "Payment confirmed", p.id, `KES ${p.amount} · ${p.productName}${p.applied ? "" : " · needs staff action"}`);
-  await notify(p.ownerId, `Payment received: ${p.productName} (KES ${p.amount.toLocaleString("en-KE")}). Receipt ${p.id}.`, `/receipt/${p.id}`);
+  const next = p.kind === "listing" && p.applied ? " Your listing is now waiting for review." : "";
+  await notify(p.ownerId, `Payment received: ${p.productName} (KES ${p.amount.toLocaleString("en-KE")}). Receipt ${p.id}.${next}`, `/receipt/${p.id}`);
   return p;
 }
 

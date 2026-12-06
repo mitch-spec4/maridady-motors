@@ -8,18 +8,23 @@ import { Notice } from "@/components/ui/Notice";
 
 export const metadata: Metadata = {
   title: "Privacy Notice",
-  description: "How this independent concept website handles the details you enter into its forms.",
+  description: "How this website handles the details you enter into its forms.",
 };
 
 export default function PrivacyPage() {
   const live = getDeliveryMode() === "live";
   const days = getRetentionDays();
   const operator = process.env.NEXT_PUBLIC_PRIVACY_CONTACT;
+  const owner = live ? "our team" : "the site owner";
 
   const sections: { title: string; body: React.ReactNode }[] = [
     {
       title: "Who runs this website",
-      body: (
+      body: live ? (
+        <p>
+          This website is run by {business.legalName}, which decides how the details you give are used and is responsible for them.
+        </p>
+      ) : (
         <p>
           This is an independent concept redesign. It is not operated by, endorsed by or affiliated with{" "}
           {business.legalName}. {business.legalName} has its own privacy practices for its own services, which this
@@ -74,8 +79,8 @@ export default function PrivacyPage() {
       body: (
         <>
           <p>
-            A vehicle you post is reviewed by the site owner. Once approved, its details and photos are public. Your name,
-            email and phone number are never shown on it. Enquiries about it reach the site owner, not you directly.
+            A vehicle you post is reviewed by {owner}. Once approved, its details and photos are public. Your name,
+            email and phone number are never shown on it. Enquiries about it reach {owner}, not you directly.
           </p>
           <p>
             Newsletter sign-ups are used only to send car news and offers, and every email includes an unsubscribe link.
@@ -95,8 +100,8 @@ export default function PrivacyPage() {
           </p>
           <p>
             Enquiries and request records are deleted automatically {days} days after their last update, and photos sent with a request {days} days after they were uploaded. Accounts, listings, photos and
-            newsletter addresses are kept until you delete them (account page or unsubscribe link) or the site owner removes them. Payment records are kept for the
-            owner&apos;s accounting needs. The back-office activity log is kept for a year, and a nightly safety copy of the site&apos;s records for 30 days. You can ask for
+            newsletter addresses are kept until you delete them (account page or unsubscribe link) or {owner} removes them. Payment records are kept for
+            accounting needs. The back-office activity log is kept for a year, and a nightly safety copy of the site&apos;s records for 30 days. You can ask for
             earlier deletion at any time. Deleted photos can remain in a cache for up to five minutes. Signed-in members can download a copy of their own data from their account page.
           </p>
         </>
@@ -123,7 +128,7 @@ export default function PrivacyPage() {
               enquiry reference.
             </>
           ) : (
-            <>Send a request through the <Link className="underline underline-offset-4" href="/contact">contact form</Link> (choose “Privacy / data request”) and quote your enquiry reference; it goes straight to the site operator. You may also complain to the Office of the Data Protection Commissioner.</>
+            <>Send a request through the <Link className="underline underline-offset-4" href="/contact">contact form</Link> (choose “Privacy / data request”) and quote your enquiry reference; it goes straight to {live ? "our team" : "the site operator"}. You may also complain to the Office of the Data Protection Commissioner.</>
           )}
         </p>
       ),
@@ -139,7 +144,7 @@ export default function PrivacyPage() {
             Privacy <em className="text-silver">notice</em>
           </>
         }
-        intro="How this concept website handles the details you enter into its forms."
+        intro={live ? "How this website handles the details you enter into its forms." : "How this concept website handles the details you enter into its forms."}
         image={scenes.dashboard}
         imageAlt="Maridady Motors clients at the showroom"
         crumbs={[{ label: "Home", href: "/" }, { label: "Privacy" }]}

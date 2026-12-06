@@ -4,14 +4,25 @@ import { business } from "@/lib/site";
 import { scenes } from "@/data/vehicles";
 import { PageHero } from "@/components/ui/PageHero";
 import { Notice } from "@/components/ui/Notice";
+import { isLaunched } from "@/lib/forms/config";
 
 export const metadata: Metadata = {
   title: "Terms of Use",
-  description: "Terms for using this independent concept website, its accounts and its vehicle listings.",
+  description: "Terms for using this website, its accounts and its vehicle listings.",
 };
 
-const sections: { title: string; body: React.ReactNode }[] = [
-  {
+const sections = (live: boolean): { title: string; body: React.ReactNode }[] => [
+  live
+    ? {
+        title: "About these terms",
+        body: (
+          <p>
+            This website is run by {business.legalName} (&ldquo;Maridady Motors&rdquo;, &ldquo;we&rdquo;). These terms apply when you use the
+            website, create an account or post a vehicle.
+          </p>
+        ),
+      }
+    : {
     title: "This is a concept website",
     body: (
       <p>
@@ -40,15 +51,25 @@ const sections: { title: string; body: React.ReactNode }[] = [
           offensive.
         </p>
         <p>
-          The site owner reviews listings before they are published, may edit, refuse or remove any listing, and may close accounts that break
+          {live ? "We review" : "The site owner reviews"} listings before they are published, may edit, refuse or remove any listing, and may close accounts that break
           these terms. Edited listings are reviewed again. You can delete your listings or your account at any time from your account page.
+        </p>
+        <p>
+          Posting a vehicle may carry a one-off listing fee, and featured placement and dealer plans are optional paid extras. The price is always shown before you pay, and
+          payments are made by M-Pesa. A listing fee covers that listing: if it needs changes, you can edit it and send it back without paying again. You can ask for a
+          refund from the payment receipt.
         </p>
       </>
     ),
   },
   {
     title: "Enquiries",
-    body: (
+    body: live ? (
+      <p>
+        Enquiries sent through the forms are emailed to our team. Listings posted by private sellers and other dealers are their own: we check them
+        before publishing, but inspect any vehicle and its documents before you pay.
+      </p>
+    ) : (
       <p>
         Enquiries sent through the forms go to the site owner&apos;s private inbox unless the privacy notice says otherwise. The site owner is not a
         dealer and does not guarantee any seller&apos;s response or any vehicle&apos;s condition.
@@ -63,7 +84,7 @@ const sections: { title: string; body: React.ReactNode }[] = [
     title: "Liability",
     body: (
       <p>
-        The site is provided as it is. To the extent the law allows, the site owner is not liable for losses arising from reliance on listings,
+        The site is provided as it is. To the extent the law allows, {live ? "we are" : "the site owner is"} not liable for losses arising from reliance on listings,
         estimates or articles, or from dealings between visitors and sellers. Nothing here limits any right you have under Kenyan consumer law.
       </p>
     ),
@@ -83,6 +104,7 @@ const sections: { title: string; body: React.ReactNode }[] = [
 ];
 
 export default function TermsPage() {
+  const live = isLaunched();
   return (
     <>
       <PageHero
@@ -92,7 +114,7 @@ export default function TermsPage() {
             Terms of <em className="text-silver">use</em>
           </>
         }
-        intro="The ground rules for using this concept website, its accounts and its listings."
+        intro={live ? "The ground rules for using this website, its accounts and its listings." : "The ground rules for using this concept website, its accounts and its listings."}
         image={scenes.dashboard}
         imageAlt="Maridady Motors clients at the showroom"
         crumbs={[{ label: "Home", href: "/" }, { label: "Terms" }]}
@@ -100,11 +122,13 @@ export default function TermsPage() {
       <section className="py-20 sm:py-28">
         <div className="container-luxe">
           <div className="mx-auto max-w-2xl">
-            <Notice title="Draft for review">
-              These terms were written for this concept site, not by a lawyer. Have them reviewed before the site is used for real transactions.
-            </Notice>
-            <div className="mt-12 space-y-12">
-              {sections.map((s) => (
+            {!live && (
+              <Notice title="Draft for review">
+                These terms were written for this concept site, not by a lawyer. Have them reviewed before the site is used for real transactions.
+              </Notice>
+            )}
+            <div className={live ? "space-y-12" : "mt-12 space-y-12"}>
+              {sections(live).map((s) => (
                 <div key={s.title}>
                   <h2 className="font-display text-3xl">{s.title}</h2>
                   <div className="mt-4 space-y-4 leading-relaxed text-silver">{s.body}</div>

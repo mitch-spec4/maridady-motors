@@ -2,7 +2,7 @@
 
 ## 1. Configuration
 
-Set these in the Vercel project (Settings → Environment Variables). Mark secrets **Sensitive**. Changing any variable needs a redeploy.
+Set these in the Vercel project (Settings → Environment Variables). Mark secrets **Sensitive**. Changing any variable needs a redeploy. `.env.example` lists every variable with placeholders; copy it to `.env.local` for local work (all `.env*` files except the example are git-ignored).
 
 | Variable | Needed for | Notes |
 | --- | --- | --- |
@@ -10,7 +10,7 @@ Set these in the Vercel project (Settings → Environment Variables). Mark secre
 | `ADMIN_PASSWORD` | owner sign-in to `/admin` | Long and random. Staff use their own accounts |
 | `SESSION_SECRET` | sessions, newsletter links, password-reset links, M-Pesa callback address | 32+ random characters. Changing it signs everyone out and changes the M-Pesa callback address |
 | `NEXT_PUBLIC_SITE_URL` | absolute links, sitemap, M-Pesa callbacks | The public **https** address |
-| `FORMS_DELIVERY` | enquiry wording | `demo` (default) or `live`. Use `live` only once Maridady Motors has authorised this site to receive enquiries |
+| `FORMS_DELIVERY` | go-live switch | `demo` (default) or `live`. `live` emails enquiries to Maridady and removes every "concept"/"demo" note from the public pages. Use it only once Maridady Motors has approved the site and email is set up |
 | `FORMS_RETENTION_DAYS` | leads and enquiries | Default 90, maximum 730 |
 | `RESEND_API_KEY`, `FORMS_FROM_EMAIL` | any email: customer messages, newsletter, password reset | From address must belong to a domain verified in Resend |
 | `FORMS_TO_EMAIL` | emailing enquiries to the team | Comma-separated. Required for `live` delivery |
@@ -68,7 +68,7 @@ Restore: **Admin → Backup → Restore missing records**, upload a backup and t
 
 ## 5. Security and data protection
 
-Implemented: signed HttpOnly session cookies (SameSite Strict for staff, Lax for members) that stop working as soon as the password is changed or reset, scrypt password hashing, role-based access checked on every page, action and download, an audit log, same-origin checks, per-IP and per-account rate limits, honeypot and minimum-fill-time on forms, body-size caps, server-side validation of every field, safe uploads (type, magic bytes, size, random names, `nosniff`), formula-safe CSV exports, private storage with no public listing, secrets only in environment variables, a Content-Security-Policy and other security headers, no analytics or tracking cookies, retention limits with automatic deletion, member self-service data download and deletion.
+Implemented: signed HttpOnly session cookies (SameSite Strict for staff, Lax for members) that stop working as soon as the password is changed or reset, scrypt password hashing, role-based access checked on every page, action and download, an audit log, same-origin checks, per-IP and per-account rate limits, honeypot and minimum-fill-time on forms, body-size caps, server-side validation of every field, safe uploads (type, magic bytes, size, random names, `nosniff`), formula-safe CSV exports, private storage with no public listing, secrets only in environment variables, a Content-Security-Policy, HSTS and other security headers, no analytics or tracking cookies, retention limits with automatic deletion, member self-service data download and deletion.
 
 Owner responsibilities (not something code can do):
 
@@ -80,8 +80,10 @@ Owner responsibilities (not something code can do):
 
 ## 6. Launch checklist (what needs credentials or approval)
 
-1. Written approval from Maridady Motors to publish this site (name, logo, photos). Then `ALLOW_INDEXING=true`, and review the "independent concept" notices.
-2. Resend account and verified domain (`RESEND_API_KEY`, `FORMS_FROM_EMAIL`, `FORMS_TO_EMAIL`), then `FORMS_DELIVERY=live` if Maridady wants enquiries delivered to them.
+1. Written approval from Maridady Motors to publish this site (name, logo, photos), and the legal review of Terms and Privacy (item 5). Agree the listing fee in the same agreement.
+2. Resend account and verified domain (`RESEND_API_KEY`, `FORMS_FROM_EMAIL`, `FORMS_TO_EMAIL`).
+   Then set `FORMS_DELIVERY=live` and `ALLOW_INDEXING=true` and redeploy. This is the go-live switch: enquiries are emailed to Maridady, and every "concept" and "demo" note (header banner, footer, page titles, form notes, Terms, Privacy, account and listing notes) disappears at once. Until then those notes stay, so visitors are never told their enquiry reached Maridady when it did not.
+   To check a build before switching, run the go-live check in `tests/e2e/launch.js` (instructions at the top of the file); it uses a stand-in email service (`RESEND_API_URL`) so nothing is sent.
 3. M-Pesa: sandbox first, then the business's own live credentials and Safaricom approval.
 4. Strong `ADMIN_PASSWORD`, `SESSION_SECRET`, `CRON_SECRET`; staff accounts instead of sharing the owner password.
 5. Legal review of Terms and Privacy; privacy contact; ODPC registration if required.

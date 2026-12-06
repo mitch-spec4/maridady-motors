@@ -165,7 +165,7 @@ function SearchPanel({ onClose }: { onClose: () => void }) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-            className="relative flex max-h-[80vh] w-full max-w-2xl flex-col overflow-hidden rounded-[1.5rem] border border-white/15 bg-charcoal shadow-2xl shadow-black/60"
+            className="relative flex max-h-[80vh] w-full max-w-2xl flex-col overflow-hidden rounded-lg border border-white/15 bg-charcoal shadow-2xl shadow-black/60"
           >
             <div className="flex items-center gap-3 border-b border-white/10 px-5">
               {loading ? <Loader2 aria-hidden className="size-5 shrink-0 animate-spin text-silver" /> : <Search aria-hidden className="size-5 shrink-0 text-silver" />}
@@ -207,7 +207,7 @@ function SearchPanel({ onClose }: { onClose: () => void }) {
                       <ul className="flex flex-wrap gap-2">
                         {recent.map((r) => (
                           <li key={r}>
-                            <button type="button" onClick={() => setQ(r)} className="inline-flex items-center gap-2 rounded-full border border-white/15 px-3.5 py-2 text-sm text-silver hover:border-white hover:text-white">
+                            <button type="button" onClick={() => setQ(r)} className="inline-flex items-center gap-2 rounded-md border border-white/15 px-3.5 py-2 text-sm text-silver hover:border-white hover:text-white">
                               <Clock aria-hidden className="size-3.5" /> {r}
                             </button>
                           </li>
@@ -220,7 +220,7 @@ function SearchPanel({ onClose }: { onClose: () => void }) {
                     <ul className="flex flex-wrap gap-2">
                       {popularSearches.map((s) => (
                         <li key={s}>
-                          <button type="button" onClick={() => setQ(s)} className="rounded-full border border-white/15 px-3.5 py-2 text-sm text-silver hover:border-white hover:text-white">
+                          <button type="button" onClick={() => setQ(s)} className="rounded-md border border-white/15 px-3.5 py-2 text-sm text-silver hover:border-white hover:text-white">
                             {s}
                           </button>
                         </li>
@@ -232,7 +232,7 @@ function SearchPanel({ onClose }: { onClose: () => void }) {
                     <ul className="grid gap-1 sm:grid-cols-2">
                       {sitePages.slice(1, 5).map((p) => (
                         <li key={p.href}>
-                          <button type="button" onClick={() => go(p.href)} className="group flex w-full items-center justify-between rounded-xl px-3 py-3 text-left text-sm text-silver hover:bg-white/5 hover:text-white">
+                          <button type="button" onClick={() => go(p.href)} className="group flex w-full items-center justify-between rounded-md px-3 py-3 text-left text-sm text-silver hover:bg-white/5 hover:text-white">
                             {p.title}
                             <ArrowRight aria-hidden className="size-4 opacity-0 transition-opacity group-hover:opacity-100" />
                           </button>
@@ -252,7 +252,7 @@ function SearchPanel({ onClose }: { onClose: () => void }) {
                     <p className="flex flex-wrap items-center gap-2 px-5 pt-4 text-xs text-mist">
                       Understood as
                       {data.chips.map((c) => (
-                        <span key={c} className="rounded-full border border-white/15 px-2.5 py-1 text-silver">{c}</span>
+                        <span key={c} className="rounded-md border border-white/15 px-2.5 py-1 text-silver">{c}</span>
                       ))}
                     </p>
                   )}
@@ -260,7 +260,7 @@ function SearchPanel({ onClose }: { onClose: () => void }) {
                     <div className="p-8 text-center">
                       <p className="font-display text-3xl">Nothing found for “{data.query}”</p>
                       <p className="mx-auto mt-3 max-w-sm text-sm text-mist">Try a make or model, or tell us what you want and we will search overseas for it.</p>
-                      <button type="button" onClick={() => go("/import-on-behalf#import-enquiry")} className="mt-6 rounded-full bg-brand-orange px-6 py-3 text-sm font-semibold text-ink hover:bg-brand-orange-light">
+                      <button type="button" onClick={() => go("/import-on-behalf#import-enquiry")} className="mt-6 rounded-md bg-brand-orange px-6 py-3 text-sm font-semibold text-ink hover:bg-brand-orange-light">
                         Request a vehicle
                       </button>
                     </div>
@@ -282,7 +282,7 @@ function SearchPanel({ onClose }: { onClose: () => void }) {
                               onMouseMove={() => setActive(i)}
                               onClick={() => go(it.href)}
                               className={cn(
-                                "flex cursor-pointer items-center gap-4 rounded-xl px-3 py-2.5 text-left transition-colors",
+                                "flex cursor-pointer items-center gap-4 rounded-md px-3 py-2.5 text-left transition-colors",
                                 active === i ? "bg-white/10" : "hover:bg-white/5",
                                 it.kind === "all" && "mt-2 rounded-t-none border-t border-white/10 pt-4",
                               )}

@@ -21,7 +21,7 @@ export function SaveButton({ slug, title, variant = "card" }: Props) {
         aria-pressed={on}
         aria-label={label}
         className={cn(
-          "inline-flex items-center gap-2 rounded-full border px-4 py-2.5 text-xs font-semibold transition-colors",
+          "inline-flex items-center gap-2 rounded-md border px-4 py-2.5 text-xs font-semibold transition-colors",
           on ? "border-white bg-white text-ink" : "border-white/15 text-silver hover:border-white hover:text-white",
         )}
       >

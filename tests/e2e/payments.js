@@ -1,4 +1,4 @@
-// Payments: simulated M-Pesa flow, receipts, refunds, callback safety, products, subscriptions.
+// Payments: simulated M-Pesa flow, receipts, refunds, callback safety, listing fee, products, subscriptions.
 const { chromium } = require('playwright');
 const crypto = require('crypto');
 const fs = require('fs');
@@ -149,6 +149,73 @@ const readJson = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
     check('unknown checkout ids are acknowledged and ignored', (await post(cbSecret, body('ws_CO_UNKNOWN_X', 0, 900))).status === 200);
   });
 
+  const IMG = path.join(__dirname, 'fixtures');
+  const p2 = path.join(require('os').tmpdir(), 'vz-fee-p2.jpg');
+  fs.copyFileSync(path.join(IMG, 'p0.jpg'), p2);
+  const stockFor = (model) => fs.readdirSync(path.join(DATA, 'stock')).map((f) => readJson(path.join(DATA, 'stock', f))).find((v) => v.ownerId === user.id && v.model === model);
+  async function postListing(p, model, submit) {
+    await p.goto(base + '/account/listings/new', { waitUntil: 'networkidle' });
+    const f = p.locator('main form').first();
+    await f.locator('#f-make').fill('Toyota'); await f.locator('#f-model').fill(model); await f.locator('#f-year').fill('2018'); await f.locator('#f-price').fill('2450000');
+    for (const [n, v] of [['transmission', 'Automatic'], ['fuel', 'Petrol'], ['body', 'SUV'], ['condition', 'Foreign used']]) await f.locator(`#f-${n}`).selectOption(v);
+    await f.locator('input[type=file]').setInputFiles([path.join(IMG, 'p0.jpg'), path.join(IMG, 'p1.jpg'), p2]);
+    await p.waitForFunction(() => JSON.parse(document.querySelector('input[name=images]').value).length === 3, null, { timeout: 30000 });
+    await f.getByRole('button', { name: submit }).click();
+  }
+
+  await step('listing fee', async () => {
+    await O.p.goto(base + '/admin/payments', { waitUntil: 'networkidle' });
+    const feeForm = O.p.locator('form', { has: O.p.getByRole('button', { name: 'Save listing fee' }) });
+    check('listing fee starts at KES 500 and is switched on', (await feeForm.locator('input[name=price]').inputValue()) === '500' && (await feeForm.locator('input[name=active]').isChecked()));
+    await feeForm.locator('input[name=price]').fill('750');
+    await feeForm.getByRole('button', { name: 'Save listing fee' }).click();
+    await O.p.getByText('Listing fee saved.').waitFor();
+    const sell = await (await fetch(base + '/sell')).text();
+    check('sell page states the new listing fee', sell.includes('KES 750') && sell.includes('Pay the listing fee'));
+
+    await postListing(M.p, 'Harrier FeeTest', 'Continue to payment');
+    await M.p.waitForURL(/\/account\/listings\/[^/]+\/pay$/);
+    await M.p.getByRole('button', { name: 'Pay KES 750 with M-Pesa' }).waitFor();
+    const t = await M.p.locator('main').innerText();
+    check('member is asked to pay KES 750 before review', /Pay the listing fee/.test(t) && /KES 750/.test(t));
+    const v = stockFor('Harrier FeeTest');
+    check('new listing waits for its fee', Boolean(v && v.status === 'pending' && v.listingFee && v.listingFee.status === 'unpaid'), JSON.stringify(v && v.listingFee));
+
+    await O.p.goto(base + '/admin/stock?status=pending', { waitUntil: 'networkidle' });
+    const row = O.p.locator('li', { hasText: 'Harrier FeeTest' });
+    check('stock shows the fee is unpaid and offers no Approve', /Listing fee not paid/i.test(await row.innerText()) && (await row.getByRole('button', { name: 'Approve' }).count()) === 0);
+    const bad = await M.c.request.post(base + '/api/payments', { headers: { 'Content-Type': 'application/json' }, data: { productId: 'listing-fee', phone: '0712345678', slug } });
+    check('a fee cannot be paid for a listing that has nothing to pay', bad.status() === 422);
+
+    await M.p.getByRole('button', { name: 'Pay KES 750 with M-Pesa' }).click();
+    await M.p.getByRole('button', { name: /Waiting for your payment/ }).waitFor();
+    const pay = fs.readdirSync(path.join(DATA, 'payments')).map((f) => readJson(path.join(DATA, 'payments', f))).find((x) => x.kind === 'listing');
+    check('listing fee payment stored for KES 750, all to Maridady (no split recorded)', Boolean(pay && pay.amount === 750 && pay.listingSlug === v.slug && pay.status === 'pending' && !('sharePercent' in pay)));
+    await O.p.goto(base + '/admin/payments?status=pending', { waitUntil: 'networkidle' });
+    const prow = O.p.locator('li', { hasText: pay.id });
+    await prow.locator('summary').click();
+    await prow.getByRole('button', { name: 'Simulate: customer paid' }).click();
+    await prow.getByText('Paid', { exact: true }).first().waitFor();
+    await M.p.getByText('Your listing is now waiting for review.').waitFor({ timeout: 15000 });
+    const after = stockFor('Harrier FeeTest');
+    check('paying the fee sends the listing for review', after.listingFee.status === 'paid' && after.listingFee.paymentId === pay.id && after.status === 'pending');
+    await O.p.goto(base + '/admin/stock?status=pending', { waitUntil: 'networkidle' });
+    const row2 = O.p.locator('li', { hasText: 'Harrier FeeTest' });
+    check('staff can approve once the fee is paid', /Fee paid/i.test(await row2.innerText()) && (await row2.getByRole('button', { name: 'Approve' }).count()) === 1);
+
+    await postListing(M.p, 'Vitz WaiveTest', 'Continue to payment');
+    await M.p.waitForURL(/\/pay$/);
+    await M.p.goto(base + '/account', { waitUntil: 'networkidle' });
+    const mrow = M.p.locator('li', { hasText: 'Vitz WaiveTest' });
+    check('account shows the unpaid listing with a pay button', /Awaiting payment/i.test(await mrow.innerText()) && (await mrow.getByRole('link', { name: 'Pay listing fee' }).count()) === 1);
+    await O.p.goto(base + '/admin/stock?status=pending', { waitUntil: 'networkidle' });
+    const wrow = O.p.locator('li', { hasText: 'Vitz WaiveTest' });
+    await wrow.getByText('Waive fee…').click();
+    await wrow.getByRole('button', { name: 'Waive the fee and allow approval' }).click();
+    await O.p.waitForURL(/\/admin\/stock$/);
+    check('staff can waive a fee, and then approve', stockFor('Vitz WaiveTest').listingFee.status === 'waived' && (await O.p.locator('li', { hasText: 'Vitz WaiveTest' }).getByRole('button', { name: 'Approve' }).count()) === 1);
+  });
+
   await step('products and subscriptions', async () => {
     await O.p.goto(base + '/admin/payments', { waitUntil: 'networkidle' });
     const f = O.p.locator('form', { has: O.p.locator('input[name=price]') }).last();
@@ -158,7 +225,7 @@ const readJson = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
     await O.p.getByText('Product saved.').waitFor();
     await M.p.goto(base + '/account', { waitUntil: 'networkidle' });
     const panel = M.p.locator('section[aria-labelledby=plans-heading]');
-    await panel.locator('select').selectOption({ index: 0 });
+    if (await panel.locator('select').count()) await panel.locator('select').selectOption({ index: 0 });
     await panel.getByRole('button', { name: 'Pay with M-Pesa' }).click();
     await panel.getByRole('button', { name: /Waiting/ }).waitFor();
     await O.p.goto(base + '/admin/payments?status=pending', { waitUntil: 'networkidle' });
@@ -170,6 +237,13 @@ const readJson = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
     check('paid subscription shows as the current plan', /Current plan: Dealer plan — 30 days until/.test(await M.p.locator('main').innerText()));
   });
 
+  await step('a plan covers the listing fee', async () => {
+    await postListing(M.p, 'Prado PlanTest', 'Submit for review');
+    await M.p.waitForURL(/\/account\?saved=created/);
+    const v = stockFor('Prado PlanTest');
+    check('plan holders list without paying (recorded as covered by the plan)', Boolean(v && v.listingFee && v.listingFee.status === 'waived' && /^Plan: Dealer plan/.test(v.listingFee.by)), JSON.stringify(v && v.listingFee));
+  });
+
   await step('permissions and export', async () => {
     const F = await mk(); await F.p.goto(base + '/admin', { waitUntil: 'networkidle' });
     await F.p.locator('#admin-email').fill('fin@test.local'); await F.p.locator('#admin-password').fill('staff-pass-12345'); await F.p.getByRole('button', { name: 'Sign in' }).click();
@@ -177,7 +251,9 @@ const readJson = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
     await F.p.goto(base + '/admin/payments', { waitUntil: 'networkidle' });
     check('finance staff can open payments', (await F.p.getByRole('heading', { name: 'Payments' }).count()) === 1);
     const csv = await F.c.request.get(base + '/admin/payments/export');
-    check('finance staff can export payments CSV', csv.status() === 200 && (await csv.text()).includes(payId));
+    const csvText = await csv.text();
+    check('finance staff can export payments CSV', csv.status() === 200 && csvText.includes(payId));
+    check('nothing about a developer share anywhere in payments', !/developer share/i.test(csvText) && !/developer/i.test(await F.p.locator('main').innerText()));
     const S = await mk(); await S.p.goto(base + '/admin', { waitUntil: 'networkidle' });
     await S.p.locator('#admin-email').fill('sam@test.local'); await S.p.locator('#admin-password').fill('staff-pass-12345'); await S.p.getByRole('button', { name: 'Sign in' }).click();
     await S.p.getByRole('heading', { name: 'Leads' }).waitFor();

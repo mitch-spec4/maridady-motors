@@ -44,9 +44,9 @@ async function Content({ params }: { params: PageProps<"/receipt/[id]">["params"
   ];
 
   return (
-    <article className="mx-auto max-w-xl rounded-[1.5rem] border border-white/15 bg-charcoal p-8 print:border-black print:bg-white print:text-black">
+    <article className="mx-auto max-w-xl rounded-lg border border-white/15 bg-charcoal p-8 print:border-black print:bg-white print:text-black">
       {test && (
-        <p className="mb-6 rounded-xl border border-amber-300/40 bg-amber-500/10 px-4 py-3 text-sm font-semibold text-amber-100 print:border-black print:text-black">
+        <p className="mb-6 rounded-md border border-amber-300/40 bg-amber-500/10 px-4 py-3 text-sm font-semibold text-amber-100 print:border-black print:text-black">
           TEST RECEIPT — no real money was charged ({p.mode}).
         </p>
       )}
@@ -82,8 +82,8 @@ async function Content({ params }: { params: PageProps<"/receipt/[id]">["params"
           <label htmlFor="refund-reason" className="mb-2 block text-xs font-semibold text-silver">
             Need a refund? Tell us why
           </label>
-          <textarea id="refund-reason" name="reason" rows={2} maxLength={300} className="w-full rounded-xl border border-white/10 bg-ink px-4 py-3 text-sm text-white" />
-          <button className="mt-3 rounded-full border border-white/25 px-5 py-2.5 text-sm font-semibold hover:border-white">Request a refund</button>
+          <textarea id="refund-reason" name="reason" rows={2} maxLength={300} className="w-full rounded-md border border-white/10 bg-ink px-4 py-3 text-sm text-white" />
+          <button className="mt-3 rounded-md border border-white/25 px-5 py-2.5 text-sm font-semibold hover:border-white">Request a refund</button>
         </form>
       )}
       {p.refundRequest && <p className="mt-8 text-sm text-silver print:hidden">Refund requested on {formatDate(p.refundRequest.at)}. The team will review it.</p>}

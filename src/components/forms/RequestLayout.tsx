@@ -1,7 +1,9 @@
 import { Check } from "lucide-react";
-import { business, whatsappUrl } from "@/lib/site";
+
 import { PageHero } from "@/components/ui/PageHero";
 import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
+import { telHref, whatsappLink } from "@/lib/contact";
+import { getContact } from "@/lib/content";
 
 type Props = {
   eyebrow: string;
@@ -19,7 +21,8 @@ type Props = {
 };
 
 /** Page shell for the single-purpose request forms (appointments, offers, alerts, referrals…). */
-export function RequestLayout({ eyebrow, title, intro, image, imageAlt, crumb, points, heading, whatsapp, children, extra }: Props) {
+export async function RequestLayout({ eyebrow, title, intro, image, imageAlt, crumb, points, heading, whatsapp, children, extra }: Props) {
+  const contact = await getContact();
   return (
     <>
       <PageHero eyebrow={eyebrow} title={title} intro={intro} image={image} imageAlt={imageAlt} crumbs={[{ label: "Home", href: "/" }, { label: crumb }]} />
@@ -37,15 +40,15 @@ export function RequestLayout({ eyebrow, title, intro, image, imageAlt, crumb, p
             </ul>
             <div className="mt-10 flex flex-wrap gap-3 text-sm">
               <a
-                href={whatsappUrl(whatsapp)}
+                href={whatsappLink(contact, whatsapp)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-full border border-ink/15 px-5 py-3 font-semibold hover:border-ink"
+                className="inline-flex items-center gap-2 rounded-md border border-ink/15 px-5 py-3 font-semibold hover:border-ink"
               >
                 <WhatsAppIcon className="size-4" /> WhatsApp instead
               </a>
-              <a href={business.phoneHref} className="inline-flex items-center rounded-full border border-ink/15 px-5 py-3 font-semibold hover:border-ink">
-                Call {business.phoneDisplay}
+              <a href={telHref(contact.phone)} className="inline-flex items-center rounded-md border border-ink/15 px-5 py-3 font-semibold hover:border-ink">
+                Call {contact.phone}
               </a>
             </div>
             {extra}

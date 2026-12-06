@@ -58,10 +58,10 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/backu
           Upload a backup file to put back records that were deleted. Records that still exist are never overwritten, so this is safe to run, but check the file is the one you mean.
         </p>
         <form action={restoreAction} className="mt-4 space-y-3">
-          <input type="file" name="file" accept="application/json,.json" required aria-label="Backup file" className="text-sm text-silver file:mr-3 file:rounded-full file:border-0 file:bg-white file:px-4 file:py-2 file:text-sm file:font-semibold file:text-ink" />
+          <input type="file" name="file" accept="application/json,.json" required aria-label="Backup file" className="text-sm text-silver file:mr-3 file:rounded-md file:border-0 file:bg-white file:px-4 file:py-2 file:text-sm file:font-semibold file:text-ink" />
           <div className="flex flex-wrap items-center gap-3">
-            <input name="confirm" placeholder="Type RESTORE" aria-label="Type RESTORE to confirm" className="h-11 w-44 rounded-xl border border-white/10 bg-ink px-3 text-sm text-white" />
-            <button className="rounded-full border border-white/25 px-5 py-2.5 text-sm font-semibold hover:border-white">Restore</button>
+            <input name="confirm" placeholder="Type RESTORE" aria-label="Type RESTORE to confirm" className="h-11 w-44 rounded-md border border-white/10 bg-ink px-3 text-sm text-white" />
+            <button className="rounded-md border border-white/25 px-5 py-2.5 text-sm font-semibold hover:border-white">Restore</button>
           </div>
         </form>
       </section>

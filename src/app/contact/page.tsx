@@ -2,31 +2,36 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { ArrowUpRight, Mail, MapPin, Phone } from "lucide-react";
 import { scenes } from "@/data/vehicles";
-import { business, whatsappUrl } from "@/lib/site";
+import { business } from "@/lib/site";
 import { PageHero } from "@/components/ui/PageHero";
 import { Reveal } from "@/components/ui/Reveal";
 import { EnquiryForm } from "@/components/forms/EnquiryForm";
 import { contactFields } from "@/lib/forms/definitions";
 import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
+import { telHref, whatsappLink } from "@/lib/contact";
+import { getContact } from "@/lib/content";
 
-export const metadata: Metadata = {
-  title: "Contact Us",
-  description:
-    "Contact Maridady Motors on 0709 888 777 or info@maridadymotors.com, or visit our head office on Kiambu Road, Ridgeways, Nairobi.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const c = await getContact();
+  return {
+    title: "Contact Us",
+    description: `Contact Maridady Motors on ${c.phone} or ${c.email}, or visit our head office on ${c.addressShort}.`,
+  };
+}
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const contact = await getContact();
   const cards = [
-    { icon: Phone, label: "Call", value: business.phoneDisplay, href: business.phoneHref },
+    { icon: Phone, label: "Call", value: contact.phone, href: telHref(contact.phone) },
     {
       icon: WhatsAppIcon,
       label: "WhatsApp",
-      value: business.phoneDisplay,
-      href: whatsappUrl("Hello Maridady Motors, I would like to make an enquiry."),
+      value: contact.whatsapp,
+      href: whatsappLink(contact, "Hello Maridady Motors, I would like to make an enquiry."),
       external: true,
     },
-    { icon: Mail, label: "Email", value: business.email, href: `mailto:${business.email}` },
-    { icon: MapPin, label: "Directions", value: "Open in Google Maps", href: business.mapsUrl, external: true },
+    { icon: Mail, label: "Email", value: contact.email, href: `mailto:${contact.email}` },
+    { icon: MapPin, label: "Directions", value: "Open in Google Maps", href: contact.mapsUrl, external: true },
   ];
   return (
     <>
@@ -51,7 +56,7 @@ export default function ContactPage() {
                 <a
                   href={c.href}
                   {...(c.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                  className="group flex h-full flex-col justify-between gap-10 rounded-[1.25rem] border border-white/10 bg-charcoal p-6 transition-colors hover:border-white/40"
+                  className="group flex h-full flex-col justify-between gap-10 rounded-lg border border-white/10 bg-charcoal p-6 transition-colors hover:border-white/40"
                 >
                   <div className="flex items-center justify-between">
                     <c.icon aria-hidden className="size-5 text-silver" />
@@ -71,16 +76,16 @@ export default function ContactPage() {
               <h2 className="font-display text-4xl sm:text-5xl">Our location</h2>
               <address className="mt-6 not-italic leading-relaxed text-silver">
                 {business.legalName}
-                {business.addressLines.map((l) => (
+                {contact.addressLines.map((l) => (
                   <span key={l} className="block">
                     {l}
                   </span>
                 ))}
-                <span className="mt-2 block text-sm text-mist">{business.postalAddress}</span>
+                <span className="mt-2 block text-sm text-mist">{contact.postalAddress}</span>
               </address>
               <h3 className="mt-10 eyebrow text-mist">Departments</h3>
               <dl className="mt-4 divide-y divide-white/10 border-y border-white/10 text-sm">
-                {business.departments.map((d) => (
+                {contact.departments.map((d) => (
                   <div key={d.label} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-3">
                     <dt className="font-semibold">{d.label}</dt>
                     <dd className="flex flex-wrap gap-x-4 text-silver">
@@ -97,20 +102,20 @@ export default function ContactPage() {
                 ))}
               </dl>
               <p className="mt-6 flex flex-wrap gap-2 text-sm">
-                {business.social.map((s) => (
-                  <a key={s.href} href={s.href} target="_blank" rel="noopener noreferrer" className="rounded-full border border-white/15 px-4 py-2 text-silver hover:border-white hover:text-white">
+                {contact.social.map((s) => (
+                  <a key={s.href} href={s.href} target="_blank" rel="noopener noreferrer" className="rounded-md border border-white/15 px-4 py-2 text-silver hover:border-white hover:text-white">
                     {s.label}
                   </a>
                 ))}
-                <Link href="/book-appointment" className="rounded-full border border-white/15 px-4 py-2 text-silver hover:border-white hover:text-white">
+                <Link href="/book-appointment" className="rounded-md border border-white/15 px-4 py-2 text-silver hover:border-white hover:text-white">
                   Book an appointment
                 </Link>
               </p>
               <a
-                href={business.mapsUrl}
+                href={contact.mapsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group relative mt-8 block overflow-hidden rounded-[1.25rem] border border-white/10"
+                className="group relative mt-8 block overflow-hidden rounded-lg border border-white/10"
               >
                 {/* Stylised map placeholder: avoids loading third-party map embeds. */}
                 <div
@@ -124,10 +129,10 @@ export default function ContactPage() {
                 />
                 <div className="absolute inset-0 grid place-items-center">
                   <span className="flex flex-col items-center gap-3">
-                    <span className="grid size-14 place-items-center rounded-full bg-white text-ink shadow-2xl transition-transform duration-500 group-hover:scale-110">
+                    <span className="grid size-14 place-items-center rounded-full bg-white text-ink">
                       <MapPin aria-hidden className="size-6" />
                     </span>
-                    <span className="rounded-full bg-ink/80 px-4 py-2 text-xs font-semibold backdrop-blur">
+                    <span className="rounded-md bg-ink/80 px-4 py-2 text-xs font-semibold backdrop-blur">
                       Kiambu Road · Ridgeways — open in Google Maps
                     </span>
                   </span>
@@ -135,7 +140,7 @@ export default function ContactPage() {
               </a>
             </div>
 
-            <div className="rounded-[1.25rem] border border-white/10 bg-charcoal p-6 sm:p-10">
+            <div className="rounded-lg border border-white/10 bg-charcoal p-6 sm:p-10">
               <h2 className="font-display text-4xl">Leave a message</h2>
               <p className="mt-2 text-sm text-mist">We will use your details only to respond to your enquiry.</p>
               <EnquiryForm kind="contact" className="mt-8" subject="Website enquiry" fields={contactFields} submitLabel="Send message" />

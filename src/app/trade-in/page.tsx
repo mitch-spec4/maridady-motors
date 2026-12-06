@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ArrowLeftRight, BadgeCheck, Banknote, ClipboardList } from "lucide-react";
 import { scenes } from "@/data/vehicles";
-import { business, whatsappUrl } from "@/lib/site";
+
 import { PageHero } from "@/components/ui/PageHero";
 import { ProcessTimeline } from "@/components/ui/ProcessTimeline";
 import { SectionHeading } from "@/components/ui/SectionHeading";
@@ -10,6 +10,8 @@ import { ButtonLink } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Notice";
 import { Reveal } from "@/components/ui/Reveal";
 import { FormSkeleton, TradeInForm } from "@/components/forms/LinkedForms";
+import { telHref, whatsappLink } from "@/lib/contact";
+import { getContact } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Trade In Your Car",
@@ -40,8 +42,9 @@ const benefits = [
   },
 ];
 
-export default function TradeInPage({ searchParams }: PageProps<"/trade-in">) {
-  const wa = whatsappUrl("Hello Maridady Motors, I'd like to trade in my car. My car is a ");
+export default async function TradeInPage({ searchParams }: PageProps<"/trade-in">) {
+  const contact = await getContact();
+  const wa = whatsappLink(contact, "Hello Maridady Motors, I'd like to trade in my car. My car is a ");
   return (
     <>
       <PageHero
@@ -73,7 +76,7 @@ export default function TradeInPage({ searchParams }: PageProps<"/trade-in">) {
           />
           <ul className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {benefits.map((b, i) => (
-              <Reveal as="li" key={b.title} delay={i * 0.06} className="rounded-[1.25rem] border border-white/10 bg-charcoal p-7">
+              <Reveal as="li" key={b.title} delay={i * 0.06} className="rounded-lg border border-white/10 bg-charcoal p-7">
                 <b.icon aria-hidden className="size-6 text-brand-orange-light" strokeWidth={1.5} />
                 <h3 className="mt-8 font-display text-2xl">{b.title}</h3>
                 <p className="mt-3 text-sm leading-relaxed text-mist">{b.body}</p>
@@ -114,8 +117,8 @@ export default function TradeInPage({ searchParams }: PageProps<"/trade-in">) {
             />
             <p className="mt-8 text-sm text-graphite">
               Prefer to talk? Call{" "}
-              <a href={business.phoneHref} className="font-semibold text-ink underline underline-offset-4">
-                {business.phoneDisplay}
+              <a href={telHref(contact.phone)} className="font-semibold text-ink underline underline-offset-4">
+                {contact.phone}
               </a>{" "}
               or{" "}
               <a href={wa} target="_blank" rel="noopener noreferrer" className="font-semibold text-ink underline underline-offset-4">

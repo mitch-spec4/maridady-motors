@@ -188,6 +188,28 @@ async function api(kind, fields, extra = {}) {
     check('recently viewed lists the earlier vehicle', /Land Cruiser/i.test(await p.locator('#recent-heading').locator('xpath=ancestor::section').innerText()));
   });
 
+  // ---------- editing a car that still shows a model photo ----------
+  await step('edit a car with a model photo', async () => {
+    const slug = 'subaru-impreza-2019-9555';
+    await O.p.goto(base + `/admin/stock/${slug}`, { waitUntil: 'networkidle' });
+    check('the model photo is marked as a stand-in on the edit form', (await O.p.getByText('Stand-in', { exact: true }).count()) === 1);
+    await O.p.locator('#f-price').fill('2200000');
+    await O.p.getByRole('button', { name: 'Save changes' }).click();
+    await O.p.waitForURL(/\/admin\/stock\?saved=1$/);
+    let d = await (await fetch(base + `/vehicles/${slug}`)).text();
+    check('a car showing a model photo can be edited and keeps the photo', d.includes('2,200,000') && d.includes('/images/representative/'));
+    await O.p.goto(base + `/admin/stock/${slug}`, { waitUntil: 'networkidle' });
+    await O.p.locator('input[type=file][accept^="image"]').setInputFiles(path.join(IMG, 'p0.jpg'));
+    await O.p.waitForFunction(() => document.querySelector('input[name=images]').value.includes('/media/uploads/'), null, { timeout: 20000 });
+    await O.p.getByRole('button', { name: 'Save changes' }).click();
+    await O.p.waitForURL(/\/admin\/stock\?saved=1$/);
+    // Read the saved listing: the page itself also shows related cars, which keep their own model photos.
+    const saved = JSON.parse(fs.readFileSync(path.join(DATA, 'stock', `${slug}.json`), 'utf8'));
+    check('the car\'s own photo replaces the model photo', saved.images.length === 1 && saved.images[0].startsWith('/media/uploads/'), JSON.stringify(saved.images));
+    d = await (await fetch(base + `/vehicles/${slug}`)).text();
+    check('its page no longer credits a model photo', !d.includes('not the actual vehicle'));
+  });
+
   await step('stock search', async () => {
     await O.p.goto(base + '/admin/stock?q=land%20cruiser', { waitUntil: 'networkidle' });
     const n = await O.p.locator('main ul > li').count();
