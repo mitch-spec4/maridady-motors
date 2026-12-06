@@ -22,7 +22,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/staff
       {typeof sp.saved === "string" && <Banner>{sp.saved}</Banner>}
       {typeof sp.error === "string" && <Banner tone="bad">{sp.error}</Banner>}
 
-      <div className="mb-10 grid gap-3 text-sm text-silver sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mb-10 grid gap-3 text-sm text-silver sm:grid-cols-2 lg:grid-cols-5">
         {roleKeys.map((r) => (
           <p key={r} className="rounded-md border border-white/10 p-4">
             <strong className="block text-white">{roles[r].label}</strong>

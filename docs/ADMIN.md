@@ -19,6 +19,7 @@ This guide is for the owner and staff of the site. Everything is under **`/admin
 | --- | --- |
 | Administrator | everything, including Staff, Activity and Backup |
 | Sales | Leads, Stock, Members, Reports (no payment figures) |
+| Listings | Stock only: add, edit, publish, reserve and mark vehicles sold. For yard staff who post cars but should not see customers or money |
 | Content editor | Site content, Blog, Reviews, Newsletter, Stock |
 | Finance | Payments, Reports, Members |
 

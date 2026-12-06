@@ -29,12 +29,35 @@ const text = async (url) => (await fetch(base + url)).text();
   await O.p.goto(base + '/admin/stock', { waitUntil: 'networkidle' });
   if (await O.p.getByRole('button', { name: /^Import \d+ listings/ }).count()) { await O.p.getByRole('button', { name: /^Import \d+ listings/ }).click(); await O.p.getByText('The listing snapshot was imported').waitFor(); }
   await O.p.goto(base + '/admin/staff', { waitUntil: 'networkidle' });
-  for (const [name, email, role] of [['Cora Content', 'cora@test.local', 'content'], ['Sam Sales', 'sam@test.local', 'sales']]) {
+  for (const [name, email, role] of [['Cora Content', 'cora@test.local', 'content'], ['Sam Sales', 'sam@test.local', 'sales'], ['Lia Listings', 'lia@test.local', 'listings']]) {
     const f = O.p.locator('form', { has: O.p.locator('input[placeholder^="Initial"]') });
     await f.locator('input[name=name]').fill(name); await f.locator('input[name=email]').fill(email);
     await f.locator('select[name=role]').selectOption(role); await f.locator('input[name=password]').fill('staff-pass-12345');
     await f.getByRole('button', { name: 'Add staff member' }).click(); await O.p.getByText(`Added ${name}.`).waitFor();
   }
+
+  // ---------- listings-only staff ----------
+  await step('listings role', async () => {
+    const L = await mk(); L.p.on('pageerror', (e) => errs.push('listings: ' + e.message));
+    await signIn(L, 'lia@test.local', 'staff-pass-12345');
+    await L.p.waitForURL(/\/admin\/stock/);
+    const nav = await L.p.locator('nav[aria-label=Admin]').innerText();
+    check('listings role lands on Stock and sees nothing else', /Stock/.test(nav) && !/Leads|Members|Payments|Staff|Blog|Reports/.test(nav), nav.replace(/\n/g, ' | '));
+    for (const u of ['/admin/payments', '/admin/staff', '/admin/users']) {
+      await L.p.goto(base + u, { waitUntil: 'networkidle' });
+      check(`listings role cannot open ${u}`, !L.p.url().endsWith(u), L.p.url());
+    }
+    await L.p.goto(base + '/admin/stock/new', { waitUntil: 'networkidle' });
+    const f = L.p.locator('main form').first();
+    await f.locator('#f-make').fill('Toyota'); await f.locator('#f-model').fill('Prado StaffTest'); await f.locator('#f-year').fill('2019'); await f.locator('#f-price').fill('6450000');
+    for (const [n, v] of [['transmission', 'Automatic'], ['fuel', 'Diesel'], ['body', 'SUV'], ['condition', 'Foreign used']]) await f.locator(`#f-${n}`).selectOption(v);
+    await f.locator('input[type=file]').setInputFiles([path.join(IMG, 'p0.jpg'), path.join(IMG, 'p1.jpg')]);
+    await L.p.waitForFunction(() => JSON.parse(document.querySelector('input[name=images]').value).length === 2, null, { timeout: 30000 });
+    await f.getByRole('button', { name: 'Save vehicle' }).click();
+    await L.p.waitForURL(/\/admin\/stock\?saved=1/);
+    check('listings staff can add a vehicle and it goes live', (await text('/vehicles')).includes('Prado StaffTest'));
+    await L.c.close();
+  });
 
   // ---------- blog CMS ----------
   const C = await mk(); C.p.on('pageerror', (e) => errs.push('content: ' + e.message));
@@ -135,7 +158,7 @@ const text = async (url) => (await fetch(base + url)).text();
   await step('reports', async () => {
     await O.p.goto(base + '/admin/reports', { waitUntil: 'networkidle' });
     const t = await O.p.locator('main').innerText();
-    check('owner report shows leads, stock, members and payments sections', /Leads/.test(t) && /Stock/.test(t) && /Members & audience/i.test(t) && /Payments/.test(t) && /Live \(available \+ reserved\)\s*39/.test(t));
+    check('owner report shows leads, stock, members and payments sections', /Leads/.test(t) && /Stock/.test(t) && /Members & audience/i.test(t) && /Payments/.test(t) && /Live \(available \+ reserved\)\s*40/.test(t));
     const csv = await O.c.request.get(base + '/admin/users/export');
     check('members CSV export works for the owner', csv.status() === 200 && (await csv.text()).startsWith('﻿"Name"'));
     const S = await mk(); await signIn(S, 'sam@test.local', 'staff-pass-12345');
@@ -226,7 +249,9 @@ const text = async (url) => (await fetch(base + url)).text();
     await first.locator('textarea[name=text]').fill('Edited testimonial text for the automated check, thank you Maridady.');
     await first.getByRole('button', { name: 'Save', exact: true }).click();
     await P.getByText(/^Saved /).first().waitFor();
-    check('edited testimonial shows on the reviews page', (await text('/reviews')).includes('Edited testimonial text for the automated check'));
+    let seen = false;
+    for (let i = 0; i < 10 && !seen; i++) { seen = (await text('/reviews')).includes('Edited testimonial text for the automated check'); if (!seen) await P.waitForTimeout(1000); }
+    check('edited testimonial shows on the reviews page', seen);
 
     // permissions
     const S = await mk(); await signIn(S, 'sam@test.local', 'staff-pass-12345');
