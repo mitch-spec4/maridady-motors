@@ -89,10 +89,10 @@ async function fillAndSubmit(p, form, submit) {
     await p.goto(base + '/book-appointment', { waitUntil: 'networkidle' });
     const form = p.locator('#form form');
     await form.getByLabel(/Preferred date/).fill('2020-01-01');
-    await form.getByLabel(/Preferred time/).fill('23:00');
+    const times = await form.getByLabel(/Preferred time/).locator('option').allTextContents();
     await form.getByRole('button', { name: 'Book appointment' }).click();
     check('a past date is rejected', (await p.getByText('Please choose today or a later date.').count()) > 0);
-    check('a time outside opening hours is rejected', (await p.getByText(/between 7:00 am and 7:00 pm/).count()) > 0);
+    check('only times within opening hours can be picked', times[1] === '7:00 am' && times.at(-1) === '7:00 pm', `${times[1]}…${times.at(-1)}`);
     await p.goto(base + '/make-an-offer', { waitUntil: 'networkidle' });
     check('an offer without a car asks you to choose one', (await p.getByText('Choose a car first').count()) === 1);
     await p.context().close();
