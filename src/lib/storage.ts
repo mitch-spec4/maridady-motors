@@ -73,7 +73,8 @@ export async function getJson<T>(pathname: string): Promise<T | null> {
   const b = backend();
   if (b === "none") return null;
   if (b === "blob") {
-    const res = await get(pathname, { access: "private", useCache: false });
+    // An unreachable or suspended store reads as empty, so pages and builds fall back to defaults; writes still fail loudly.
+    const res = await get(pathname, { access: "private", useCache: false }).catch((err) => (console.error("Blob read failed:", err?.message), null));
     if (!res || res.statusCode !== 200 || !res.stream) return null;
     return JSON.parse(await new Response(res.stream).text()) as T;
   }
@@ -93,7 +94,8 @@ export async function listPaths(prefix: string, max = 1000): Promise<string[]> {
     const out: string[] = [];
     let cursor: string | undefined;
     do {
-      const page = await list({ prefix, limit: Math.min(1000, max - out.length), cursor });
+      const page = await list({ prefix, limit: Math.min(1000, max - out.length), cursor }).catch((err) => (console.error("Blob list failed:", err?.message), null));
+      if (!page) break;
       out.push(...page.blobs.map((x) => x.pathname));
       cursor = page.hasMore ? page.cursor : undefined;
     } while (cursor && out.length < max);
