@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { ArrowLeft, ArrowLeftRight, ArrowUpRight, BookmarkCheck, CalendarCheck, Calculator, Check, ExternalLink, HandCoins, Phone, Ship } from "lucide-react";
 import { SNAPSHOT_DATE } from "@/data/vehicles";
 import { getPublicVehicle, getPublishedVehicles, getSimilarCards } from "@/lib/stock/queries";
@@ -27,11 +28,14 @@ import { telHref, whatsappLink } from "@/lib/contact";
 import { getContact, getSettings } from "@/lib/content";
 
 export async function generateStaticParams() {
-  const slugs = (await getPublishedVehicles()).map((v) => ({ slug: v.slug }));
-  return slugs.length ? slugs : [{ slug: "no-stock-yet" }]; // Cache Components needs one; it renders "not found"
+  // Do not read private, runtime-managed Blob storage during the build.
+  // With Cache Components, this placeholder lets Next prepare the route while
+  // connection() below defers vehicle lookup to the incoming request.
+  return [{ slug: "__vehicle-runtime__" }];
 }
 
 export async function generateMetadata({ params }: PageProps<"/vehicles/[slug]">): Promise<Metadata> {
+  await connection();
   const { slug } = await params;
   const v = await getPublicVehicle(slug);
   if (!v) return {};
@@ -46,6 +50,7 @@ export async function generateMetadata({ params }: PageProps<"/vehicles/[slug]">
 }
 
 export default async function VehiclePage({ params }: PageProps<"/vehicles/[slug]">) {
+  await connection();
   const contact = await getContact();
   const { slug } = await params;
   const v = await getPublicVehicle(slug);
