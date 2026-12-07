@@ -6,6 +6,7 @@ import { ImagePlus, Loader2 } from "lucide-react";
 import { categories } from "@/data/posts";
 import { resizeImage, uploadPhoto } from "@/lib/resizeImage";
 import { savePostAction, type PostState } from "./actions";
+import { ErrorToast } from "@/components/ui/ErrorToast";
 
 const field = "w-full rounded-md border border-white/10 bg-ink px-4 text-sm text-white placeholder:text-mist focus:border-white/50 focus:outline-none aria-[invalid=true]:border-red-400";
 
@@ -41,9 +42,7 @@ export function PostForm({ slug, initial }: { slug: string | null; initial: Init
   return (
     <form action={action} className="max-w-3xl space-y-6">
       {state.message && (
-        <p role="alert" className="rounded-md border border-red-400/40 bg-red-500/10 px-4 py-3 text-sm text-red-200">
-          {state.message}
-        </p>
+        <ErrorToast message={state.message} />
       )}
       <Fragment key={state.nonce}>
         <label className="block text-xs font-semibold text-silver">

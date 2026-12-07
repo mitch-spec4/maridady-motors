@@ -42,6 +42,7 @@ type Filters = {
   mileage: string;
   engine: string;
   colour: string;
+  feature: string;
   transmission: string;
   fuel: string;
   body: string;
@@ -51,7 +52,7 @@ type Filters = {
   page: number;
 };
 
-const filterKeys = ["q", "make", "model", "price", "year", "mileage", "engine", "colour", "transmission", "fuel", "body", "status", "location"] as const;
+const filterKeys = ["q", "make", "model", "price", "year", "mileage", "engine", "colour", "feature", "transmission", "fuel", "body", "status", "location"] as const;
 
 function readFilters(params: URLSearchParams): Filters {
   const get = (k: string) => params.get(k) ?? "";
@@ -64,6 +65,7 @@ function readFilters(params: URLSearchParams): Filters {
     mileage: get("mileage"),
     engine: get("engine"),
     colour: get("colour"),
+    feature: get("feature"),
     transmission: get("transmission"),
     fuel: get("fuel"),
     body: get("body"),
@@ -92,6 +94,7 @@ export function applyFilters(list: VehicleCardData[], f: Filters) {
       if (v.engineCc === null || (lo !== undefined && v.engineCc < lo) || (hi !== undefined && v.engineCc > hi)) return false;
     }
     if (f.colour && v.colour.toLowerCase() !== f.colour.toLowerCase()) return false;
+    if (f.feature && !v.features?.includes(f.feature)) return false;
     if (f.transmission && v.transmission !== f.transmission) return false;
     if (f.fuel && v.fuel !== f.fuel) return false;
     if (f.body && v.body !== f.body) return false;
@@ -161,6 +164,11 @@ export function InventoryBrowser({ vehicles }: { vehicles: VehicleCardData[] }) 
     [vehicles, filters.make],
   );
   const presentTransmissions = transmissionOptions.filter((t) => vehicles.some((v) => v.transmission === t));
+  const features = useMemo(() => {
+    const n = new Map<string, number>();
+    for (const v of vehicles) for (const x of v.features ?? []) n.set(x, (n.get(x) ?? 0) + 1);
+    return [...n].sort((a, b) => a[0].localeCompare(b[0]));
+  }, [vehicles]);
   const colours = useMemo(() => [...new Set(vehicles.map((v) => v.colour).filter((c) => c && c !== "Not stated"))].sort(), [vehicles]);
   const presentLocations = locationOptions.filter((l) => vehicles.some((v) => v.location?.toLowerCase().includes(l.toLowerCase())));
   const presentFuels = fuelOptions.filter((f) => vehicles.some((v) => v.fuel === f));
@@ -236,6 +244,9 @@ export function InventoryBrowser({ vehicles }: { vehicles: VehicleCardData[] }) 
       {colours.length > 1 && (
         <Select label="Colour" value={filters.colour} onChange={(colour) => update({ colour })} options={colours.map((c) => ({ value: c, label: c }))} placeholder="Any colour" />
       )}
+      {features.length > 0 && (
+        <Select label="Feature" value={filters.feature} onChange={(feature) => update({ feature })} options={features.map(([x, n]) => ({ value: x, label: `${x} (${n})` }))} placeholder="Any feature" />
+      )}
       {(presentLocations.length > 1 || filters.location) && (
         <Select
           label="Location"
@@ -286,7 +297,7 @@ export function InventoryBrowser({ vehicles }: { vehicles: VehicleCardData[] }) 
     <div className="grid gap-10 lg:grid-cols-[18rem_1fr] xl:gap-14">
       {/* Desktop filters */}
       <aside aria-label="Filter vehicles" className="hidden lg:block">
-        <div className="sticky top-28 rounded-lg bg-charcoal p-6">
+        <div className="sticky top-28 max-h-[calc(100svh-8rem)] overflow-y-auto overscroll-contain rounded-lg bg-charcoal p-6">
           <h2 className="eyebrow mb-6 flex items-center gap-2 text-silver">
             <SlidersHorizontal aria-hidden className="size-3.5" /> Refine
           </h2>
@@ -543,6 +554,7 @@ const filterLabels: Record<(typeof filterKeys)[number], string> = {
   mileage: "Mileage",
   engine: "Engine",
   colour: "Colour",
+  feature: "Feature",
   transmission: "Transmission",
   fuel: "Fuel",
   body: "Body",

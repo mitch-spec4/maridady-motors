@@ -7,7 +7,7 @@ import { accountsEnabled } from "@/lib/accounts/session";
 import { formatDate } from "@/lib/format";
 import { AdminNav } from "../AdminNav";
 import { ResetPassword } from "./ResetPassword";
-import { deleteUserAction } from "./actions";
+import { deleteUserAction, setDealerAction } from "./actions";
 
 export const metadata: Metadata = { title: "Members", robots: { index: false, follow: false } };
 
@@ -41,7 +41,7 @@ async function Content() {
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div>
                     <p className="font-semibold">
-                      {u.name} <span className="text-xs font-normal uppercase tracking-[0.15em] text-mist">· {u.type === "dealer" ? `Dealer — ${u.company}` : "Private seller"}</span>
+                      {u.name} <span className="text-xs font-normal uppercase tracking-[0.15em] text-mist">· {u.type === "dealer" ? `Dealer — ${u.company}` : u.dealerRequested ? `Private seller · dealer application: ${u.company}` : "Private seller"}</span>
                     </p>
                     <p className="mt-1 text-sm text-silver">
                       {u.email} · {u.phone}
@@ -51,6 +51,11 @@ async function Content() {
                     </p>
                   </div>
                   <div className="flex flex-wrap items-center gap-4 text-sm">
+                    <form action={setDealerAction}>
+                      <input type="hidden" name="id" value={u.id} />
+                      <input type="hidden" name="dealer" value={u.type === "dealer" ? "0" : "1"} />
+                      <button className="rounded-md bg-white/10 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/20">{u.type === "dealer" ? "Remove dealer status" : "Approve as dealer"}</button>
+                    </form>
                     <ResetPassword id={u.id} />
                     <form action={deleteUserAction}>
                       <input type="hidden" name="id" value={u.id} />

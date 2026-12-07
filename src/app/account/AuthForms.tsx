@@ -5,6 +5,7 @@ import { useActionState, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/format";
 import { loginAction, registerAction, type AuthState } from "./actions";
+import { ErrorToast } from "@/components/ui/ErrorToast";
 
 const input =
   "h-12 w-full rounded-md border border-white/10 bg-ink px-4 text-sm text-white placeholder:text-mist focus:border-white/50 focus:outline-none aria-[invalid=true]:border-red-400";
@@ -74,9 +75,7 @@ function LoginForm() {
   return (
     <form action={action} className="space-y-5">
       {state.error && (
-        <p role="alert" className="rounded-md border border-red-400/40 bg-red-500/10 px-4 py-3 text-sm text-red-200">
-          {state.error}
-        </p>
+        <ErrorToast message={state.error} />
       )}
       <Field id="login-email" label="Email address">
         <input {...a11y("login-email")} name="email" type="email" autoComplete="email" required defaultValue={state.values?.email} className={input} />
@@ -102,16 +101,14 @@ function RegisterForm() {
   return (
     <form action={action} noValidate className="space-y-5">
       {state.error && (
-        <p role="alert" className="rounded-md border border-red-400/40 bg-red-500/10 px-4 py-3 text-sm text-red-200">
-          {state.error}
-        </p>
+        <ErrorToast message={state.error} />
       )}
       <fieldset>
         <legend className="mb-2 text-xs font-semibold text-silver">I am a</legend>
         <div className="grid grid-cols-2 gap-3">
           {[
             ["seller", "Private seller"],
-            ["dealer", "Dealer"],
+            ["dealer", "Dealer (needs approval)"],
           ].map(([value, text]) => (
             <label key={value} className={cn("cursor-pointer rounded-md border px-4 py-3 text-center text-sm font-semibold transition-colors", type === value ? "border-white bg-white text-ink" : "border-white/15 text-silver hover:border-white/40")}>
               <input type="radio" name="type" value={value} checked={type === value} onChange={() => setType(value)} className="sr-only" />

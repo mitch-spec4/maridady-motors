@@ -262,8 +262,10 @@ export default async function VehiclePage({ params }: PageProps<"/vehicles/[slug
               <h2 className="font-display text-4xl">Features</h2>
               <ul className="mt-6 grid gap-x-8 gap-y-3 text-sm text-silver sm:grid-cols-2 lg:grid-cols-3">
                 {v.features.map((f) => (
-                  <li key={f} className="flex items-center gap-3">
-                    <Check aria-hidden className="size-4 shrink-0 text-white" /> {f}
+                  <li key={f}>
+                    <Link href={`/vehicles?feature=${encodeURIComponent(f)}`} className="flex items-center gap-3 hover:text-white hover:underline" title={`Show all cars with ${f}`}>
+                      <Check aria-hidden className="size-4 shrink-0 text-white" /> {f}
+                    </Link>
                   </li>
                 ))}
               </ul>

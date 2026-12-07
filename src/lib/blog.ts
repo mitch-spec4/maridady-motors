@@ -9,7 +9,7 @@ export type PostDoc = Post & { status: "draft" | "published"; updatedAt: string 
 export async function getAllPosts(): Promise<Post[]> {
   "use cache";
   cacheTag("posts");
-  cacheLife("hours");
+  cacheLife("days");
   const written = (await readAllJson<PostDoc>("posts/", 500)).filter((p) => p.status === "published");
   return [...articles, ...written].sort((a, b) => b.date.localeCompare(a.date));
 }
@@ -17,7 +17,7 @@ export async function getAllPosts(): Promise<Post[]> {
 export async function getPostBySlug(slug: string): Promise<Post | undefined> {
   "use cache";
   cacheTag("posts");
-  cacheLife("hours");
+  cacheLife("days");
   return (await getAllPosts()).find((p) => p.slug === slug);
 }
 

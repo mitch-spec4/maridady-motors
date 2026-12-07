@@ -13,6 +13,8 @@ import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
 import { useFormsMode } from "./FormsConfig";
 import { useContact } from "@/components/site/ContactProvider";
 import { telHref, whatsappLink } from "@/lib/contact";
+import { modelsByMake } from "@/data/makes";
+import { toastClass } from "@/components/ui/ErrorToast";
 
 type Props = {
   kind: FormKind;
@@ -39,6 +41,9 @@ type Status =
  * Accessible form that validates in the browser, then posts to /api/enquiries, where the same rules run again
  * on the server. The wording always reflects how enquiries are really handled (demo inbox or live delivery).
  */
+/** YYYY-MM-DD for today plus n days: the calendar's limits. */
+const dayOffset = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
+
 export function EnquiryForm({ kind, subject, fields, submitLabel = "Submit enquiry", tone = "dark", className, context, photos = false }: Props) {
   const contact = useContact();
   const uid = useId();
@@ -128,6 +133,8 @@ export function EnquiryForm({ kind, subject, fields, submitLabel = "Submit enqui
       if (data && !data.ok && data.errors) {
         setErrors(data.errors);
         setShowSummary(true);
+        const bad = fields.find((f) => data.errors?.[f.name]);
+        if (bad) document.getElementById(`${uid}-${bad.name}`)?.focus();
         setStatus({ state: "idle" });
         return;
       }
@@ -157,7 +164,7 @@ export function EnquiryForm({ kind, subject, fields, submitLabel = "Submit enqui
     "w-full rounded-md border px-4 text-sm transition-colors focus:outline-none",
     light
       ? "border-ink/15 bg-white text-ink placeholder:text-graphite/70 focus:border-ink"
-      : "border-white/10 bg-ink text-white placeholder:text-mist focus:border-white/50",
+      : "border-white/10 bg-ink text-white placeholder:text-mist focus:border-white/50 [color-scheme:dark]",
   );
   const secondaryBtn = cn(
     "inline-flex items-center justify-center gap-2 rounded-md border px-5 py-3 text-sm font-semibold transition-colors",
@@ -267,14 +274,16 @@ export function EnquiryForm({ kind, subject, fields, submitLabel = "Submit enqui
             </p>
 
             {showSummary && errorCount > 0 && (
-              <div role="alert" className="mb-6 rounded-md border border-red-400/40 bg-red-500/10 px-4 py-3 text-sm text-red-200">
-                {errorCount === 1 ? "One field needs attention." : `${errorCount} fields need attention.`}
+              <div role="alert" className={toastClass}>
+                <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
+                <span className="flex-1">{errorCount === 1 ? "One field needs attention." : `${errorCount} fields need attention.`}</span>
+                <button type="button" aria-label="Dismiss" onClick={() => setShowSummary(false)}><X aria-hidden className="size-4" /></button>
               </div>
             )}
             {status.state === "error" && (
-              <div role="alert" className="mb-6 flex gap-3 rounded-md border border-red-400/40 bg-red-500/10 px-4 py-3 text-sm text-red-200">
+              <div role="alert" className={toastClass}>
                 <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
-                <span>
+                <span className="flex-1">
                   {status.message} You can also contact Maridady Motors on{" "}
                   <a className="underline" href={telHref(contact.phone)}>
                     {contact.phone}
@@ -285,6 +294,7 @@ export function EnquiryForm({ kind, subject, fields, submitLabel = "Submit enqui
                   </a>
                   .
                 </span>
+                <button type="button" aria-label="Dismiss" onClick={() => setStatus({ state: "idle" })}><X aria-hidden className="size-4" /></button>
               </div>
             )}
 
@@ -344,14 +354,21 @@ export function EnquiryForm({ kind, subject, fields, submitLabel = "Submit enqui
                         {...common}
                         type={f.type === "year" ? "number" : f.type ?? "text"}
                         inputMode={f.type === "number" || f.type === "year" ? "numeric" : f.type === "tel" ? "tel" : undefined}
-                        min={f.min}
-                        max={f.max}
+                        min={f.type === "date" ? dayOffset(0) : f.min}
+                        max={f.type === "date" ? dayOffset(366) : f.max}
+                        onClick={f.type === "date" ? (e) => e.currentTarget.showPicker?.() : undefined}
                         maxLength={f.type === "email" ? 254 : 200}
                         autoComplete={f.autoComplete}
-                        placeholder={f.placeholder}
+                        placeholder={f.name === "model" && modelsByMake[values.make] ? `e.g. ${modelsByMake[values.make].slice(0, 2).join(", ")}` : f.placeholder}
+                        list={f.name === "model" ? `${id}-list` : undefined}
                         onChange={(e) => setValue(f.name, e.target.value)}
                         className={cn(inputBase, "h-12", err && "border-red-400")}
                       />
+                    )}
+                    {f.name === "model" && (
+                      <datalist id={`${id}-list`}>
+                        {(modelsByMake[values.make] ?? []).map((m) => <option key={m} value={m} />)}
+                      </datalist>
                     )}
                     {f.hint && !err && (
                       <p id={`${id}-hint`} className={cn("mt-1.5 text-xs", light ? "text-graphite" : "text-mist")}>

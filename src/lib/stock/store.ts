@@ -15,8 +15,11 @@ export const slugPattern = /^[a-z0-9][a-z0-9-]{2,100}$/;
 /** True when listings can be created and edited (a storage backend exists). */
 export const stockEditable = () => backend() !== "none";
 
+let initialised = false; // once imported, the snapshot stays imported: skip the storage read from then on
+
 export async function isInitialised() {
-  return backend() !== "none" && Boolean(await getJson(MARKER));
+  if (!initialised) initialised = backend() !== "none" && Boolean(await getJson(MARKER));
+  return initialised;
 }
 
 /**

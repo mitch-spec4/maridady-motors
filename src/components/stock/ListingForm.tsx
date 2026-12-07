@@ -16,6 +16,7 @@ import {
 } from "@/lib/stock/types";
 import { cn } from "@/lib/format";
 import { resizeImage, uploadPhoto } from "@/lib/resizeImage";
+import { ErrorToast } from "@/components/ui/ErrorToast";
 
 export type ListingState = { message?: string; errors?: Record<string, string>; values?: Record<string, string | string[]>; nonce?: number };
 
@@ -118,9 +119,7 @@ export function ListingForm({ mode, action, initial, submitLabel }: Props) {
   return (
     <form action={formAction} noValidate className="space-y-12">
       {(state.message || Object.keys(errors).length > 0) && (
-        <div role="alert" className="rounded-md border border-red-400/40 bg-red-500/10 px-4 py-3 text-sm text-red-200">
-          {state.message ?? "Please check the highlighted fields."}
-        </div>
+        <ErrorToast message={state.message ?? "Please check the highlighted fields."} />
       )}
 
       <section aria-labelledby="sec-photos">

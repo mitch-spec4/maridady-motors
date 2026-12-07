@@ -12,6 +12,8 @@ export type User = {
   phone: string;
   type: AccountType;
   company?: string;
+  /** Applied as a dealer at sign-up: stays a private seller until an admin approves it in Admin → Members. */
+  dealerRequested?: boolean;
   /** Set when a paid subscription is active. */
   plan?: { name: string; until: string };
   passwordHash: string;

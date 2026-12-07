@@ -44,8 +44,10 @@ export async function registerAction(_prev: AuthState, fd: FormData): Promise<Au
     email: values.email,
     name: sanitize(values.name, false),
     phone: sanitize(values.phone, false),
-    type: values.type as "seller" | "dealer",
+    // Only accounts an admin approves become dealers; everyone else signs in as a private seller.
+    type: "seller",
     company: values.type === "dealer" ? sanitize(values.company, false) : undefined,
+    dealerRequested: values.type === "dealer" || undefined,
     passwordHash: await hashPassword(password),
   });
   if (user === "email-taken") return { errors: { email: "An account with this email already exists. Try signing in." }, values };

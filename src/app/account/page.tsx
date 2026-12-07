@@ -112,7 +112,7 @@ async function AccountContent({ searchParams }: { searchParams: PageProps<"/acco
     <div>
       <div className="flex flex-wrap items-end justify-between gap-6">
         <div>
-          <p className="eyebrow text-mist">{user.type === "dealer" ? `Dealer · ${user.company}` : "Private seller"}</p>
+          <p className="eyebrow text-mist">{user.type === "dealer" ? `Dealer · ${user.company}` : user.dealerRequested ? "Private seller · dealer approval pending" : "Private seller"}</p>
           <h1 className="mt-3 font-display text-5xl">Hello, {user.name.split(" ")[0]}</h1>
         </div>
         <div className="flex flex-wrap gap-3">

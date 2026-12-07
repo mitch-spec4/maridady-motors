@@ -26,6 +26,7 @@ export default async function HomePage() {
   const [featured, recent, all] = await Promise.all([getFeaturedCards(6), getRecentCards(4), getPublishedCards()]);
   const makes = [...new Set(all.map((v) => v.make))].sort();
   const makeCounts = makes.map((m) => ({ make: m, count: all.filter((v) => v.make === m).length })).sort((a, b) => b.count - a.count || a.make.localeCompare(b.make));
+  const models = [...all.reduce((m, v) => m.set(`${v.make} ${v.model}`, (m.get(`${v.make} ${v.model}`) ?? 0) + 1), new Map<string, number>())].sort((a, b) => a[0].localeCompare(b[0]));
   const latest = (await getAllPosts()).slice(0, 3);
   const reviews = (await getApprovedReviews().catch(() => [])).filter((r) => r.rating >= 4).slice(0, 3);
   // Each body style shows a photo from current stock when there is one, otherwise its fallback photo or a type-only tile.
@@ -95,14 +96,23 @@ export default async function HomePage() {
               action="/vehicles"
               role="search"
               aria-label="Quick vehicle search"
-              className="mt-14 grid gap-2 rounded-lg border border-white/15 bg-ink/70 p-2 backdrop-blur-xl sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_auto]"
+              className="mt-14 grid gap-2 rounded-lg border border-white/15 bg-ink/70 p-2 backdrop-blur-xl sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr_auto]"
             >
-              <QuickSelect name="make" label="Make" placeholder="Any make" options={makes.map((m) => [m, m])} />
+              <label className="relative flex h-16 flex-col justify-center rounded-md bg-white/[0.04] px-4 transition-colors focus-within:bg-white/[0.08] hover:bg-white/[0.07] sm:col-span-2 lg:col-span-1">
+                <span className="text-[0.625rem] font-semibold uppercase tracking-[0.2em] text-mist">Search {all.length} listed cars</span>
+                <input name="q" list="listed-cars" placeholder="e.g. Toyota Harrier" autoComplete="off" className="w-full bg-transparent text-sm font-semibold text-white placeholder:text-silver/70 focus:outline-none" />
+                <datalist id="listed-cars">
+                  {models.map(([name, n]) => (
+                    <option key={name} value={name}>{`${n} listed`}</option>
+                  ))}
+                </datalist>
+              </label>
+              <QuickSelect name="make" label="Make" placeholder="Any make" options={makeCounts.map(({ make, count }) => [make, `${make} (${count})`])} />
               <QuickSelect
                 name="body"
                 label="Body style"
                 placeholder="Any body style"
-                options={bodyTypes.map((b) => [b.value, b.label])}
+                options={bodyTypes.map((b) => [b, all.filter((v) => v.body === b.value).length] as const).filter(([, n]) => n > 0).map(([b, n]) => [b.value, `${b.label} (${n})`])}
               />
               <QuickSelect
                 name="price"
@@ -664,7 +674,7 @@ function QuickSelect({
   return (
     <label className="relative flex h-16 flex-col justify-center rounded-md bg-white/[0.04] px-4 transition-colors focus-within:bg-white/[0.08] hover:bg-white/[0.07]">
       <span className="text-[0.625rem] font-semibold uppercase tracking-[0.2em] text-mist">{label}</span>
-      <select name={name} defaultValue="" className="w-full appearance-none bg-transparent text-sm font-semibold text-white focus:outline-none [&>option]:text-ink">
+      <select name={name} defaultValue="" className="w-full appearance-none bg-transparent text-sm font-semibold text-white focus:outline-none [color-scheme:dark] [&>option]:bg-charcoal [&>option]:text-white">
         <option value="">{placeholder}</option>
         {options.map(([value, text]) => (
           <option key={value} value={value}>

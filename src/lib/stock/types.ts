@@ -108,6 +108,7 @@ export type VehicleCardData = Pick<
   | "importOffer"
   | "listedAt"
   | "source"
+  | "features"
 > & { stockId?: string; representative?: boolean; image: string; image2?: string; featured: boolean; location: string | null; status: "published" | "reserved" | "sold" };
 
 /** The locations the original site filters by. A listing may state any place; these match by name (for example "Westlands, Nairobi" is in Nairobi). */
@@ -151,6 +152,7 @@ export function toCard(v: Vehicle): VehicleCardData {
     importOffer: v.importOffer,
     listedAt: v.listedAt,
     source: v.source,
+    features: v.features,
     stockId: stockIdOf(v),
     ...(isRepresentative(v) ? { representative: true } : {}),
     image: v.images[0] ?? "",

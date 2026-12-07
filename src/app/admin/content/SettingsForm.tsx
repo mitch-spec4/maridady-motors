@@ -4,6 +4,7 @@ import { Fragment, useActionState } from "react";
 import { Loader2 } from "lucide-react";
 import type { SiteSettings } from "@/lib/contact";
 import { saveSettingsAction, type SettingsState } from "./actions";
+import { ErrorToast } from "@/components/ui/ErrorToast";
 
 const field = "h-11 w-full rounded-md border border-white/10 bg-ink px-3 text-sm text-white placeholder:text-mist focus:border-white/50 focus:outline-none aria-[invalid=true]:border-red-400";
 const card = "rounded-lg border border-white/10 bg-charcoal p-6 sm:p-8";
@@ -29,9 +30,7 @@ export function SettingsForm({ initial }: { initial: SiteSettings }) {
   return (
     <form action={action} className="max-w-4xl space-y-6" noValidate>
       {Object.keys(e).length > 0 && (
-        <p role="alert" className="rounded-md border border-red-400/40 bg-red-500/10 px-4 py-3 text-sm text-red-200">
-          Nothing was saved yet. Please correct the highlighted fields.
-        </p>
+        <ErrorToast message="Nothing was saved yet. Please correct the highlighted fields." />
       )}
       <Fragment key={state.nonce ?? 0}>
         <section className={card}>
