@@ -43,6 +43,12 @@ type Status =
  */
 /** YYYY-MM-DD for today plus n days: the calendar's limits. */
 const dayOffset = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
+/** Limits the calendar to today through the next year (set on use, as prerendering cannot read the clock) and opens it. */
+function datePicker(el: HTMLInputElement, open: boolean) {
+  el.min = dayOffset(0);
+  el.max = dayOffset(366);
+  if (open) el.showPicker?.();
+}
 
 export function EnquiryForm({ kind, subject, fields, submitLabel = "Submit enquiry", tone = "dark", className, context, photos = false }: Props) {
   const contact = useContact();
@@ -354,9 +360,10 @@ export function EnquiryForm({ kind, subject, fields, submitLabel = "Submit enqui
                         {...common}
                         type={f.type === "year" ? "number" : f.type ?? "text"}
                         inputMode={f.type === "number" || f.type === "year" ? "numeric" : f.type === "tel" ? "tel" : undefined}
-                        min={f.type === "date" ? dayOffset(0) : f.min}
-                        max={f.type === "date" ? dayOffset(366) : f.max}
-                        onClick={f.type === "date" ? (e) => e.currentTarget.showPicker?.() : undefined}
+                        min={f.min}
+                        max={f.max}
+                        onFocus={f.type === "date" ? (e) => datePicker(e.currentTarget, false) : undefined}
+                        onClick={f.type === "date" ? (e) => datePicker(e.currentTarget, true) : undefined}
                         maxLength={f.type === "email" ? 254 : 200}
                         autoComplete={f.autoComplete}
                         placeholder={f.name === "model" && modelsByMake[values.make] ? `e.g. ${modelsByMake[values.make].slice(0, 2).join(", ")}` : f.placeholder}
