@@ -300,6 +300,9 @@ export function EnquiryForm({ kind, subject, fields, submitLabel = "Submit enqui
                   </a>
                   .
                 </span>
+                <a href={whatsappLink(contact, handoff)} target="_blank" rel="noopener noreferrer" className="shrink-0 self-center rounded-md bg-brand-green px-3 py-1.5 text-xs font-semibold text-white">
+                  Send on WhatsApp
+                </a>
                 <button type="button" aria-label="Dismiss" onClick={() => setStatus({ state: "idle" })}><X aria-hidden className="size-4" /></button>
               </div>
             )}

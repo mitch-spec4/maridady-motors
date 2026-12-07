@@ -11,6 +11,7 @@ import { Logo } from "./Logo";
 import { useSearch } from "@/components/search/SearchProvider";
 import { useEnquiry } from "@/components/enquiry/EnquiryProvider";
 import { SavedLink } from "./SavedLink";
+import { ThemeToggle } from "./ThemeToggle";
 import { useContact } from "@/components/site/ContactProvider";
 import { telHref } from "@/lib/contact";
 import { useFormsMode } from "@/components/forms/FormsConfig";
@@ -157,6 +158,7 @@ export function Header() {
               <Search aria-hidden className="size-4" />
             </button>
             <span className="hidden sm:contents">
+              <ThemeToggle />
               <SavedLink />
             </span>
             <Link

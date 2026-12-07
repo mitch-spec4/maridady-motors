@@ -157,3 +157,16 @@
 .rich-html strong, .rich-html b { color: var(--color-white); }
 .rich-html table { display: block; width: 100%; margin: 1.5rem 0; overflow-x: auto; border-collapse: collapse; font-size: 0.9rem; }
 .rich-html :is(th, td) { padding: 0.6rem 0.75rem; border-bottom: 1px solid rgb(255 255 255 / 0.1); text-align: left; }
+
+/* Light mode (the default): the palette is inverted, so every dark surface turns light and text turns dark. */
+html.light {
+  --color-ink: #f7f7f5;
+  --color-charcoal: #ffffff;
+  --color-carbon: #ebebe8;
+  --color-white: #121212;
+  --color-silver: #3f3f3f;
+  --color-mist: #6b6b6b;
+  --color-graphite: #a8a8a8;
+  --color-paper: #1b1b1b;
+  color-scheme: light;
+}
