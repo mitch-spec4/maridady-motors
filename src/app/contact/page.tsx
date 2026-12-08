@@ -140,9 +140,9 @@ export default async function ContactPage() {
               </a>
             </div>
 
-            <div className="rounded-lg border border-white/10 bg-charcoal p-6 sm:p-10">
+            <div id="message" className="scroll-mt-28 rounded-lg border border-white/10 bg-charcoal p-6 sm:p-10">
               <h2 className="font-display text-4xl">Leave a message</h2>
-              <p className="mt-2 text-sm text-mist">We will use your details only to respond to your enquiry.</p>
+              <p className="mt-2 text-sm text-mist">We will use your details only to respond to your enquiry. For comments and complaints, choose &ldquo;Comment or complaint&rdquo; as the subject.</p>
               <EnquiryForm kind="contact" className="mt-8" subject="Website enquiry" fields={contactFields} submitLabel="Send message" />
             </div>
           </div>

@@ -58,7 +58,7 @@ const LAKESIDE = 'd3d0000000000007';
 
   await step('catalogue', async () => {
     await V.p.goto(base + '/vehicles', { waitUntil: 'networkidle' });
-    const count = Number(((await V.p.locator('main').innerText()).match(/(\d+)\s+(?:vehicles|cars|results)/i) || [])[1] || 0);
+    const count = Number(((await V.p.locator('main').innerText()).match(/(\d+)\s+listings/i) || [])[1] || 0);
     check('catalogue includes the demo inventory', count >= 100, String(count));
     await V.p.goto(base + '/car-listing/1/toyota', { waitUntil: 'networkidle' });
     check('old make link opens the make filter (any letter case)', /make=toyota/.test(V.p.url()) && (await V.p.locator('main a[href^="/vehicles/"]').count()) > 0);

@@ -29,7 +29,7 @@ export const contactFields: FieldConfig[] = [
     label: "Subject",
     type: "select",
     half: true,
-    options: ["Vehicle enquiry", "Import on behalf", "Sale on behalf", "Trade-in", "Bank asset finance", "Dealer partnership", "Privacy / data request", "Other"],
+    options: ["Vehicle enquiry", "Import on behalf", "Sale on behalf", "Trade-in", "Bank asset finance", "Dealer partnership", "Comment or complaint", "Privacy / data request", "Other"],
   },
   { name: "message", label: "Message", type: "textarea", required: true },
 ];
