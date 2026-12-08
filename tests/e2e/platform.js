@@ -167,7 +167,8 @@ async function api(kind, fields, extra = {}) {
 
   // ---------- reserved, recently viewed ----------
   await step('reserved status', async () => {
-    await O.p.goto(base + '/admin/stock', { waitUntil: 'networkidle' });
+    // The stock list is paginated: search for the car so it is on the first page.
+    await O.p.goto(base + '/admin/stock?q=toyota%20harrier', { waitUntil: 'networkidle' });
     const row = O.p.locator('li', { hasText: 'Toyota Harrier' }).first();
     await row.getByRole('button', { name: 'Reserve' }).click();
     await O.p.waitForURL(/\/admin\/stock$/);
@@ -176,7 +177,7 @@ async function api(kind, fields, extra = {}) {
     const list = await (await fetch(base + '/vehicles')).text();
     check('reserved vehicle still listed with a Reserved badge', list.includes('Reserved'));
     check('enquiry form still offered while reserved', d.includes('Send enquiry'));
-    await O.p.goto(base + '/admin/stock', { waitUntil: 'networkidle' });
+    await O.p.goto(base + '/admin/stock?q=toyota%20harrier', { waitUntil: 'networkidle' });
     await O.p.locator('li', { hasText: 'Toyota Harrier' }).first().getByRole('button', { name: 'Make available' }).click();
     await O.p.waitForURL(/\/admin\/stock$/);
   });
