@@ -34,7 +34,7 @@ const text = async (u) => (await fetch(base + u)).text();
   });
 
   await step('availability filter', async () => {
-    const act = async (slug, name) => { await O.p.goto(base + '/admin/stock', { waitUntil: 'networkidle' }); await O.p.locator('main ul > li', { hasText: slug }).first().getByRole('button', { name, exact: true }).click(); await O.p.waitForURL(/\/admin\/stock$/); await O.p.waitForTimeout(600); };
+    const act = async (slug, name) => { await O.p.goto(base + '/admin/stock?q=' + encodeURIComponent(slug), { waitUntil: 'networkidle' }); /* paginated list: search first */ await O.p.locator('main ul > li', { hasText: slug }).first().getByRole('button', { name, exact: true }).click(); await O.p.waitForURL(/\/admin\/stock$/); await O.p.waitForTimeout(600); };
     await act('Toyota Harrier', 'Reserve'); await act('Honda Grace', 'Mark sold');
     const view = async (q) => { const p = await browser.newPage({ viewport: { width: 1440, height: 900 } }); await p.goto(base + '/vehicles' + q, { waitUntil: 'networkidle' }); await p.locator('#inventory-results').waitFor(); await p.waitForFunction(() => !document.body.innerText.includes('Loading recently sold')); const t = await p.locator('#inventory-results').innerText(); await p.close(); return t; };
     const all = await view(''), sold = await view('?status=sold'), res = await view('?status=reserved'), av = await view('?status=available');
