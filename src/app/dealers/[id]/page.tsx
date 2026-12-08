@@ -1,27 +1,30 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { MapPin, Phone } from "lucide-react";
 import { scenes } from "@/data/vehicles";
 import { PageHero } from "@/components/ui/PageHero";
 import { VehicleCard } from "@/components/vehicles/VehicleCard";
 import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
-import { getDealer, listDealers } from "@/lib/dealers";
+import { getDealer } from "@/lib/dealers";
 import { getPublishedVehicles } from "@/lib/stock/queries";
 import { toCard } from "@/lib/stock/types";
 import { phoneDigits, telHref } from "@/lib/contact";
 import { formatDate } from "@/lib/format";
 
 export async function generateStaticParams() {
-  const ids = (await listDealers()).map((d) => ({ id: d.id }));
-  return ids.length ? ids : [{ id: "0000000000000000" }];
+  // Like the vehicle pages: dealer accounts live in private storage, so each profile is rendered when requested.
+  return [{ id: "0000000000000000" }];
 }
 
 export async function generateMetadata({ params }: PageProps<"/dealers/[id]">): Promise<Metadata> {
+  await connection();
   const d = await getDealer((await params).id);
   return d ? { title: d.company, description: `${d.company}${d.location ? `, ${d.location}` : ""}: cars for sale on Maridady Motors.` } : {};
 }
 
 export default async function DealerPage({ params }: PageProps<"/dealers/[id]">) {
+  await connection();
   const { id } = await params;
   const d = await getDealer(id);
   if (!d) notFound();
