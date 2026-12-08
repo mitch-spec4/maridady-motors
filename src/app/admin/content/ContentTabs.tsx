@@ -7,6 +7,7 @@ const tabs = [
   { href: "/admin/content/team", label: "Team", key: "team" },
   { href: "/admin/content/owners", label: "New owners (handover photos)", key: "owners" },
   { href: "/admin/content/testimonials", label: "Testimonials", key: "testimonials" },
+  { href: "/admin/content/shop", label: "Shop products", key: "shop" },
 ] as const;
 
 /** Sub-navigation for Site content, plus the saved / error message left by the last action. */

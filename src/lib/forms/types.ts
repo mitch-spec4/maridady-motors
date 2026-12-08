@@ -16,7 +16,7 @@ export type FieldConfig = {
 };
 
 export type FormKind = "contact" | "vehicle" | "import" | "sale" | "dealer" | "careers" | "quick" | "callback" | "review" | "tradein" | "finance"
-  | "appointment" | "offer" | "reservation" | "alert" | "investment" | "sacco" | "training" | "referral" | "carrier" | "carreview";
+  | "appointment" | "offer" | "reservation" | "alert" | "investment" | "sacco" | "training" | "referral" | "carrier" | "carreview" | "shop";
 
 /**
  * - `demo`: submissions are kept in the site owner's private inbox and are NOT sent to Maridady Motors.

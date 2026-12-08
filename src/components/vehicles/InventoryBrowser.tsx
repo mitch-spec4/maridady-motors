@@ -5,7 +5,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronLeft, ChevronRight, Search, SlidersHorizontal, X } from "lucide-react";
 import { bodyTypes, priceRanges } from "@/data/vehicles";
-import { fuelOptions, locationOptions, transmissionOptions, type VehicleCardData } from "@/lib/stock/types";
+import { conditionOptions, fuelOptions, locationOptions, transmissionOptions, type VehicleCardData } from "@/lib/stock/types";
 import { parseQuery, scoreCard } from "@/lib/search/match";
 import { cn } from "@/lib/format";
 import { VehicleCard } from "./VehicleCard";
@@ -45,6 +45,7 @@ type Filters = {
   feature: string;
   transmission: string;
   fuel: string;
+  condition: string;
   body: string;
   status: string;
   location: string;
@@ -52,7 +53,7 @@ type Filters = {
   page: number;
 };
 
-const filterKeys = ["q", "make", "model", "price", "year", "mileage", "engine", "colour", "feature", "transmission", "fuel", "body", "status", "location"] as const;
+const filterKeys = ["q", "make", "model", "price", "year", "mileage", "engine", "colour", "feature", "transmission", "fuel", "condition", "body", "status", "location"] as const;
 
 function readFilters(params: URLSearchParams): Filters {
   const get = (k: string) => params.get(k) ?? "";
@@ -68,6 +69,7 @@ function readFilters(params: URLSearchParams): Filters {
     feature: get("feature"),
     transmission: get("transmission"),
     fuel: get("fuel"),
+    condition: get("condition"),
     body: get("body"),
     status: get("status"),
     location: get("location"),
@@ -81,8 +83,10 @@ export function applyFilters(list: VehicleCardData[], f: Filters) {
   const [minP, maxP] = f.price ? f.price.split("-").map((n) => (n ? Number(n) : undefined)) : [];
   const result = list.filter((v) => {
     if (parsed && scoreCard(v, parsed) === 0) return false;
-    if (f.make && v.make !== f.make) return false;
-    if (f.model && v.model !== f.model) return false;
+    // Old links and typed addresses use any letter case ("toyota"), so makes and models match regardless of case.
+    if (f.make && v.make.toLowerCase() !== f.make.toLowerCase()) return false;
+    if (f.model && v.model.toLowerCase() !== f.model.toLowerCase()) return false;
+    if (f.condition && v.condition !== f.condition) return false;
     if ((minP !== undefined || maxP !== undefined) && v.price === null) return false;
     if (minP !== undefined && v.price !== null && v.price < minP) return false;
     if (maxP !== undefined && v.price !== null && v.price > maxP) return false;
@@ -172,6 +176,7 @@ export function InventoryBrowser({ vehicles }: { vehicles: VehicleCardData[] }) 
   const colours = useMemo(() => [...new Set(vehicles.map((v) => v.colour).filter((c) => c && c !== "Not stated"))].sort(), [vehicles]);
   const presentLocations = locationOptions.filter((l) => vehicles.some((v) => v.location?.toLowerCase().includes(l.toLowerCase())));
   const presentFuels = fuelOptions.filter((f) => vehicles.some((v) => v.fuel === f));
+  const presentConditions = conditionOptions.filter((c) => vehicles.some((v) => v.condition === c));
   const activeCount = filterKeys.filter((k) => filters[k]).length;
 
   function update(changes: Partial<Record<keyof Filters, string | number>>, opts: { resetPage?: boolean } = {}) {
@@ -280,6 +285,7 @@ export function InventoryBrowser({ vehicles }: { vehicles: VehicleCardData[] }) 
         options={presentTransmissions}
         onChange={(transmission) => update({ transmission })}
       />
+      <Chips label="Condition" value={filters.condition} options={presentConditions} onChange={(condition) => update({ condition })} />
       <Chips label="Fuel type" value={filters.fuel} options={presentFuels} onChange={(fuel) => update({ fuel })} />
       {activeCount > 0 && (
         <button
@@ -557,6 +563,7 @@ const filterLabels: Record<(typeof filterKeys)[number], string> = {
   feature: "Feature",
   transmission: "Transmission",
   fuel: "Fuel",
+  condition: "Condition",
   body: "Body",
   status: "Availability",
   location: "Location",

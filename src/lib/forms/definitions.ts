@@ -609,6 +609,18 @@ export const carReviewFields: FieldConfig[] = [
   },
 ];
 
+export const shopOrderFields: FieldConfig[] = [
+  name,
+  phone,
+  { ...email, half: false },
+  { name: "item", label: "Product(s) you would like", required: true, placeholder: "e.g. Rubber floor mats for a Toyota Fielder" },
+  { name: "quantity", label: "Quantity", type: "number", required: true, half: true, min: 1, max: 100, defaultValue: "1" },
+  { name: "delivery", label: "Collection or delivery", type: "select", required: true, half: true, options: ["Collect at our Kiambu Road office", "Deliver within Nairobi", "Courier outside Nairobi"] },
+  { name: "vehicle", label: "Your car (make, model, year)", half: true, hint: "So we confirm the part fits." },
+  { name: "location", label: "Delivery location", half: true, placeholder: "Town or estate" },
+  { name: "message", label: "Anything else", type: "textarea" },
+];
+
 export const formDefinitions: Record<FormKind, { label: string; fields: FieldConfig[] }> = {
   contact: { label: "Contact message", fields: contactFields },
   vehicle: { label: "Vehicle enquiry", fields: vehicleEnquiryFields("") },
@@ -631,4 +643,5 @@ export const formDefinitions: Record<FormKind, { label: string; fields: FieldCon
   referral: { label: "Referral", fields: referralFields },
   carrier: { label: "Car Carrier booking", fields: carrierFields },
   carreview: { label: "Car review", fields: carReviewFields },
+  shop: { label: "Shop order", fields: shopOrderFields },
 };

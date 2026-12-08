@@ -57,6 +57,7 @@ export const serviceNav: NavItem[] = [
   { label: "Driving Academy", href: "/driving-school", description: "Certified instructors, small classes" },
   { label: "Car Carrier", href: "/car-carrier", description: "Vehicle transport from the port or anywhere in Kenya" },
   { label: "Book an Appointment", href: "/book-appointment", description: "At our office, at your place or online" },
+  { label: "Shop", href: "/shop", description: "Accessories, car care and merchandise" },
 ];
 
 export const dealerNav: NavItem[] = [
@@ -65,5 +66,6 @@ export const dealerNav: NavItem[] = [
     href: "/partners",
     description: "Partner benefits and dealer registration",
   },
+  { label: "Our Dealers", href: "/dealers", description: "Dealers selling through Maridady and their cars" },
 ];
 
