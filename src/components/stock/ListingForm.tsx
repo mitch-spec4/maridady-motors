@@ -16,6 +16,7 @@ import {
 } from "@/lib/stock/types";
 import { cn } from "@/lib/format";
 import { resizeImage, uploadPhoto } from "@/lib/resizeImage";
+import { ErrorToast } from "@/components/ui/ErrorToast";
 
 export type ListingState = { message?: string; errors?: Record<string, string>; values?: Record<string, string | string[]>; nonce?: number };
 
@@ -118,9 +119,7 @@ export function ListingForm({ mode, action, initial, submitLabel }: Props) {
   return (
     <form action={formAction} noValidate className="space-y-12">
       {(state.message || Object.keys(errors).length > 0) && (
-        <div role="alert" className="rounded-md border border-red-400/40 bg-red-500/10 px-4 py-3 text-sm text-red-200">
-          {state.message ?? "Please check the highlighted fields."}
-        </div>
+        <ErrorToast message={state.message ?? "Please check the highlighted fields."} />
       )}
 
       <section aria-labelledby="sec-photos">
@@ -137,13 +136,13 @@ export function ListingForm({ mode, action, initial, submitLabel }: Props) {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={src} alt={`Photo ${i + 1}${i === 0 ? " (cover)" : ""}`} className="size-full object-cover" />
               {i === 0 && <span className="absolute left-2 top-2 rounded-md bg-white px-2 py-0.5 text-[0.625rem] font-semibold uppercase tracking-wider text-ink">Cover</span>}
-              {standIn(src) && <span className="absolute right-2 top-2 rounded-md bg-black/75 px-2 py-0.5 text-[0.625rem] font-semibold uppercase tracking-wider text-white">Stand-in</span>}
+              {standIn(src) && <span className="on-photo absolute right-2 top-2 rounded-md bg-black/75 px-2 py-0.5 text-[0.625rem] font-semibold uppercase tracking-wider text-white">Stand-in</span>}
               <div className="absolute inset-x-2 bottom-2 flex justify-between gap-2">
                 {i !== 0 ? (
                   <button
                     type="button"
                     onClick={() => setImages((c) => [c[i], ...c.filter((_, j) => j !== i)])}
-                    className="inline-flex items-center gap-1 rounded-md bg-black/70 px-2.5 py-1.5 text-[0.6875rem] font-semibold text-white backdrop-blur hover:bg-black"
+                    className="on-photo inline-flex items-center gap-1 rounded-md bg-black/70 px-2.5 py-1.5 text-[0.6875rem] font-semibold text-white backdrop-blur hover:bg-black"
                   >
                     <Star aria-hidden className="size-3" /> Make cover
                   </button>
@@ -154,7 +153,7 @@ export function ListingForm({ mode, action, initial, submitLabel }: Props) {
                   type="button"
                   aria-label={`Remove photo ${i + 1}`}
                   onClick={() => setImages((c) => c.filter((_, j) => j !== i))}
-                  className="grid size-8 place-items-center rounded-full bg-black/70 text-white backdrop-blur hover:bg-red-600"
+                  className="on-photo grid size-8 place-items-center rounded-full bg-black/70 text-white backdrop-blur hover:bg-red-600"
                 >
                   <X aria-hidden className="size-4" />
                 </button>

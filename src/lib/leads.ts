@@ -37,6 +37,9 @@ export type Lead = {
   followUp?: string;
   /** The member account that made the request while signed in, or proved it by tracking it with its reference and email. */
   ownerId?: string;
+  /** The dealer or seller whose vehicle the enquiry is about: they see it on their dashboard. */
+  dealerId?: string;
+  demo?: boolean;
   quote?: Quote;
   photos?: string[];
   timeline: TimelineEvent[];
@@ -88,10 +91,20 @@ export const listLeads = () => readAllJson<Lead>("leads/", 2000);
 /** A small pointer per lead under its owner, so a member's requests are found without reading every lead. */
 const ownerDir = (ownerId: string) => `lead-owner/${ownerId}/`;
 
+/** Pointers from a dealer to the enquiries about their vehicles. */
+const dealerDir = (dealerId: string) => `lead-dealer/${dealerId}/`;
+
 export async function saveLead(lead: Lead) {
   const keep = { overwrite: true, ttlDays: getRetentionDays() };
   await putJson(path(lead.id), { ...lead, updatedAt: new Date().toISOString() }, keep);
   if (lead.ownerId) await putJson(`${ownerDir(lead.ownerId)}${lead.id}.json`, { id: lead.id }, keep);
+  if (lead.dealerId) await putJson(`${dealerDir(lead.dealerId)}${lead.id}.json`, { id: lead.id }, keep);
+}
+
+/** Enquiries about one dealer's vehicles. Only leads whose dealerId matches are returned, whatever the pointers say. */
+export async function listLeadsForDealer(dealerId: string) {
+  const ids = (await listPaths(dealerDir(dealerId), 500)).map((p) => p.slice(-15, -5));
+  return (await Promise.all(ids.map(getLead))).filter((l): l is Lead => l !== null && l.dealerId === dealerId);
 }
 
 export async function listLeadsFor(ownerId: string) {
@@ -104,6 +117,7 @@ export async function deleteLead(id: string) {
   const lead = await getLead(id);
   await remove(path(id));
   if (lead?.ownerId) await remove(`${ownerDir(lead.ownerId)}${id}.json`).catch(() => undefined);
+  if (lead?.dealerId) await remove(`${dealerDir(lead.dealerId)}${id}.json`).catch(() => undefined);
 }
 
 export const event = (by: string, kind: TimelineEvent["kind"], text: string, visible = false): TimelineEvent => ({

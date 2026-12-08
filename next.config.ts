@@ -3,8 +3,8 @@ import { posts } from "./src/data/posts";
 
 // Old maridadymotors.com addresses that should keep working
 const legacy: [string, string][] = [
-  ["/car-details/:type/:slug", "/vehicles/:slug"], ["/car-listing/:path*", "/vehicles"], ["/home", "/"], ["/shop", "/"],
-  ["/add-alert", "/car-alerts"], ["/smart-psvs", "/smart-cab"], ["/imposale", "/importers-club"], ["/car-detail/:id", "/vehicles"], ["/used-cars", "/vehicles"], ["/new-cars", "/vehicles"],
+  ["/car-details/:type/:slug", "/vehicles/:slug"], ["/car-listing/:page/:make([A-Za-z-]+)", "/vehicles?make=:make"], ["/car-listing/:path*", "/vehicles"], ["/home", "/"],
+  ["/add-alert", "/car-alerts"], ["/smart-psvs", "/smart-cab"], ["/imposale", "/importers-club"], ["/car-detail/:id", "/vehicles"], ["/used-cars", "/vehicles"], ["/new-cars", "/vehicles?condition=New"],
   ["/blog/:page(\\d{1,3})", "/blog"], ["/about-us", "/about"], ["/my-team", "/team"], ["/get-financing", "/car-loan-calculator#apply"],
   ["/new-cars/get-financing", "/car-loan-calculator#apply"], ["/sell-car", "/sell"], ["/trade-in-car", "/trade-in"],
   ["/import-a-car", "/import-on-behalf"], ["/privacy-policy", "/privacy"], ["/register", "/account"],
@@ -32,6 +32,9 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       ...posts.filter((p) => p.legacyId).map((p) => ({ source: `/blog-detail/${p.legacyId}`, destination: `/blog/${p.slug}`, permanent: true })),
+      // The old stock list's import tab: /car-listing/1?type=import-cars
+      { source: "/car-listing/:path*", has: [{ type: "query", key: "type", value: "import-cars" }], destination: "/vehicles?location=Imports", permanent: true },
+      { source: "/shop/", destination: "/shop", permanent: true },
       ...legacy.map(([source, destination]) => ({ source, destination, permanent: true })),
     ];
   },

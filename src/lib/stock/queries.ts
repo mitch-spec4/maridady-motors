@@ -11,14 +11,14 @@ const byNewest = (a: Vehicle, b: Vehicle) => b.listedAt.localeCompare(a.listedAt
 export async function getPublishedVehicles(): Promise<Vehicle[]> {
   "use cache";
   cacheTag("stock");
-  cacheLife("hours");
+  cacheLife("days");
   return (await readAllStock()).filter((v) => v.status === "published" || v.status === "reserved").sort(byNewest);
 }
 
 export async function getPublishedCards(): Promise<VehicleCardData[]> {
   "use cache";
   cacheTag("stock");
-  cacheLife("hours");
+  cacheLife("days");
   return (await getPublishedVehicles()).map(toCard);
 }
 
@@ -26,7 +26,7 @@ export async function getPublishedCards(): Promise<VehicleCardData[]> {
 export async function getSoldCards(): Promise<VehicleCardData[]> {
   "use cache";
   cacheTag("stock");
-  cacheLife("hours");
+  cacheLife("days");
   return (await readAllStock()).filter((v) => v.status === "sold").sort(byNewest).slice(0, 60).map(toCard);
 }
 
@@ -34,7 +34,7 @@ export async function getSoldCards(): Promise<VehicleCardData[]> {
 export async function getPublicVehicle(slug: string): Promise<Vehicle | null> {
   "use cache";
   cacheTag("stock");
-  cacheLife("hours");
+  cacheLife("days");
   const v = await readStock(slug);
   return v && (v.status === "published" || v.status === "reserved" || v.status === "sold") ? v : null;
 }
@@ -43,7 +43,7 @@ export async function getPublicVehicle(slug: string): Promise<Vehicle | null> {
 export async function getFeaturedCards(count = 6): Promise<VehicleCardData[]> {
   "use cache";
   cacheTag("stock");
-  cacheLife("hours");
+  cacheLife("days");
   const cards = await getPublishedCards();
   const flagged = cards.filter((c) => c.featured);
   const rest = cards
@@ -55,14 +55,14 @@ export async function getFeaturedCards(count = 6): Promise<VehicleCardData[]> {
 export async function getRecentCards(count = 4): Promise<VehicleCardData[]> {
   "use cache";
   cacheTag("stock");
-  cacheLife("hours");
+  cacheLife("days");
   return (await getPublishedCards()).slice(0, count);
 }
 
 export async function getSimilarCards(slug: string, count = 3): Promise<VehicleCardData[]> {
   "use cache";
   cacheTag("stock");
-  cacheLife("hours");
+  cacheLife("days");
   const cards = await getPublishedCards();
   const ref = cards.find((c) => c.slug === slug) ?? (await getPublicVehicle(slug));
   if (!ref) return cards.slice(0, count);

@@ -31,7 +31,7 @@ export const dealerLd = (c: Contact) =>
       }
     : null;
 
-const availability = { published: "InStock", reserved: "LimitedAvailability", sold: "SoldOut", pending: "OutOfStock", rejected: "OutOfStock" } as const;
+const availability = { published: "InStock", reserved: "LimitedAvailability", sold: "SoldOut", pending: "OutOfStock", rejected: "OutOfStock", hidden: "OutOfStock" } as const;
 
 export const vehicleLd = (v: Vehicle) => ({
   ...ctx,

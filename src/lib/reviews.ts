@@ -14,6 +14,6 @@ export const listReviews = async () => (await readAllJson<Review>("reviews/", 10
 export async function getApprovedReviews(): Promise<Omit<Review, "email">[]> {
   "use cache";
   cacheTag("reviews");
-  cacheLife("hours");
+  cacheLife("days");
   return (await listReviews()).filter((r) => r.status === "approved").map((r) => ({ id: r.id, name: r.name, rating: r.rating, about: r.about, text: r.text, status: r.status, createdAt: r.createdAt }));
 }

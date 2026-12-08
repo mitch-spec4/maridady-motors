@@ -17,6 +17,7 @@ const items: { href: string; label: string; key: string; perm: Perm }[] = [
   { href: "/admin/activity", label: "Activity", key: "activity", perm: "staff" },
   { href: "/admin/email", label: "Email", key: "email", perm: "staff" },
   { href: "/admin/backup", label: "Backup", key: "backup", perm: "staff" },
+  { href: "/admin/demo", label: "Demo content", key: "demo", perm: "staff" },
 ];
 
 /** Where someone lands after signing in when their role does not include the leads inbox. */

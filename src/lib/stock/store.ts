@@ -9,30 +9,44 @@ const PREFIX = "stock/";
 const snapshotLocation = new Map(seedVehicles.map((v) => [v.slug, v.location]));
 const withLocation = (v: Vehicle): Vehicle => (v.location || !snapshotLocation.get(v.slug) ? v : { ...v, location: snapshotLocation.get(v.slug) });
 const MARKER = "meta/stock-initialised.json";
+/** Written by Admin → Demo content → Remove; a later snapshot import then leaves the demo cars out. */
+export const DEMO_REMOVED = "meta/demo-removed.json";
 
 export const slugPattern = /^[a-z0-9][a-z0-9-]{2,100}$/;
 
 /** True when listings can be created and edited (a storage backend exists). */
 export const stockEditable = () => backend() !== "none";
 
+let initialised = false; // once imported, the snapshot stays imported: skip the storage read from then on
+
 export async function isInitialised() {
-  return backend() !== "none" && Boolean(await getJson(MARKER));
+  if (!initialised) initialised = backend() !== "none" && Boolean(await getJson(MARKER));
+  return initialised;
 }
 
 /**
  * All listings, any status. Until the original snapshot has been imported from the admin, the built-in
  * snapshot is served read-only so the site is never empty.
  */
-export async function readAllStock(): Promise<Vehicle[]> {
+export async function readAllStock(opts?: { withDemo?: boolean }): Promise<Vehicle[]> {
   if (!(await isInitialised())) return seedVehicles;
-  return (await readAllJson<Vehicle>(PREFIX, 2000)).map(withLocation);
+  const all = (await readAllJson<Vehicle>(PREFIX, 2000)).map(withLocation);
+  return opts?.withDemo || !demoHidden() ? all : all.filter((v) => !v.demo);
 }
 
 export async function readStock(slug: string): Promise<Vehicle | null> {
   if (!slugPattern.test(slug)) return null;
   if (!(await isInitialised())) return seedVehicles.find((v) => v.slug === slug) ?? null;
   const v = await getJson<Vehicle>(`${PREFIX}${slug}.json`);
-  return v && withLocation(v);
+  return v && !(v.demo && demoHidden()) ? withLocation(v) : null;
+}
+
+/** DEMO_INVENTORY=off hides demo cars everywhere, including ones already copied into storage. */
+const demoHidden = () => process.env.DEMO_INVENTORY === "off";
+
+/** Whether the demo dealers and their cars are part of the site (not switched off, not removed in Admin → Demo content). */
+export async function demoActive() {
+  return !demoHidden() && !(await getJson(DEMO_REMOVED).catch(() => null));
 }
 
 export async function writeStock(v: Vehicle) {
@@ -48,7 +62,8 @@ export async function deleteStock(slug: string) {
 /** Copies the built-in snapshot into live storage once. Never overwrites an existing listing. */
 export async function importSnapshot() {
   let added = 0;
-  for (const v of seedVehicles) {
+  const demoRemoved = Boolean(await getJson(DEMO_REMOVED));
+  for (const v of seedVehicles.filter((x) => !(demoRemoved && x.demo))) {
     try {
       await putJson(`${PREFIX}${v.slug}.json`, v, { overwrite: false });
       added++;

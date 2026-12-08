@@ -3,7 +3,7 @@ import { cn } from "@/lib/format";
 import type { ListingStatus } from "@/lib/stock/types";
 
 const steps = ["Submitted", "In review", "Live", "Sold"];
-const at: Record<ListingStatus, number> = { pending: 1, rejected: 1, published: 2, reserved: 2, sold: 3 };
+const at: Record<ListingStatus, number> = { pending: 1, rejected: 1, published: 2, reserved: 2, hidden: 2, sold: 3 };
 
 const next = (status: ListingStatus, reason?: string) =>
   ({
@@ -12,6 +12,7 @@ const next = (status: ListingStatus, reason?: string) =>
     published: "Live. Mark it reserved when a buyer commits, or sold when the deal is done. You can also feature it to be shown first.",
     reserved: "Live and marked reserved. Mark it sold when the deal is done, or available again if it falls through.",
     sold: "Sold. Well done.",
+    hidden: "Unpublished: buyers cannot see it. Publish it again whenever you are ready.",
   })[status];
 
 /** Where a listing is on its way to a sale, and the one thing to do next. */

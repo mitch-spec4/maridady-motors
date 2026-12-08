@@ -15,6 +15,8 @@ const services = [
   { label: "Trade-in", href: "/trade-in" },
   { label: "Sell your car", href: "/sell" },
   { label: "Car Loan Calculator", href: "/car-loan-calculator" },
+  { label: "Shop", href: "/shop" },
+  { label: "Comments & Complaints", href: "/contact#message" },
   { label: "Saved vehicles", href: "/saved" },
   { label: "Track a request", href: "/track" },
   { label: "Customer reviews", href: "/reviews" },

@@ -61,7 +61,10 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en-KE" className={`${manrope.variable} ${instrument.variable} antialiased`}>
+    <html lang="en-KE" suppressHydrationWarning className={`light ${manrope.variable} ${instrument.variable} antialiased`}>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: `try{if(localStorage.getItem("theme")==="dark")document.documentElement.classList.remove("light")}catch(e){}` }} />
+      </head>
       <body className="flex min-h-dvh flex-col bg-ink text-white">
         <a
           href="#main"

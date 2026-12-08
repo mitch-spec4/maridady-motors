@@ -48,7 +48,7 @@ export const currentUser = cache(async (): Promise<User | null> => {
   const [id, exp, sig] = value.split(".");
   if (!id || !exp || !sig || !/^\d+$/.test(exp) || Number(exp) < Date.now() / 1000) return null;
   const user = await getUserById(id);
-  if (!user) return null;
+  if (!user || user.suspended) return null;
   const expected = Buffer.from(mac(id, exp, fingerprint(user)));
   const actual = Buffer.from(sig);
   return expected.length === actual.length && timingSafeEqual(expected, actual) ? user : null;

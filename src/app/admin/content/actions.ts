@@ -8,13 +8,17 @@ import { audit } from "@/lib/audit";
 import { isPhone, type Contact, type SiteSettings } from "@/lib/contact";
 import {
   getDeliveries,
+  getShopProducts,
   getTeam,
   getTestimonials,
   saveDeliveries,
   saveSettings,
+  saveShopProducts,
   saveTeam,
   saveTestimonials,
+  shopCategories,
   type Delivery,
+  type ShopProduct,
   type TeamMember,
   type Testimonial,
 } from "@/lib/content";
@@ -117,17 +121,19 @@ export async function saveSettingsAction(_prev: SettingsState, fd: FormData): Pr
 
 // ---------------------------------------------------------------- lists: team, new owners, testimonials
 
-type ListKind = "team" | "owners" | "testimonials";
+type ListKind = "team" | "owners" | "testimonials" | "shop";
 type Item = { id: string };
 const lists = {
   team: { path: "/admin/content/team", get: getTeam, save: saveTeam, photo: (i: TeamMember) => i.photo },
   owners: { path: "/admin/content/owners", get: getDeliveries, save: saveDeliveries, photo: (i: Delivery) => i.image },
   testimonials: { path: "/admin/content/testimonials", get: getTestimonials, save: saveTestimonials, photo: () => undefined },
+  shop: { path: "/admin/content/shop", get: getShopProducts, save: saveShopProducts, photo: (i: ShopProduct) => i.photo },
 } as const;
+const noun: Record<ListKind, string> = { team: "team member", owners: "new owner photo", testimonials: "testimonial", shop: "shop product" };
 
 const kindOf = (fd: FormData): ListKind => {
   const k = text(fd, "kind", 20);
-  if (k === "team" || k === "owners" || k === "testimonials") return k;
+  if (k === "team" || k === "owners" || k === "testimonials" || k === "shop") return k;
   throw new Error("Unknown list.");
 };
 const newId = () => randomBytes(5).toString("hex");
@@ -145,7 +151,7 @@ async function upsert<T extends Item>(kind: ListKind, item: T, label: string) {
   const photoOf = l.photo as unknown as (x: T) => string | undefined;
   const oldPhoto = before ? photoOf(before) : undefined;
   if (oldPhoto && oldPhoto !== photoOf(item)) await dropUpload(oldPhoto);
-  await audit(admin, at >= 0 ? `Edited ${kind === "owners" ? "new owner photo" : kind === "team" ? "team member" : "testimonial"}` : `Added ${kind === "owners" ? "new owner photo" : kind === "team" ? "team member" : "testimonial"}`, label);
+  await audit(admin, `${at >= 0 ? "Edited" : "Added"} ${noun[kind]}`, label);
   done(l.path, at >= 0 ? `Saved ${label}.` : `Added ${label}.`);
 }
 
@@ -185,6 +191,22 @@ export async function saveTestimonialAction(fd: FormData) {
   if (!name || body.length < 10) fail(path, "Enter a name and the testimonial.", id);
   if (!DATE.test(date) || Number.isNaN(Date.parse(date))) fail(path, "Choose the date.", id);
   await upsert<Testimonial>("testimonials", { id, name, date, text: body, client: fd.get("client") === "on" }, name);
+}
+
+export async function saveShopProductAction(fd: FormData) {
+  const id = text(fd, "id", 20) || newId();
+  const name = text(fd, "name", 100);
+  const category = text(fd, "category", 40) as ShopProduct["category"];
+  const rawPrice = text(fd, "price", 12).replace(/[,\s]/g, "");
+  const price = rawPrice ? Number(rawPrice) : undefined;
+  const body = text(fd, "text", 600, true);
+  const photo = text(fd, "photo", 200);
+  const path = lists.shop.path;
+  if (!name) fail(path, "Enter the product name.", id);
+  if (!shopCategories.includes(category)) fail(path, "Choose a category.", id);
+  if (price !== undefined && !(Number.isInteger(price) && price >= 50 && price <= 5_000_000)) fail(path, "Enter the price in whole shillings (50 to 5,000,000), or leave it empty for “price on request”.", id);
+  if (photo && !photoOk(photo)) fail(path, "That photo could not be used. Please upload it again.", id);
+  await upsert<ShopProduct>("shop", { id, name, category, ...(price !== undefined ? { price } : {}), text: body, ...(photo ? { photo } : {}), available: fd.get("available") === "on" }, name);
 }
 
 export async function moveItemAction(fd: FormData) {

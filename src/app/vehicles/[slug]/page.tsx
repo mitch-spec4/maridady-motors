@@ -11,6 +11,8 @@ import { formatKES, formatKm, formatNumber } from "@/lib/format";
 import { VehicleGallery } from "@/components/vehicles/VehicleGallery";
 import { VehicleCard } from "@/components/vehicles/VehicleCard";
 import { EnquiryForm } from "@/components/forms/EnquiryForm";
+import { ListedBy } from "@/components/vehicles/ListedBy";
+import { getDealer } from "@/lib/dealers";
 import { vehicleEnquiryFields } from "@/lib/forms/definitions";
 import { Reveal } from "@/components/ui/Reveal";
 import { Tag } from "@/components/ui/Notice";
@@ -58,6 +60,7 @@ export default async function VehiclePage({ params }: PageProps<"/vehicles/[slug
 
   const title = vehicleTitle(v);
   const similar = await getSimilarCards(v.slug, 3);
+  const dealer = v.source === "dealer" && v.ownerId ? await getDealer(v.ownerId) : null;
   const sold = v.status === "sold";
   const reserved = v.status === "reserved";
   const pageUrl = `${siteUrl}/vehicles/${v.slug}`;
@@ -74,7 +77,7 @@ export default async function VehiclePage({ params }: PageProps<"/vehicles/[slug
     ["Duty", v.duty ?? "Not stated"],
     ["Interior", v.interior ?? "Not stated"],
     ...(v.location ? ([["Location", v.location]] as [string, string][]) : []),
-    ["Listed by", v.source === "maridady" ? (v.sourceUrl ? "Maridady Motors (imported listing)" : "Maridady Motors") : v.source === "dealer" ? "Dealer" : "Private seller"],
+    ["Listed by", v.source === "maridady" ? (v.sourceUrl ? "Maridady Motors (imported listing)" : "Maridady Motors") : v.source === "dealer" ? (dealer?.company ?? "Dealer") : "Private seller"],
   ];
   const stockId = stockIdOf(v);
   const waMessage = [
@@ -115,7 +118,7 @@ export default async function VehiclePage({ params }: PageProps<"/vehicles/[slug
 
       <section className="container-luxe grid gap-12 py-10 lg:grid-cols-[1.45fr_1fr] lg:gap-14">
         <div>
-          <VehicleGallery images={v.images} name={title} credit={isRepresentative(v) ? v.photoCredit : undefined} />
+          <VehicleGallery images={v.images} name={title} credit={isRepresentative(v) || v.demo ? v.photoCredit : undefined} demo={v.demo} />
         </div>
 
         <div className="lg:sticky lg:top-28 lg:self-start">
@@ -267,8 +270,10 @@ export default async function VehiclePage({ params }: PageProps<"/vehicles/[slug
               <h2 className="font-display text-4xl">Features</h2>
               <ul className="mt-6 grid gap-x-8 gap-y-3 text-sm text-silver sm:grid-cols-2 lg:grid-cols-3">
                 {v.features.map((f) => (
-                  <li key={f} className="flex items-center gap-3">
-                    <Check aria-hidden className="size-4 shrink-0 text-white" /> {f}
+                  <li key={f}>
+                    <Link href={`/vehicles?feature=${encodeURIComponent(f)}`} className="flex items-center gap-3 hover:text-white hover:underline" title={`Show all cars with ${f}`}>
+                      <Check aria-hidden className="size-4 shrink-0 text-white" /> {f}
+                    </Link>
                   </li>
                 ))}
               </ul>
@@ -290,6 +295,7 @@ export default async function VehiclePage({ params }: PageProps<"/vehicles/[slug
         {!sold && (
         <aside id="enquire" className="scroll-mt-28">
           <div className="rounded-lg border border-white/10 bg-charcoal p-6 sm:p-8 lg:sticky lg:top-28">
+            <ListedBy dealer={dealer} source={v.source} title={title} />
             <h2 className="font-display text-3xl">Enquire about this vehicle</h2>
             <p className="mt-2 text-sm text-mist">{title}</p>
             <EnquiryForm

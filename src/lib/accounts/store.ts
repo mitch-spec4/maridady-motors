@@ -12,6 +12,14 @@ export type User = {
   phone: string;
   type: AccountType;
   company?: string;
+  /** Applied as a dealer at sign-up: stays a private seller until an admin approves it in Admin → Members. */
+  dealerRequested?: boolean;
+  /** Where the dealer trades from, shown on their profile and listings. */
+  location?: string;
+  /** Suspended accounts cannot sign in and their listings stay hidden from the public. */
+  suspended?: boolean;
+  /** Demo dealer account: removed by Admin → Demo content. */
+  demo?: boolean;
   /** Set when a paid subscription is active. */
   plan?: { name: string; until: string };
   passwordHash: string;
@@ -21,8 +29,8 @@ export type User = {
 const emailKey = (email: string) => createHash("sha256").update(email.trim().toLowerCase()).digest("hex");
 export const normaliseEmail = (email: string) => email.trim().toLowerCase();
 
-export async function createUser(input: Omit<User, "id" | "createdAt">): Promise<User | "email-taken"> {
-  const user: User = { ...input, email: normaliseEmail(input.email), id: randomBytes(8).toString("hex"), createdAt: new Date().toISOString() };
+export async function createUser(input: Omit<User, "id" | "createdAt"> & { id?: string }): Promise<User | "email-taken"> {
+  const user: User = { ...input, email: normaliseEmail(input.email), id: input.id ?? randomBytes(8).toString("hex"), createdAt: new Date().toISOString() };
   try {
     // Claiming the email pointer first makes duplicate sign-ups impossible, even when two arrive at once.
     await putJson(`user-emails/${emailKey(user.email)}.json`, { id: user.id }, { overwrite: false });

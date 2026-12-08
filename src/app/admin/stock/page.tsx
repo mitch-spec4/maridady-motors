@@ -7,6 +7,7 @@ import { requirePerm } from "@/lib/admin/session";
 import { isInitialised, readAllStock, stockEditable } from "@/lib/stock/store";
 import { feeDue, vehicleTitle, type ListingStatus } from "@/lib/stock/types";
 import { listingFeeProduct } from "@/lib/payments/store";
+import { listUsers } from "@/lib/accounts/store";
 import { formatDate, formatKES, cn } from "@/lib/format";
 import { AdminNav } from "../AdminNav";
 import { deleteStockAction, importSnapshotAction, setStatusAction, waiveFeeAction } from "./actions";
@@ -16,12 +17,13 @@ export const metadata: Metadata = { title: "Stock admin", robots: { index: false
 // Bulk CSV imports save up to 200 listings in one request.
 export const maxDuration = 60;
 
-const statuses: ListingStatus[] = ["pending", "published", "reserved", "rejected", "sold"];
-const label: Record<ListingStatus, string> = { pending: "Pending review", published: "Live", reserved: "Reserved", rejected: "Rejected", sold: "Sold" };
+const statuses: ListingStatus[] = ["pending", "published", "reserved", "hidden", "rejected", "sold"];
+const label: Record<ListingStatus, string> = { pending: "Pending review", published: "Live", reserved: "Reserved", rejected: "Rejected", sold: "Sold", hidden: "Unpublished" };
 const tone: Record<ListingStatus, string> = {
   pending: "border-amber-300/40 text-amber-200",
   published: "border-emerald-300/40 text-emerald-200",
   reserved: "border-sky-300/40 text-sky-200",
+  hidden: "border-white/25 text-mist",
   rejected: "border-red-300/40 text-red-200",
   sold: "border-white/25 text-silver",
 };
@@ -41,9 +43,22 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/stock
   const sp = await searchParams;
   const filter = statuses.find((s) => s === sp.status);
   const q = (typeof sp.q === "string" ? sp.q : "").trim().toLowerCase().slice(0, 60);
-  const [all, initialised, fee] = await Promise.all([readAllStock(), isInitialised(), listingFeeProduct()]);
+  const [all, initialised, fee, users] = await Promise.all([readAllStock(), isInitialised(), listingFeeProduct(), listUsers().catch(() => [])]);
   const editable = stockEditable();
-  const items = (filter ? all.filter((v) => v.status === filter) : all).filter((v) => !q || `${v.year} ${v.make} ${v.model} ${v.colour} ${v.slug} ${v.location ?? ""}`.toLowerCase().includes(q)).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  const ownerName = new Map(users.map((u) => [u.id, u.company || u.name]));
+  // Owner filter: a member id, "maridady" for the dealership's own stock, or "demo" for demo inventory.
+  const owner = typeof sp.owner === "string" ? sp.owner : "";
+  const byOwner = (v: (typeof all)[number]) => !owner || (owner === "maridady" ? v.source === "maridady" : owner === "demo" ? Boolean(v.demo) : v.ownerId === owner);
+  const matching = (filter ? all.filter((v) => v.status === filter) : all)
+    .filter(byOwner)
+    .filter((v) => !q || `${v.year} ${v.make} ${v.model} ${v.colour} ${v.slug} ${v.location ?? ""} ${ownerName.get(v.ownerId ?? "") ?? ""}`.toLowerCase().includes(q))
+    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  const PER_PAGE = 30;
+  const pages = Math.max(1, Math.ceil(matching.length / PER_PAGE));
+  const page = Math.min(pages, Math.max(1, Number(sp.page) || 1));
+  const items = matching.slice((page - 1) * PER_PAGE, page * PER_PAGE);
+  const keep = (extra: Record<string, string>) => `/admin/stock?${new URLSearchParams(Object.entries({ q, status: filter ?? "", owner, ...extra }).filter(([, x]) => x)).toString()}`;
+  const owners = users.filter((u) => all.some((v) => v.ownerId === u.id)).sort((a, b) => (a.company || a.name).localeCompare(b.company || b.name));
   const count = (s: ListingStatus) => all.filter((v) => v.status === s).length;
 
   return (
@@ -98,15 +113,27 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/stock
 
       {editable && initialised && <CsvImport />}
 
-      <form className="mt-8 flex max-w-md gap-3">
-        <input name="q" defaultValue={q} placeholder="Find a vehicle by make, model, year or colour" aria-label="Search stock" className="h-11 w-full rounded-md border border-white/10 bg-ink px-3 text-sm text-white placeholder:text-mist focus:border-white/50 focus:outline-none" />
+      <form className="mt-8 flex max-w-2xl flex-wrap gap-3">
+        <input name="q" defaultValue={q} placeholder="Find a vehicle by make, model, year, colour or dealer" aria-label="Search stock" className="h-11 min-w-0 flex-1 rounded-md border border-white/10 bg-ink px-3 text-sm text-white placeholder:text-mist focus:border-white/50 focus:outline-none" />
+        {filter && <input type="hidden" name="status" value={filter} />}
+        <select name="owner" defaultValue={owner} aria-label="Owner" className="h-11 rounded-md border border-white/10 bg-ink px-3 text-sm text-white">
+          <option value="">All owners</option>
+          <option value="maridady">Maridady stock</option>
+          <option value="demo">Demo inventory</option>
+          {owners.map((u) => (
+            <option key={u.id} value={u.id}>
+              {u.company || u.name}
+              {u.type === "dealer" ? " (dealer)" : " (seller)"}
+            </option>
+          ))}
+        </select>
         <button className="rounded-md bg-brand-orange px-5 py-2.5 text-sm font-semibold text-ink hover:bg-brand-orange-light">Search</button>
       </form>
 
       <nav aria-label="Filter by status" className="mt-6 flex flex-wrap gap-2">
-        <Chip href="/admin/stock" active={!filter} text={`All ${all.length}`} />
+        <Chip href={keep({ status: "" })} active={!filter} text={`All ${all.length}`} />
         {statuses.map((s) => (
-          <Chip key={s} href={`/admin/stock?status=${s}`} active={filter === s} text={`${label[s]} ${count(s)}`} />
+          <Chip key={s} href={keep({ status: s })} active={filter === s} text={`${label[s]} ${count(s)}`} />
         ))}
       </nav>
 
@@ -120,7 +147,8 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/stock
               <div className="min-w-0 flex-1">
                 <p className="truncate font-semibold">{vehicleTitle(v)}</p>
                 <p className="text-sm text-mist">
-                  {v.price ? formatKES(v.price) : "No price"} · {v.source === "maridady" ? "Maridady" : v.source === "dealer" ? "Dealer" : "Private seller"} · updated {formatDate(v.updatedAt)}
+                  {v.price ? formatKES(v.price) : "No price"} · {v.source === "maridady" ? "Maridady" : `${v.source === "dealer" ? "Dealer" : "Private seller"}${v.ownerId && ownerName.get(v.ownerId) ? `: ${ownerName.get(v.ownerId)}` : ""}`}
+                  {v.demo ? " · demo" : ""} · updated {formatDate(v.updatedAt)}
                 </p>
                 <span className={cn("mt-2 inline-block rounded-md border px-2.5 py-1 text-[0.625rem] font-semibold uppercase tracking-[0.15em]", tone[v.status])}>
                   {label[v.status]}
@@ -162,7 +190,8 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/stock
                   {v.status === "published" && <StatusButton slug={v.slug} status="reserved" text="Reserve" />}
                   {v.status === "reserved" && <StatusButton slug={v.slug} status="published" text="Make available" />}
                   {(v.status === "published" || v.status === "reserved") && <StatusButton slug={v.slug} status="sold" text="Mark sold" />}
-                  {(v.status === "published" || v.status === "reserved") && <StatusButton slug={v.slug} status="pending" text="Unpublish" />}
+                  {(v.status === "published" || v.status === "reserved") && <StatusButton slug={v.slug} status="hidden" text="Unpublish" />}
+                  {v.status === "hidden" && <StatusButton slug={v.slug} status="published" text="Publish" />}
                   {v.status === "sold" && <StatusButton slug={v.slug} status="published" text="Relist" />}
                   {v.status === "pending" && (
                     <form action={setStatusAction}>
@@ -189,6 +218,15 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/stock
         ))}
         {items.length === 0 && <li className="rounded-lg border border-dashed border-white/15 px-6 py-14 text-center text-silver">Nothing here.</li>}
       </ul>
+      {matching.length === 0 && <p className="mt-8 rounded-lg border border-dashed border-white/15 px-6 py-10 text-center text-silver">No listings match these filters.</p>}
+      {pages > 1 && (
+        <nav aria-label="Stock pages" className="mt-6 flex flex-wrap items-center gap-2 text-sm">
+          {Array.from({ length: pages }, (_, k) => k + 1).map((n) => (
+            <Chip key={n} href={keep({ page: String(n) })} active={n === page} text={String(n)} />
+          ))}
+          <span className="ml-2 text-mist">{matching.length} listings</span>
+        </nav>
+      )}
     </div>
   );
 }

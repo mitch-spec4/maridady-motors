@@ -29,7 +29,7 @@ export const contactFields: FieldConfig[] = [
     label: "Subject",
     type: "select",
     half: true,
-    options: ["Vehicle enquiry", "Import on behalf", "Sale on behalf", "Trade-in", "Bank asset finance", "Dealer partnership", "Privacy / data request", "Other"],
+    options: ["Vehicle enquiry", "Import on behalf", "Sale on behalf", "Trade-in", "Bank asset finance", "Dealer partnership", "Comment or complaint", "Privacy / data request", "Other"],
   },
   { name: "message", label: "Message", type: "textarea", required: true },
 ];
@@ -263,7 +263,7 @@ export const callbackFields: FieldConfig[] = [
     label: "Best time to call",
     type: "select",
     half: true,
-    options: ["As soon as possible", "Morning (8am–12pm)", "Afternoon (12pm–5pm)", "Evening (5pm–8pm)"],
+    options: ["As soon as possible", "Morning (7am–12pm)", "Afternoon (12pm–5pm)", "Evening (5pm–7pm)"],
     defaultValue: "As soon as possible",
   },
   {
@@ -325,6 +325,13 @@ export const appointmentTopics = [
   "Something else",
 ];
 
+/** Booking times: 30-minute slots within opening hours, 7:00 am to 7:00 pm. */
+export const timeSlots = Array.from({ length: 25 }, (_, i) => {
+  const m = 420 + i * 30;
+  const h = Math.floor(m / 60);
+  return `${((h + 11) % 12) + 1}:${String(m % 60).padStart(2, "0")} ${h < 12 ? "am" : "pm"}`;
+});
+
 export function appointmentFields(topic = ""): FieldConfig[] {
   return [
     name,
@@ -341,7 +348,7 @@ export function appointmentFields(topic = ""): FieldConfig[] {
     },
     { name: "topic", label: "It's about", type: "select", required: true, half: true, options: appointmentTopics, defaultValue: topic || undefined },
     { name: "date", label: "Preferred date", type: "date", required: true, half: true },
-    { name: "time", label: "Preferred time", type: "time", required: true, half: true, hint: "Between 7:00 am and 7:00 pm." },
+    { name: "time", label: "Preferred time", type: "select", options: timeSlots, required: true, half: true, hint: "Within opening hours, 7:00 am to 7:00 pm." },
     {
       name: "platform",
       label: "Online meeting app",
@@ -566,7 +573,7 @@ export const carrierFields: FieldConfig[] = [
   { name: "model", label: "Vehicle model", required: true, half: true },
   { name: "value", label: "Vehicle value (KES)", type: "number", half: true, min: 0, max: 100000000, hint: "For insurance in transit." },
   { name: "date", label: "Pick-up date", type: "date", required: true, half: true },
-  { name: "time", label: "Pick-up time", type: "time", half: true },
+  { name: "time", label: "Pick-up time", type: "select", options: timeSlots, half: true },
   { name: "notes", label: "Notes", type: "textarea", placeholder: "Access, keys, documents…" },
 ];
 
@@ -602,6 +609,18 @@ export const carReviewFields: FieldConfig[] = [
   },
 ];
 
+export const shopOrderFields: FieldConfig[] = [
+  name,
+  phone,
+  { ...email, half: false },
+  { name: "item", label: "Product(s) you would like", required: true, placeholder: "e.g. Rubber floor mats for a Toyota Fielder" },
+  { name: "quantity", label: "Quantity", type: "number", required: true, half: true, min: 1, max: 100, defaultValue: "1" },
+  { name: "delivery", label: "Collection or delivery", type: "select", required: true, half: true, options: ["Collect at our Kiambu Road office", "Deliver within Nairobi", "Courier outside Nairobi"] },
+  { name: "vehicle", label: "Your car (make, model, year)", half: true, hint: "So we confirm the part fits." },
+  { name: "location", label: "Delivery location", half: true, placeholder: "Town or estate" },
+  { name: "message", label: "Anything else", type: "textarea" },
+];
+
 export const formDefinitions: Record<FormKind, { label: string; fields: FieldConfig[] }> = {
   contact: { label: "Contact message", fields: contactFields },
   vehicle: { label: "Vehicle enquiry", fields: vehicleEnquiryFields("") },
@@ -624,4 +643,5 @@ export const formDefinitions: Record<FormKind, { label: string; fields: FieldCon
   referral: { label: "Referral", fields: referralFields },
   carrier: { label: "Car Carrier booking", fields: carrierFields },
   carreview: { label: "Car review", fields: carReviewFields },
+  shop: { label: "Shop order", fields: shopOrderFields },
 };

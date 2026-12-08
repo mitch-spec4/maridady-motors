@@ -4,7 +4,7 @@ import { deleteItemAction, moveItemAction } from "./actions";
 const small = "inline-flex items-center gap-1 rounded-md border border-white/15 px-3 py-1.5 text-xs font-semibold text-silver hover:border-white/50 hover:text-white disabled:opacity-30";
 
 /** Move up / move down / delete buttons for one entry of a Site content list. */
-export function ItemControls({ kind, id, first, last, name }: { kind: "team" | "owners" | "testimonials"; id: string; first: boolean; last: boolean; name: string }) {
+export function ItemControls({ kind, id, first, last, name }: { kind: "team" | "owners" | "testimonials" | "shop"; id: string; first: boolean; last: boolean; name: string }) {
   return (
     <div className="flex flex-wrap items-center gap-2">
       <form action={moveItemAction}>

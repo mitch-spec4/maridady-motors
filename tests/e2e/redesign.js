@@ -49,7 +49,7 @@ const VEHICLE = 'toyota-harrier-2019-9521';
     await p.goto(base + `/vehicles/${VEHICLE}`, { waitUntil: 'networkidle' });
     const wa = await p.getByRole('link', { name: 'Enquire on WhatsApp' }).getAttribute('href');
     const msg = decodeURIComponent(wa.split('text=')[1] || '');
-    check('WhatsApp enquiry names the vehicle, price and stock ID', wa.startsWith('https://wa.me/254709888777') && msg.includes('2019 Toyota Harrier') && msg.includes('KES') && /stock ID E\d/.test(msg), msg);
+    check('WhatsApp enquiry names the vehicle, price and stock ID', wa.startsWith('https://wa.me/254706926229') && msg.includes('2019 Toyota Harrier') && msg.includes('KES') && /stock ID E\d/.test(msg), msg);
     check('finance link carries the vehicle', (await p.getByRole('link', { name: 'Apply for finance' }).getAttribute('href')).includes(`vehicle=${VEHICLE}`));
     check('trade-in link carries the vehicle', (await p.getByRole('link', { name: 'Trade in your car' }).getAttribute('href')).includes(`vehicle=${VEHICLE}`));
     check('monthly estimate shown', /about KES [\d,]+\/month/i.test(await p.locator('main').innerText()));

@@ -17,6 +17,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/car-alerts",
     "/car-carrier",
     "/referral",
+    "/shop",
+    "/dealers",
     "/review-your-car",
     "/sell",
     "/partners",
