@@ -10,10 +10,11 @@ import { notify } from "@/lib/notify";
 import { importSnapshot, isInitialised, readStock, writeStock } from "@/lib/stock/store";
 import { createListing, eraseListing, setStatus, updateListing } from "@/lib/stock/service";
 import { echoValues, parseListing, PLACEHOLDER_IMAGE } from "@/lib/stock/validate";
-import { feeDue, vehicleTitle, type ListingStatus } from "@/lib/stock/types";
+import { feeDue, vehicleTitle, type ListingStatus, type Vehicle } from "@/lib/stock/types";
+import { getUserById } from "@/lib/accounts/store";
 import type { ListingState } from "@/components/stock/ListingForm";
 
-const STATUSES: ListingStatus[] = ["pending", "published", "reserved", "rejected", "sold"];
+const STATUSES: ListingStatus[] = ["pending", "published", "reserved", "rejected", "sold", "hidden"];
 const str = (fd: FormData, k: string) => (typeof fd.get(k) === "string" ? (fd.get(k) as string).trim() : "");
 const dayEnd = (d: string) => (/^\d{4}-\d{2}-\d{2}$/.test(d) ? `${d}T23:59:59.000Z` : undefined);
 
@@ -86,6 +87,26 @@ export async function waiveFeeAction(fd: FormData) {
     updateTag("stock");
   }
   redirect("/admin/stock");
+}
+
+/** Assigns a vehicle to a dealer or seller account, or back to Maridady's own stock (empty owner). */
+export async function assignOwnerAction(fd: FormData) {
+  const admin = await requirePerm("stock");
+  const v = await readStock(str(fd, "slug"));
+  if (!v) redirect("/admin/stock");
+  const ownerId = str(fd, "ownerId");
+  const owner = ownerId ? await getUserById(ownerId) : null;
+  if (ownerId && !owner) redirect(`/admin/stock/${v.slug}?owner=missing`);
+  const { ownerId: previous, ...rest } = v;
+  const next: Vehicle = { ...rest, ...(owner ? { ownerId: owner.id } : {}), source: owner ? (owner.type === "dealer" ? "dealer" : "seller") : "maridady", updatedAt: new Date().toISOString() };
+  await writeStock(next);
+  const title = vehicleTitle(v);
+  await audit(admin, "Assigned listing", title, owner ? `to ${owner.company || owner.name} (${owner.email})` : "to Maridady stock");
+  if (owner && owner.id !== previous) await notify(owner.id, `${title} was added to your account by Maridady Motors.`, "/account#listings");
+  if (previous && previous !== owner?.id) await notify(previous, `${title} was moved off your account by Maridady Motors.`, "/account");
+  updateTag("stock");
+  updateTag("dealers");
+  redirect(`/admin/stock/${v.slug}?assigned=1`);
 }
 
 export async function deleteStockAction(fd: FormData) {

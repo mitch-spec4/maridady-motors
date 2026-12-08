@@ -2,6 +2,7 @@
 
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { updateTag } from "next/cache";
 import { hashPassword, passwordError, verifyPassword } from "@/lib/accounts/password";
 import { currentUser, startUserSession } from "@/lib/accounts/session";
 import { saveUser } from "@/lib/accounts/store";
@@ -23,7 +24,13 @@ export async function updateProfileAction(_prev: ProfileState, fd: FormData): Pr
     validateField({ name: "phone", label: "Phone number", type: "tel", required: true }, phone) ||
     (user.type === "dealer" ? validateField({ name: "company", label: "Dealer name", required: true }, company) : undefined);
   if (error) return { error };
-  await saveUser({ ...user, name, phone, ...(user.type === "dealer" ? { company } : {}) });
+  const location = sanitize(str(fd, "location"), false).slice(0, 80);
+  await saveUser({ ...user, name, phone, ...(user.type === "dealer" ? { company, location: location || undefined } : {}) });
+  // Dealer details appear on public listings and the dealer's profile page.
+  if (user.type === "dealer") {
+    updateTag("dealers");
+    updateTag("stock");
+  }
   return { ok: "Your details were saved." };
 }
 

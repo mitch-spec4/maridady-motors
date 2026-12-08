@@ -3,7 +3,8 @@ export type FuelType = "Petrol" | "Diesel" | "Hybrid" | "Electric";
 export const bodyOptions = ["SUV", "Saloon", "Hatchback", "Wagon", "Pickup", "Van", "Coupé", "Convertible", "Truck", "Other"] as const;
 export type BodyType = (typeof bodyOptions)[number];
 
-export type ListingStatus = "pending" | "published" | "reserved" | "rejected" | "sold";
+/** "hidden": taken off the site by its owner (unpublished); it can be put back live without another review. */
+export type ListingStatus = "pending" | "published" | "reserved" | "rejected" | "sold" | "hidden";
 export type ListingSource = "maridady" | "dealer" | "seller";
 
 export const transmissionOptions: Transmission[] = ["Automatic", "Semi-automatic", "Manual"];
@@ -70,6 +71,8 @@ export type Vehicle = {
   status: ListingStatus;
   source: ListingSource;
   ownerId?: string;
+  /** Demo inventory: removed by Admin → Demo content, never mixed up with real stock. */
+  demo?: boolean;
   featured?: boolean;
   /** A paid or scheduled feature ends at this time; empty means featured until switched off. */
   featuredUntil?: string;

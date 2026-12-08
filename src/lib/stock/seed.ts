@@ -1,5 +1,6 @@
 import stock from "@/data/stock.json";
 import representative from "@/data/representative-photos.json";
+import demoStock from "@/data/demo-stock.json";
 import { PLACEHOLDER_IMAGE } from "./validate";
 import type { BodyType, FuelType, PhotoCredit, Transmission, Vehicle } from "./types";
 
@@ -66,4 +67,10 @@ function normalise(r: Raw): Vehicle {
   };
 }
 
-export const seedVehicles: Vehicle[] = listings.map(normalise);
+/**
+ * Demo inventory (src/data/demo-stock.json): realistic listings owned by the demo dealers, every one flagged demo.
+ * Set DEMO_INVENTORY=off to leave it out of the built-in stock; once imported into storage, Admin → Demo content removes it.
+ */
+export const demoVehicles = demoStock as unknown as Vehicle[];
+
+export const seedVehicles: Vehicle[] = [...listings.map(normalise), ...(process.env.DEMO_INVENTORY === "off" ? [] : demoVehicles)];

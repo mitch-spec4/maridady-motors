@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { LogOut, Plus } from "lucide-react";
 import { accountsEnabled, currentUser } from "@/lib/accounts/session";
 import { readAllStock } from "@/lib/stock/store";
-import { listLeadsFor, statusLabel as leadStatusLabel } from "@/lib/leads";
+import { listLeadsFor, listLeadsForDealer, statusLabel as leadStatusLabel } from "@/lib/leads";
 import { listNotifications } from "@/lib/notify";
 import { mpesaMode } from "@/lib/payments/mpesa";
 import { LISTING_FEE_ID } from "@/lib/payments/fee";
@@ -19,7 +19,7 @@ import { ButtonLink } from "@/components/ui/Button";
 import { AuthForms } from "./AuthForms";
 import { DeleteAccount } from "./DeleteAccount";
 import { PasswordForm, ProfileForm } from "./ProfileForms";
-import { deleteListingAction, logoutAction, markNotificationsReadAction, setOwnStatusAction } from "./actions";
+import { deleteListingAction, logoutAction, markNotificationsReadAction, setOwnStatusAction, updateDealerLeadAction } from "./actions";
 import { isLaunched } from "@/lib/forms/config";
 
 export const metadata: Metadata = {
@@ -44,6 +44,7 @@ const statusLabel: Record<ListingStatus, { text: string; tone: string }> = {
   reserved: { text: "Reserved", tone: "border-sky-300/40 text-sky-200" },
   rejected: { text: "Needs changes", tone: "border-red-300/40 text-red-200" },
   sold: { text: "Sold", tone: "border-white/25 text-silver" },
+  hidden: { text: "Unpublished", tone: "border-white/25 text-mist" },
 };
 
 async function AccountContent({ searchParams }: { searchParams: PageProps<"/account">["searchParams"] }) {
@@ -96,8 +97,26 @@ async function AccountContent({ searchParams }: { searchParams: PageProps<"/acco
     );
   }
 
-  const [stock, notes, leads, products, payments] = await Promise.all([readAllStock(), listNotifications(user.id), listLeadsFor(user.id), listProducts(), listPaymentsFor(user.id)]);
-  const mine = stock.filter((v) => v.ownerId === user.id).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  const [stock, notes, leads, products, payments, inbound] = await Promise.all([readAllStock(), listNotifications(user.id), listLeadsFor(user.id), listProducts(), listPaymentsFor(user.id), listLeadsForDealer(user.id)]);
+  const all = stock.filter((v) => v.ownerId === user.id);
+  // Inventory tools: search, status filter, sort and pages, all applied on the server to the member's own listings only.
+  const q = typeof sp.q === "string" ? sp.q.trim().toLowerCase() : "";
+  const fStatus = typeof sp.status === "string" && sp.status in statusLabel ? (sp.status as ListingStatus) : "";
+  const sort = typeof sp.sort === "string" ? sp.sort : "updated";
+  const filtered = all
+    .filter((v) => (!q || `${vehicleTitle(v)} ${v.slug} ${v.colour}`.toLowerCase().includes(q)) && (!fStatus || v.status === fStatus))
+    .sort((a, b) =>
+      sort === "price-desc" ? (b.price ?? 0) - (a.price ?? 0) : sort === "price-asc" ? (a.price ?? Infinity) - (b.price ?? Infinity) : sort === "year" ? b.year - a.year : b.updatedAt.localeCompare(a.updatedAt),
+    );
+  const PER_PAGE = 10;
+  const pages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
+  const page = Math.min(pages, Math.max(1, Number(sp.page) || 1));
+  const mine = filtered.slice((page - 1) * PER_PAGE, page * PER_PAGE);
+  const back = new URLSearchParams(Object.entries({ q, status: fStatus, sort: sort === "updated" ? "" : sort, page: page > 1 ? String(page) : "" }).filter(([, v]) => v)).toString();
+  const pageHref = (n: number) => `/account?${new URLSearchParams({ ...Object.fromEntries(new URLSearchParams(back)), page: String(n) }).toString()}#listings`;
+  const count = (s: ListingStatus) => all.filter((v) => v.status === s).length;
+  const enquiries = inbound.sort((a, b) => b.receivedAt.localeCompare(a.receivedAt));
+  const openEnquiries = enquiries.filter((l) => l.status === "new").length;
   const requests = leads.sort((a, b) => b.receivedAt.localeCompare(a.receivedAt));
   const unread = notes.filter((n) => !n.read).length;
   const mode = mpesaMode();
@@ -126,6 +145,24 @@ async function AccountContent({ searchParams }: { searchParams: PageProps<"/acco
           </form>
         </div>
       </div>
+
+      {all.length > 0 && (
+        <dl className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+          {[
+            ["Live", count("published")],
+            ["Reserved", count("reserved")],
+            ["Pending review", count("pending") + count("rejected")],
+            ["Unpublished", count("hidden")],
+            ["Sold", count("sold")],
+            ["New enquiries", openEnquiries],
+          ].map(([k, n]) => (
+            <div key={k} className="rounded-lg bg-charcoal px-4 py-3">
+              <dt className="text-xs text-mist">{k}</dt>
+              <dd className="mt-1 font-display text-3xl">{n}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
 
       {sp.password === "changed" && (
         <p role="status" className="mt-8 rounded-md border border-emerald-300/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-100">
@@ -193,8 +230,91 @@ async function AccountContent({ searchParams }: { searchParams: PageProps<"/acco
         </section>
       )}
 
-      <h2 className="mt-14 font-display text-3xl">Your listings</h2>
-      {mine.length === 0 ? (
+      {enquiries.length > 0 && (
+        <section id="enquiries" aria-labelledby="enquiries-heading" className="mt-12 scroll-mt-32">
+          <h2 id="enquiries-heading" className="font-display text-3xl">
+            Enquiries about your vehicles {openEnquiries > 0 && <span className="ml-2 rounded-md bg-white px-2.5 py-1 align-middle font-sans text-xs font-semibold text-ink">{openEnquiries} new</span>}
+          </h2>
+          <p className="mt-2 text-sm text-mist">Only enquiries about your own listings appear here. Reply quickly: buyers usually contact several sellers.</p>
+          <ul className="mt-4 space-y-2">
+            {enquiries.slice(0, 30).map((l) => (
+              <li key={l.id} className="rounded-md border border-white/10 px-4 py-3 text-sm">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <p className="font-semibold">
+                      {l.name} · {l.summary}
+                    </p>
+                    <p className="mt-1 text-silver">
+                      <a href={`tel:${l.phone.replace(/[^\d+]/g, "")}`} className="underline underline-offset-4 hover:text-white">
+                        {l.phone}
+                      </a>
+                      {l.email && (
+                        <>
+                          {" · "}
+                          <a href={`mailto:${l.email}`} className="underline underline-offset-4 hover:text-white">
+                            {l.email}
+                          </a>
+                        </>
+                      )}
+                    </p>
+                    <p className="mt-1 text-xs text-mist">
+                      {l.label} · {formatDate(l.receivedAt)} · Ref {l.id}
+                    </p>
+                  </div>
+                  <form action={updateDealerLeadAction} className="flex flex-wrap items-center gap-2">
+                    <input type="hidden" name="id" value={l.id} />
+                    <span className="rounded-md border border-white/20 px-2.5 py-1 text-xs font-semibold">{leadStatusLabel[l.status]}</span>
+                    {l.status === "new" && (
+                      <button name="status" value="contacted" className="rounded-md bg-white/10 px-3 py-1.5 text-xs font-semibold hover:bg-white/20">
+                        Mark contacted
+                      </button>
+                    )}
+                    {l.status !== "completed" && l.status !== "lost" && (
+                      <>
+                        <button name="status" value="completed" className="rounded-md bg-white/10 px-3 py-1.5 text-xs font-semibold hover:bg-white/20">
+                          Sold to this buyer
+                        </button>
+                        <button name="status" value="lost" className="rounded-md px-3 py-1.5 text-xs text-mist hover:text-white">
+                          Close
+                        </button>
+                      </>
+                    )}
+                  </form>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <div id="listings" className="mt-14 flex scroll-mt-32 flex-wrap items-end justify-between gap-4">
+        <h2 className="font-display text-3xl">Your listings {all.length > 0 && <span className="font-sans text-base text-mist">({all.length})</span>}</h2>
+        {all.length > 3 && (
+          <form action="/account#listings" className="flex flex-wrap gap-2 text-sm">
+            <input name="q" defaultValue={q} placeholder="Search make, model, ID" aria-label="Search your listings" className="h-10 w-48 rounded-md bg-carbon px-3 text-white placeholder:text-mist focus:outline-none focus:ring-1 focus:ring-white/40" />
+            <select name="status" defaultValue={fStatus} aria-label="Status" className="h-10 rounded-md bg-carbon px-3 text-white">
+              <option value="">All statuses</option>
+              {(Object.keys(statusLabel) as ListingStatus[]).map((s) => (
+                <option key={s} value={s}>
+                  {statusLabel[s].text}
+                </option>
+              ))}
+            </select>
+            <select name="sort" defaultValue={sort} aria-label="Sort" className="h-10 rounded-md bg-carbon px-3 text-white">
+              <option value="updated">Recently updated</option>
+              <option value="price-desc">Price: high to low</option>
+              <option value="price-asc">Price: low to high</option>
+              <option value="year">Newest year</option>
+            </select>
+            <button className="h-10 rounded-md bg-white px-4 font-semibold text-ink">Apply</button>
+          </form>
+        )}
+      </div>
+      {all.length > 0 && mine.length === 0 ? (
+        <p className="mt-6 rounded-lg border border-dashed border-white/15 px-6 py-8 text-center text-silver">
+          No listings match. <Link href="/account#listings" className="underline underline-offset-4">Clear the filters</Link>
+        </p>
+      ) : mine.length === 0 ? (
         <div className="mt-6 rounded-lg border border-dashed border-white/15 px-6 py-10">
           <p className="font-display text-3xl">Let&apos;s list your first car</p>
           <ol className="mt-4 list-decimal space-y-2 pl-5 text-sm text-silver">
@@ -213,9 +333,21 @@ async function AccountContent({ searchParams }: { searchParams: PageProps<"/acco
       ) : (
         <ul className="mt-6 space-y-3">
           {mine.map((v) => (
-            <ListingRow key={v.slug} v={v} feeDue={feeDue(v, fee.active) ? formatKES(fee.price) : undefined} pay={featureItems.length > 0 && (v.status === "published" || v.status === "reserved") ? { items: featureItems, phone: user.phone, mode } : undefined} />
+            <ListingRow key={v.slug} v={v} back={back} feeDue={feeDue(v, fee.active) ? formatKES(fee.price) : undefined} pay={featureItems.length > 0 && (v.status === "published" || v.status === "reserved") ? { items: featureItems, phone: user.phone, mode } : undefined} />
           ))}
         </ul>
+      )}
+      {pages > 1 && (
+        <nav aria-label="Listing pages" className="mt-6 flex flex-wrap items-center gap-2 text-sm">
+          {Array.from({ length: pages }, (_, i) => i + 1).map((n) => (
+            <Link key={n} href={pageHref(n)} aria-current={n === page ? "page" : undefined} className={cn("grid size-10 place-items-center rounded-md", n === page ? "bg-white font-semibold text-ink" : "bg-charcoal hover:bg-carbon")}>
+              {n}
+            </Link>
+          ))}
+          <span className="ml-2 text-mist">
+            Showing {(page - 1) * PER_PAGE + 1}–{Math.min(page * PER_PAGE, filtered.length)} of {filtered.length}
+          </span>
+        </nav>
       )}
 
       {(planItems.length > 0 || myPayments.length > 0 || user.plan) && (
@@ -260,7 +392,7 @@ async function AccountContent({ searchParams }: { searchParams: PageProps<"/acco
           Your details
         </h2>
         <div className="mt-5 max-w-2xl rounded-lg border border-white/10 bg-charcoal p-5">
-          <ProfileForm name={user.name} phone={user.phone} company={user.type === "dealer" ? (user.company ?? "") : undefined} />
+          <ProfileForm name={user.name} phone={user.phone} company={user.type === "dealer" ? (user.company ?? "") : undefined} location={user.location ?? ""} />
         </div>
         <h3 className="mt-8 font-display text-2xl">Change password</h3>
         <div className="mt-4 max-w-3xl rounded-lg border border-white/10 bg-charcoal p-5">
@@ -284,7 +416,7 @@ async function AccountContent({ searchParams }: { searchParams: PageProps<"/acco
   );
 }
 
-function ListingRow({ v, pay, feeDue }: { v: Vehicle; feeDue?: string; pay?: { items: React.ComponentProps<typeof PayPanel>["items"]; phone: string; mode: React.ComponentProps<typeof PayPanel>["mode"] } }) {
+function ListingRow({ v, pay, feeDue, back }: { v: Vehicle; back: string; feeDue?: string; pay?: { items: React.ComponentProps<typeof PayPanel>["items"]; phone: string; mode: React.ComponentProps<typeof PayPanel>["mode"] } }) {
   const s = feeDue ? { text: "Awaiting payment", tone: "border-amber-300/40 text-amber-200" } : statusLabel[v.status];
   return (
     <li className="rounded-lg border border-white/10 bg-charcoal p-4 sm:p-5">
@@ -316,15 +448,27 @@ function ListingRow({ v, pay, feeDue }: { v: Vehicle; feeDue?: string; pay?: { i
               Edit
             </Link>
           )}
-          {(v.status === "published" || v.status === "reserved") && (
-            <form action={setOwnStatusAction} className="flex gap-3">
+          {(v.status === "published" || v.status === "reserved" || v.status === "hidden") && (
+            <form action={setOwnStatusAction} className="flex flex-wrap gap-3">
               <input type="hidden" name="slug" value={v.slug} />
-              <button name="status" value={v.status === "published" ? "reserved" : "published"} className="underline underline-offset-4 hover:text-white">
-                {v.status === "published" ? "Mark reserved" : "Mark available"}
-              </button>
-              <button name="status" value="sold" className="underline underline-offset-4 hover:text-white">
-                Mark as sold
-              </button>
+              <input type="hidden" name="back" value={back} />
+              {v.status === "hidden" ? (
+                <button name="status" value="published" className="underline underline-offset-4 hover:text-white">
+                  Publish again
+                </button>
+              ) : (
+                <>
+                  <button name="status" value={v.status === "published" ? "reserved" : "published"} className="underline underline-offset-4 hover:text-white">
+                    {v.status === "published" ? "Mark reserved" : "Mark available"}
+                  </button>
+                  <button name="status" value="sold" className="underline underline-offset-4 hover:text-white">
+                    Mark as sold
+                  </button>
+                  <button name="status" value="hidden" className="underline underline-offset-4 hover:text-white">
+                    Unpublish
+                  </button>
+                </>
+              )}
             </form>
           )}
           <form action={deleteListingAction}>

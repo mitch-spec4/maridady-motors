@@ -122,6 +122,9 @@ function RegisterForm() {
         <input {...a11y("reg-name", e.name)} name="name" autoComplete="name" required defaultValue={v.name} className={input} />
       </Field>
       {type === "dealer" && (
+        <p className="-mt-2 text-xs text-mist">You start as a private seller. Once our team approves your dealer application, your listings show your business name and phone number.</p>
+      )}
+      {type === "dealer" && (
         <Field id="reg-company" label="Dealer name" error={e.company}>
           <input {...a11y("reg-company", e.company)} name="company" autoComplete="organization" defaultValue={v.company} className={input} />
         </Field>

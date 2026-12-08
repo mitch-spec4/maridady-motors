@@ -8,7 +8,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ChevronLeft, ChevronRight, Expand, X } from "lucide-react";
 import { cn } from "@/lib/format";
 
-export function VehicleGallery({ images, name, credit }: { images: string[]; name: string; credit?: PhotoCredit }) {
+export function VehicleGallery({ images, name, credit, demo }: { images: string[]; name: string; credit?: PhotoCredit; demo?: boolean }) {
   const [index, setIndex] = useState(0);
   const [open, setOpen] = useState(false);
   const count = images.length;
@@ -119,8 +119,16 @@ export function VehicleGallery({ images, name, credit }: { images: string[]; nam
       )}
       {credit ? (
         <p className="mt-3 text-xs leading-relaxed text-mist">
-          <span className="font-semibold text-amber-200">Representative photo</span> of this model, not the actual vehicle. Ask the team for
-          photos of this car. Photo:{" "}
+          {demo ? (
+            <>
+              <span className="font-semibold text-amber-200">Demo listing</span> for presentation; the photos show this model. Photos:{" "}
+            </>
+          ) : (
+            <>
+              <span className="font-semibold text-amber-200">Representative photo</span> of this model, not the actual vehicle. Ask the team for
+              photos of this car. Photo:{" "}
+            </>
+          )}
           <a href={credit.source} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-white">
             {credit.author || "Wikimedia Commons"}
           </a>

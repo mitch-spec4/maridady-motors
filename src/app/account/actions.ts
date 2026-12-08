@@ -8,6 +8,7 @@ import { accountsEnabled, currentUser, endUserSession, startUserSession } from "
 import { createUser, eraseUserAndData, getUserByEmail, normaliseEmail } from "@/lib/accounts/store";
 import { clientIp, rateLimit } from "@/lib/forms/ratelimit";
 import { markAllRead } from "@/lib/notify";
+import { event, getLead, saveLead, statusLabel, type LeadStatus } from "@/lib/leads";
 import { listingFeeProduct } from "@/lib/payments/store";
 import { sanitize, validateField } from "@/lib/forms/validate";
 import { readStock } from "@/lib/stock/store";
@@ -64,6 +65,7 @@ export async function loginAction(_prev: AuthState, fd: FormData): Promise<AuthS
   const user = email ? await getUserByEmail(email) : null;
   const ok = await verifyPassword(str(fd, "password"), user?.passwordHash ?? DUMMY_HASH);
   if (!user || !ok) return { error: "That email and password do not match.", values: { email } };
+  if (user.suspended) return { error: "This account is suspended. Please contact Maridady Motors.", values: { email } };
   await startUserSession(user);
   redirect("/account");
 }
@@ -117,16 +119,37 @@ async function ownListing(fd: FormData) {
   return v && v.ownerId === user.id ? v : null;
 }
 
-/** Members can move their own live listing between available, reserved and sold. */
+/**
+ * Members move their own approved listing between available, reserved, sold and unpublished (taken off the site).
+ * An unpublished listing was approved before, so it can go back live without another review.
+ */
+const ownTransitions: Partial<Record<string, string[]>> = {
+  published: ["reserved", "sold", "hidden"],
+  reserved: ["published", "sold", "hidden"],
+  hidden: ["published"],
+};
+
 export async function setOwnStatusAction(fd: FormData) {
   const v = await ownListing(fd);
   const next = str(fd, "status");
-  const allowed = v?.status === "published" ? ["reserved", "sold"] : v?.status === "reserved" ? ["published", "sold"] : [];
-  if (v && allowed.includes(next)) {
-    await setStatus(v.slug, next as "published" | "reserved" | "sold");
+  if (v && ownTransitions[v.status]?.includes(next)) {
+    await setStatus(v.slug, next as "published" | "reserved" | "sold" | "hidden");
     updateTag("stock");
   }
-  redirect("/account");
+  redirect(`/account?${new URLSearchParams(str(fd, "back")).toString()}#listings`);
+}
+
+/** A dealer updates the progress of an enquiry about one of their own vehicles. */
+export async function updateDealerLeadAction(fd: FormData) {
+  const user = await currentUser();
+  if (!user) redirect("/account");
+  const lead = await getLead(str(fd, "id"));
+  const status = str(fd, "status") as LeadStatus;
+  // The check is on the server: a dealer can only touch leads recorded against their own account.
+  if (lead && lead.dealerId === user.id && (["contacted", "in_progress", "completed", "lost"] as string[]).includes(status)) {
+    await saveLead({ ...lead, status, timeline: [...lead.timeline, event(user.company || user.name, "status", `Dealer marked it ${statusLabel[status].toLowerCase()}`)] });
+  }
+  redirect("/account#enquiries");
 }
 
 export async function markNotificationsReadAction() {

@@ -22,7 +22,7 @@ function Result({ state }: { state: ProfileState }) {
 }
 
 /** Edit your own contact details and, for dealers, the dealer name. */
-export function ProfileForm({ name, phone, company }: { name: string; phone: string; company?: string }) {
+export function ProfileForm({ name, phone, company, location }: { name: string; phone: string; company?: string; location?: string }) {
   const [state, action, pending] = useActionState<ProfileState, FormData>(updateProfileAction, {});
   return (
     <form action={action} className="grid gap-4 sm:grid-cols-2">
@@ -38,6 +38,12 @@ export function ProfileForm({ name, phone, company }: { name: string; phone: str
         <label className="text-xs font-semibold text-silver sm:col-span-2">
           Dealer name
           <input name="company" defaultValue={company} required autoComplete="organization" className={`${input} mt-2`} />
+        </label>
+      )}
+      {company !== undefined && (
+        <label className="text-xs font-semibold text-silver sm:col-span-2">
+          Yard location (shown on your profile and listings)
+          <input name="location" defaultValue={location} placeholder="e.g. Kiambu Road, Nairobi" maxLength={80} className={`${input} mt-2`} />
         </label>
       )}
       <div className="flex flex-wrap items-center gap-4 sm:col-span-2">
