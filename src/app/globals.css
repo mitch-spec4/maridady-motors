@@ -159,6 +159,19 @@
 .rich-html :is(th, td) { padding: 0.6rem 0.75rem; border-bottom: 1px solid rgb(255 255 255 / 0.1); text-align: left; }
 
 /* Light mode (the default): the palette is inverted, so every dark surface turns light and text turns dark. */
+/* Text and controls placed on photographs keep the dark palette in light mode, so they stay readable. */
+html.light .on-photo {
+  --color-ink: #101010;
+  --color-charcoal: #1b1b1b;
+  --color-carbon: #242424;
+  --color-white: #ffffff;
+  --color-silver: #c4c4c4;
+  --color-mist: #858585;
+  --color-graphite: #5e5e5e;
+  --color-paper: #f4f4f2;
+  color-scheme: dark;
+}
+
 html.light {
   --color-ink: #f7f7f5;
   --color-charcoal: #ffffff;

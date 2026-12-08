@@ -81,7 +81,7 @@ export function VehicleGallery({ images, name, credit, demo }: { images: string[
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="absolute right-4 top-4 inline-flex items-center gap-2 rounded-md bg-black/60 px-3.5 py-2 text-xs font-semibold text-white backdrop-blur transition-colors hover:bg-black/80"
+          className="on-photo absolute right-4 top-4 inline-flex items-center gap-2 rounded-md bg-black/60 px-3.5 py-2 text-xs font-semibold text-white backdrop-blur transition-colors hover:bg-black/80"
         >
           <Expand aria-hidden className="size-3.5" /> View full screen
         </button>
@@ -92,7 +92,7 @@ export function VehicleGallery({ images, name, credit, demo }: { images: string[
             <GalleryArrow dir="next" onClick={() => go(1)} />
           </>
         )}
-        <p className="absolute bottom-4 left-4 rounded-md bg-black/60 px-3 py-1.5 text-xs text-white backdrop-blur" aria-live="polite">
+        <p className="on-photo absolute bottom-4 left-4 rounded-md bg-black/60 px-3 py-1.5 text-xs text-white backdrop-blur" aria-live="polite">
           {index + 1} / {count}
         </p>
       </div>
@@ -153,7 +153,7 @@ export function VehicleGallery({ images, name, credit, demo }: { images: string[
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[80] flex flex-col bg-black/95"
+            className="on-photo fixed inset-0 z-[80] flex flex-col bg-black/95 text-white"
           >
             <div className="flex items-center justify-between p-4 text-sm text-silver">
               <span>
@@ -209,7 +209,7 @@ function GalleryArrow({ dir, onClick, always }: { dir: "prev" | "next"; onClick:
       onClick={onClick}
       aria-label={dir === "prev" ? "Previous photograph" : "Next photograph"}
       className={cn(
-        "absolute top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-black/60 text-white backdrop-blur transition-all hover:bg-white hover:text-ink",
+        "on-photo absolute top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-black/60 text-white backdrop-blur transition-all hover:bg-white hover:text-ink",
         dir === "prev" ? "left-4" : "right-4",
         !always && "sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100",
       )}

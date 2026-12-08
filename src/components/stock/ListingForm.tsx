@@ -136,13 +136,13 @@ export function ListingForm({ mode, action, initial, submitLabel }: Props) {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={src} alt={`Photo ${i + 1}${i === 0 ? " (cover)" : ""}`} className="size-full object-cover" />
               {i === 0 && <span className="absolute left-2 top-2 rounded-md bg-white px-2 py-0.5 text-[0.625rem] font-semibold uppercase tracking-wider text-ink">Cover</span>}
-              {standIn(src) && <span className="absolute right-2 top-2 rounded-md bg-black/75 px-2 py-0.5 text-[0.625rem] font-semibold uppercase tracking-wider text-white">Stand-in</span>}
+              {standIn(src) && <span className="on-photo absolute right-2 top-2 rounded-md bg-black/75 px-2 py-0.5 text-[0.625rem] font-semibold uppercase tracking-wider text-white">Stand-in</span>}
               <div className="absolute inset-x-2 bottom-2 flex justify-between gap-2">
                 {i !== 0 ? (
                   <button
                     type="button"
                     onClick={() => setImages((c) => [c[i], ...c.filter((_, j) => j !== i)])}
-                    className="inline-flex items-center gap-1 rounded-md bg-black/70 px-2.5 py-1.5 text-[0.6875rem] font-semibold text-white backdrop-blur hover:bg-black"
+                    className="on-photo inline-flex items-center gap-1 rounded-md bg-black/70 px-2.5 py-1.5 text-[0.6875rem] font-semibold text-white backdrop-blur hover:bg-black"
                   >
                     <Star aria-hidden className="size-3" /> Make cover
                   </button>
@@ -153,7 +153,7 @@ export function ListingForm({ mode, action, initial, submitLabel }: Props) {
                   type="button"
                   aria-label={`Remove photo ${i + 1}`}
                   onClick={() => setImages((c) => c.filter((_, j) => j !== i))}
-                  className="grid size-8 place-items-center rounded-full bg-black/70 text-white backdrop-blur hover:bg-red-600"
+                  className="on-photo grid size-8 place-items-center rounded-full bg-black/70 text-white backdrop-blur hover:bg-red-600"
                 >
                   <X aria-hidden className="size-4" />
                 </button>

@@ -266,12 +266,12 @@ export default async function HomePage() {
                         className="object-cover"
                       />
                     ) : (
-                      <div aria-hidden className="absolute inset-0 bg-[radial-gradient(120%_90%_at_100%_0%,rgb(178_29_59/0.45),transparent_60%),linear-gradient(160deg,#2a2a2a,#141414)]">
+                      <div aria-hidden className="on-photo absolute inset-0 bg-[radial-gradient(120%_90%_at_100%_0%,rgb(178_29_59/0.45),transparent_60%),linear-gradient(160deg,#2a2a2a,#141414)]">
                         <span className="absolute -right-2 top-2 font-display text-[7rem] leading-none text-white/[0.06] sm:text-[9rem]">{count}</span>
                       </div>
                     )}
                     <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
-                    <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-6">
+                    <div className="on-photo absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-6 text-white">
                       <div>
                         <h3 className="font-display text-3xl">{b.label}</h3>
                         <p className="mt-1 text-sm text-silver">

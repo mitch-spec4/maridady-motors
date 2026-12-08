@@ -3,6 +3,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { demoDealers } from "@/data/demo-dealers";
 import { getContact } from "@/lib/content";
 import { getUserById, listUsers, type User } from "@/lib/accounts/store";
+import { demoActive } from "@/lib/stock/store";
 
 /** What the public may see about a dealer: business details only, never their email or account data. */
 export type DealerProfile = { id: string; company: string; location: string | null; phone: string; about?: string; demo: boolean; since: string };
@@ -32,9 +33,10 @@ export async function getDealer(id: string): Promise<DealerProfile | null> {
   if (u) {
     if (u.type !== "dealer" || u.suspended) return null;
     const p = fromUser(u);
-    return u.demo ? { ...p, phone: sales, about: demoProfile(id, sales)?.about } : p;
+    if (!u.demo) return p;
+    return (await demoActive()) ? { ...p, phone: sales, about: demoProfile(id, sales)?.about } : null;
   }
-  return demoProfile(id, sales);
+  return (await demoActive()) ? demoProfile(id, sales) : null;
 }
 
 /** Every approved, active dealer (real ones first). */
@@ -45,6 +47,6 @@ export async function listDealers(): Promise<DealerProfile[]> {
   const sales = (await getContact()).phone;
   const users = await listUsers().catch(() => [] as User[]);
   const real = users.filter((u) => u.type === "dealer" && !u.suspended && !u.demo).map(fromUser);
-  const demo = demoDealers.map((d) => demoProfile(d.id, sales)!).filter((d) => !users.some((u) => u.id === d.id && (u.suspended || u.type !== "dealer")));
+  const demo = !(await demoActive()) ? [] : demoDealers.map((d) => demoProfile(d.id, sales)!).filter((d) => !users.some((u) => u.id === d.id && (u.suspended || u.type !== "dealer")));
   return [...real.sort((a, b) => a.company.localeCompare(b.company)), ...demo];
 }

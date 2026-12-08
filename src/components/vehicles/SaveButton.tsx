@@ -36,7 +36,7 @@ export function SaveButton({ slug, title, variant = "card" }: Props) {
       onClick={() => toggle(slug)}
       aria-pressed={on}
       aria-label={label}
-      className="relative z-20 grid size-10 place-items-center rounded-full bg-black/55 text-white backdrop-blur transition-colors hover:bg-black/80"
+      className="on-photo relative z-20 grid size-10 place-items-center rounded-full bg-black/55 text-white backdrop-blur transition-colors hover:bg-black/80"
     >
       <motion.span key={String(on)} initial={{ scale: on ? 0.6 : 1 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 500, damping: 18 }} className="grid place-items-center">
         <Heart aria-hidden className={cn("size-[1.125rem]", on && "fill-white")} />

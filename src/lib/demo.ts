@@ -6,7 +6,7 @@ import { createUser, eraseUserAndData, getUserById, listUsers } from "@/lib/acco
 import { deleteLead, listLeads, saveLead, type Lead } from "@/lib/leads";
 import { listPaths, putJson, remove } from "@/lib/storage";
 import { demoVehicles } from "@/lib/stock/seed";
-import { deleteStock, isInitialised, readAllStock, writeStock } from "@/lib/stock/store";
+import { DEMO_REMOVED, deleteStock, isInitialised, readAllStock, writeStock } from "@/lib/stock/store";
 import { vehicleTitle } from "@/lib/stock/types";
 
 /**
@@ -34,6 +34,8 @@ const buyers = [
 /** Creates the demo accounts (one shared password, returned once), restores missing demo listings and adds sample enquiries. */
 export async function loadDemo() {
   if (!(await isInitialised())) throw new Error("Import the listings first (Admin → Stock), then load the demo content.");
+  if (process.env.DEMO_INVENTORY === "off") throw new Error("The demo inventory is switched off on this site (DEMO_INVENTORY=off).");
+  await remove(DEMO_REMOVED).catch(() => undefined);
   const password = randomBytes(9).toString("base64url");
   const passwordHash = await hashPassword(password);
   let accounts = 0;
@@ -54,7 +56,7 @@ export async function loadDemo() {
   }
 
   let vehicles = 0;
-  const stock = await readAllStock();
+  const stock = await readAllStock({ withDemo: true });
   for (const v of demoVehicles) {
     if (stock.some((x) => x.slug === v.slug)) continue;
     await putJson(`stock/${v.slug}.json`, v, { overwrite: false }).catch(() => undefined);
@@ -93,10 +95,12 @@ export async function loadDemo() {
 
 /** Removes demo listings, demo accounts (and their uploads and notifications) and demo enquiries. Nothing else. */
 export async function removeDemo() {
+  // Until the listings are imported the site shows the built-in data, which cannot be edited: import first.
+  if (!(await isInitialised())) throw new Error("Import the listings first (Admin → Stock), then remove the demo content.");
   let vehicles = 0;
   let accounts = 0;
   let enquiries = 0;
-  for (const v of (await readAllStock()).filter((x) => x.demo)) {
+  for (const v of (await readAllStock({ withDemo: true })).filter((x) => x.demo)) {
     await deleteStock(v.slug);
     vehicles++;
   }
@@ -117,5 +121,6 @@ export async function removeDemo() {
   for (const id of [...demoDealers.map((d) => d.id), demoSeller.id, demoApplicant.id]) {
     for (const p of [...(await listPaths(`notifications/${id}/`)), ...(await listPaths(`lead-dealer/${id}/`))]) await remove(p);
   }
+  await putJson(DEMO_REMOVED, { at: new Date().toISOString() }, { overwrite: true });
   return { vehicles, accounts, enquiries };
 }

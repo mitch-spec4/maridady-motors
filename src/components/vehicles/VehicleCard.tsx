@@ -43,11 +43,11 @@ export function VehicleCard({
           {v.featured && (
             <span className="rounded-md bg-white px-2.5 py-1 text-[0.625rem] font-semibold uppercase tracking-[0.18em] text-ink">Featured</span>
           )}
-          <span className="rounded-md bg-black/60 px-2.5 py-1 text-[0.625rem] font-semibold uppercase tracking-[0.18em] text-white backdrop-blur">
+          <span className="on-photo rounded-md bg-black/60 px-2.5 py-1 text-[0.625rem] font-semibold uppercase tracking-[0.18em] text-white backdrop-blur">
             {v.condition}
           </span>
           {v.source !== "maridady" && (
-            <span className="rounded-md bg-black/60 px-2.5 py-1 text-[0.625rem] font-semibold uppercase tracking-[0.18em] text-white backdrop-blur">
+            <span className="on-photo rounded-md bg-black/60 px-2.5 py-1 text-[0.625rem] font-semibold uppercase tracking-[0.18em] text-white backdrop-blur">
               {v.source === "dealer" ? "Dealer" : "Private seller"}
             </span>
           )}
@@ -59,7 +59,7 @@ export function VehicleCard({
         </div>
         <span className="absolute bottom-4 left-4 text-xs font-medium text-white/90">{v.year}</span>
         {v.representative && (
-          <span className="absolute bottom-3.5 right-3 rounded-md bg-black/65 px-2.5 py-1 text-[0.625rem] font-semibold uppercase tracking-[0.14em] text-white/90 backdrop-blur">
+          <span className="on-photo absolute bottom-3.5 right-3 rounded-md bg-black/65 px-2.5 py-1 text-[0.625rem] font-semibold uppercase tracking-[0.14em] text-white/90 backdrop-blur">
             Representative photo
           </span>
         )}

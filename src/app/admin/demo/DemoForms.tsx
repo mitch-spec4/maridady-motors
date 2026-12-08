@@ -43,7 +43,7 @@ export function DemoForms({ canLoad }: { canLoad: boolean }) {
           Type REMOVE DEMO to confirm
           <input name="confirm" autoComplete="off" className="mt-2 h-11 w-full rounded-md border border-white/10 bg-ink px-3 text-sm text-white" />
         </label>
-        <button disabled={removing} className={`${btn} mt-4 border border-red-400/50 text-red-200 hover:bg-red-500/10`}>
+        <button disabled={!canLoad || removing} className={`${btn} mt-4 border border-red-400/50 text-red-200 hover:bg-red-500/10`}>
           {removing && <Loader2 aria-hidden className="size-4 animate-spin" />} Remove demo content
         </button>
         {removed.ok && <p role="status" className="mt-4 rounded-md bg-emerald-500/10 px-4 py-3 text-sm text-emerald-100">{removed.ok}</p>}

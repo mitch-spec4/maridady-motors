@@ -11,6 +11,7 @@ Set these in the Vercel project (Settings → Environment Variables). Mark secre
 | `SESSION_SECRET` | sessions, newsletter links, password-reset links, M-Pesa callback address | 32+ random characters. Changing it signs everyone out and changes the M-Pesa callback address |
 | `NEXT_PUBLIC_SITE_URL` | absolute links, sitemap, M-Pesa callbacks | The public **https** address |
 | `FORMS_DELIVERY` | go-live switch | `demo` (default) or `live`. `live` emails enquiries to Maridady and removes every "concept"/"demo" note from the public pages. Use it only once Maridady Motors has approved the site and email is set up |
+| `DEMO_INVENTORY` | demo cars | `on` (default) shows the demo inventory from `src/data/demo-stock.json` until it is removed in Admin → Demo content; `off` hides it everywhere. Set `off` before launch unless the demo is wanted |
 | `FORMS_RETENTION_DAYS` | leads and enquiries | Default 90, maximum 730 |
 | `RESEND_API_KEY`, `FORMS_FROM_EMAIL` | any email: customer messages, newsletter, password reset | From address must belong to a domain verified in Resend |
 | `FORMS_TO_EMAIL` | emailing enquiries to the team | Comma-separated. Required for `live` delivery |
