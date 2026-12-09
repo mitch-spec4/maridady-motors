@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
 import { Suspense } from "react";
 import { scenes } from "@/data/vehicles";
 import { RequestLayout } from "@/components/forms/RequestLayout";
 import { getShopProducts, shopCategories } from "@/lib/content";
 import { formatKES } from "@/lib/format";
-import { ShopOrder, ShopOrderFallback } from "./ShopOrder";
+import { AddToOrder, AddToOrderFallback, ShopOrder, ShopOrderFallback } from "./ShopOrder";
 
 export const metadata: Metadata = {
   title: "Shop: Car Accessories, Car Care and Merchandise",
@@ -64,9 +63,9 @@ export default async function ShopPage() {
                       <div className="mt-4 flex items-center justify-between gap-3">
                         <span className="font-semibold">{p.price ? formatKES(p.price) : "Price on request"}</span>
                         {p.available ? (
-                          <Link href={`/shop?item=${encodeURIComponent(p.name)}#form`} scroll={false} className="rounded-md bg-ink px-4 py-2 text-sm font-semibold text-white hover:bg-charcoal">
-                            Order
-                          </Link>
+                          <Suspense fallback={<AddToOrderFallback name={p.name} />}>
+                            <AddToOrder name={p.name} />
+                          </Suspense>
                         ) : (
                           <span className="text-sm text-graphite">Out of stock</span>
                         )}

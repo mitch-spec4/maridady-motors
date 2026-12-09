@@ -10,7 +10,8 @@ export type ListingSource = "maridady" | "dealer" | "seller";
 export const transmissionOptions: Transmission[] = ["Automatic", "Semi-automatic", "Manual"];
 export const fuelOptions: FuelType[] = ["Petrol", "Diesel", "Hybrid", "Electric"];
 export const conditionOptions = ["Foreign used", "Locally used", "New"] as const;
-export const dutyOptions = ["Duty paid", "Duty not paid"] as const;
+export const dutyOptions = ["Duty paid", "Duty not paid", "Duty exempted"] as const;
+export const driveOptions = ["2WD", "4WD", "AWD", "FWD", "RWD"] as const;
 export const interiorOptions = ["Cloth", "Half leather", "Full leather"] as const;
 
 /** The equipment checklist used on the existing Maridady listings. */
@@ -60,6 +61,10 @@ export type Vehicle = {
   condition: string;
   duty: string | null;
   interior: string | null;
+  /** Drive type (2WD, 4WD, AWD, FWD, RWD), when known. */
+  drive?: string | null;
+  /** The seller is open to offers: shown as "Negotiable" by the price. */
+  negotiable?: boolean;
   features: string[];
   /** Free-text notes (the original listing's own wording for imported stock). */
   notes: string[];
@@ -112,6 +117,7 @@ export type VehicleCardData = Pick<
   | "listedAt"
   | "source"
   | "features"
+  | "drive"
 > & { stockId?: string; representative?: boolean; image: string; image2?: string; featured: boolean; location: string | null; status: "published" | "reserved" | "sold" };
 
 /** The locations the original site filters by. A listing may state any place; these match by name (for example "Westlands, Nairobi" is in Nairobi). */
@@ -156,6 +162,7 @@ export function toCard(v: Vehicle): VehicleCardData {
     listedAt: v.listedAt,
     source: v.source,
     features: v.features,
+    ...(v.drive ? { drive: v.drive } : {}),
     stockId: stockIdOf(v),
     ...(isRepresentative(v) ? { representative: true } : {}),
     image: v.images[0] ?? "",

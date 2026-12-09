@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { contentPages } from "@/data/pages";
 
 import Link from "next/link";
-import { contactFields, investmentFields, saccoFields, trainingFields } from "@/lib/forms/definitions";
+import { contactFields, documentSlots, investmentFields, saccoFields, trainingFields } from "@/lib/forms/definitions";
+import { Opportunities } from "@/components/invest/Opportunities";
 import type { FieldConfig, FormKind } from "@/lib/forms/types";
 import { PageHero } from "@/components/ui/PageHero";
 import { EnquiryForm } from "@/components/forms/EnquiryForm";
@@ -48,6 +49,7 @@ export default async function ServicePage({ params }: PageProps<"/[page]">) {
               subject={`${p.title}: ${form?.heading ?? "enquiry"}`}
               fields={form?.fields ?? contactFields}
               submitLabel={form?.submit ?? "Send enquiry"}
+              documents={form && documentSlots[form.kind]}
               className="mt-6"
             />
             {form && (
@@ -61,6 +63,7 @@ export default async function ServicePage({ params }: PageProps<"/[page]">) {
           </aside>
         </div>
       </section>
+      {p.slug === "importers-club" && <Opportunities />}
     </>
   );
 }

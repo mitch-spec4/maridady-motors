@@ -32,6 +32,8 @@ export type EnquiryRequest = {
   context?: EnquiryContext;
   /** Up to six photographs already uploaded through /api/uploads?scope=request. */
   photos?: string[];
+  /** Private documents already uploaded through /api/documents (see documentSlots). */
+  documents?: { name: string; id: string }[];
   /** Honeypot: real visitors never see or fill this. */
   website?: string;
   /** Epoch ms when the form was opened, used to reject instant bot submissions. */

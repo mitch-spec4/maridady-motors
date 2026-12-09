@@ -1,5 +1,6 @@
 "use server";
 
+import { countries, dealerKinds } from "@/lib/forms/definitions";
 import { refresh, updateTag } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
@@ -27,14 +28,29 @@ export async function registerAction(_prev: AuthState, fd: FormData): Promise<Au
   const ip = clientIp(await headers());
   if (!rateLimit(`register:${ip}`, 5, 60 * 60 * 1000).ok) return { error: "Too many sign-ups from this connection. Please try again later." };
 
-  const values = { name: str(fd, "name"), email: str(fd, "email"), phone: str(fd, "phone"), type: str(fd, "type"), company: str(fd, "company") };
+  const values = {
+    name: str(fd, "name"), email: str(fd, "email"), phone: str(fd, "phone"), type: str(fd, "type"), company: str(fd, "company"),
+    dealerKind: str(fd, "dealerKind"), country: str(fd, "country"), comment: str(fd, "comment"),
+    refereeName: str(fd, "refereeName"), refereePhone: str(fd, "refereePhone"), refereeEmail: str(fd, "refereeEmail"),
+  };
   const errors: Record<string, string> = {};
   const e = (k: string, msg?: string) => msg && (errors[k] = msg);
   e("name", validateField({ name: "name", label: "Full name", required: true }, values.name));
   e("email", validateField({ name: "email", label: "Email address", type: "email", required: true }, values.email));
   e("phone", validateField({ name: "phone", label: "Phone number", type: "tel", required: true }, values.phone));
-  if (values.type !== "seller" && values.type !== "dealer") errors.type = "Please choose an account type.";
-  if (values.type === "dealer") e("company", validateField({ name: "company", label: "Dealer name", required: true }, values.company));
+  if (!["buyer", "seller", "dealer"].includes(values.type)) errors.type = "Please choose an account type.";
+  if (values.type === "dealer") {
+    e("company", validateField({ name: "company", label: "Dealer name", required: true }, values.company));
+    e("dealerKind", validateField({ name: "dealerKind", label: "Dealer type", type: "select", options: dealerKinds }, values.dealerKind));
+    e("country", validateField({ name: "country", label: "Country", type: "select", options: countries }, values.country));
+    e("comment", values.comment.length > 500 ? "Keep the comment under 500 characters." : undefined);
+  }
+  if (values.type === "seller") {
+    e("refereeName", validateField({ name: "refereeName", label: "Referee name" }, values.refereeName));
+    e("refereePhone", validateField({ name: "refereePhone", label: "Referee phone", type: "tel" }, values.refereePhone));
+    e("refereeEmail", validateField({ name: "refereeEmail", label: "Referee email", type: "email" }, values.refereeEmail));
+  }
+  const doc = (k: string) => (/^[a-f0-9]{32}\.(?:jpg|pdf)$/.test(str(fd, k)) ? str(fd, k) : undefined);
   const password = str(fd, "password");
   e("password", passwordError(password));
   if (!errors.password && password !== str(fd, "confirm")) errors.confirm = "The passwords do not match.";
@@ -45,10 +61,24 @@ export async function registerAction(_prev: AuthState, fd: FormData): Promise<Au
     email: values.email,
     name: sanitize(values.name, false),
     phone: sanitize(values.phone, false),
-    // Only accounts an admin approves become dealers; everyone else signs in as a private seller.
-    type: "seller",
+    // Only accounts an admin approves become dealers; dealer applicants sign in as private sellers until then.
+    type: values.type === "buyer" ? "buyer" : "seller",
     company: values.type === "dealer" ? sanitize(values.company, false) : undefined,
     dealerRequested: values.type === "dealer" || undefined,
+    ...(values.type === "dealer"
+      ? { dealerKind: values.dealerKind || undefined, country: values.country || undefined, comment: sanitize(values.comment, true) || undefined }
+      : {}),
+    ...(values.type === "seller"
+      ? {
+          verification: {
+            refereeName: sanitize(values.refereeName, false) || undefined,
+            refereePhone: sanitize(values.refereePhone, false) || undefined,
+            refereeEmail: values.refereeEmail.trim().toLowerCase() || undefined,
+            idDoc: doc("idDoc"),
+            logbookDoc: doc("logbookDoc"),
+          },
+        }
+      : {}),
     passwordHash: await hashPassword(password),
   });
   if (user === "email-taken") return { errors: { email: "An account with this email already exists. Try signing in." }, values };

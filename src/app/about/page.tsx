@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { mission, values, vision } from "@/data/ethos";
 import Image from "next/image";
 import { scenes } from "@/data/vehicles";
 
@@ -15,17 +16,6 @@ export const metadata: Metadata = {
 };
 
 const services = ["Car sales", "Imports from Japan", "Financing", "SACCO", "Smart Cab", "Driving Academy"];
-
-const values = [
-  { title: "Honesty & integrity", body: "Being truthful and doing the right thing even when it's hard." },
-  { title: "Excellence in service", body: "Good is not enough where better is possible." },
-  { title: "Continuous learning", body: "Improving every day and learning from our past mistakes." },
-  { title: "Team work", body: "Developing and harnessing everyone's potential." },
-  { title: "Innovation", body: "We exist to solve problems and meet needs in the auto industry." },
-  { title: "Hope & optimism", body: "A beacon of hope and positive energy to the world around us." },
-  { title: "Love & empathy", body: "Treating people the way we would like to be treated." },
-  { title: "Respect & dignity", body: "Upholding the dignity of every human being." },
-];
 
 const photos = [
   { src: "/images/site/award-1.jpg", alt: "Rafiki Microfinance Bank award: outstanding auto-dealer of the year 2014, first runners up" },
@@ -121,8 +111,18 @@ export default async function AboutPage() {
         </div>
       </section>
 
-      <section className="py-24 sm:py-32">
+      <section id="values" className="scroll-mt-24 py-24 sm:py-32">
         <div className="container-luxe">
+          <dl className="mb-20 grid gap-10 md:grid-cols-2">
+            <div>
+              <dt className="eyebrow text-mist">Our vision</dt>
+              <dd className="mt-4 font-display text-3xl leading-snug">{vision}</dd>
+            </div>
+            <div>
+              <dt className="eyebrow text-mist">Our mission</dt>
+              <dd className="mt-4 text-lg leading-relaxed text-silver">{mission}</dd>
+            </div>
+          </dl>
           <SectionHeading
             eyebrow="Our values"
             title="What we stand for"

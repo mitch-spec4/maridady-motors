@@ -22,7 +22,7 @@ export default function Page() {
       points={["Reviews are published only after they are approved", "Only your first name and last initial are shown", "Want to review our service instead? Use the reviews page"]}
       whatsapp={"Hello Maridady Motors, I'd like to share a review of my car."}
     >
-      <EnquiryForm kind="carreview" tone="light" subject="Review Your Car" fields={carReviewFields} submitLabel="Submit review" />
+      <EnquiryForm kind="carreview" tone="light" subject="Review Your Car" fields={carReviewFields} submitLabel="Submit review" photos />
     </RequestLayout>
   );
 }

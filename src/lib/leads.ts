@@ -42,6 +42,7 @@ export type Lead = {
   demo?: boolean;
   quote?: Quote;
   photos?: string[];
+  documents?: StoredEnquiry["documents"];
   timeline: TimelineEvent[];
   updatedAt: string;
 };
@@ -81,6 +82,7 @@ export const leadFromEnquiry = (e: StoredEnquiry, photos?: string[]): Lead => ({
   receivedAt: e.receivedAt,
   status: "new",
   ...(photos?.length ? { photos } : {}),
+  ...(e.documents?.length ? { documents: e.documents } : {}),
   timeline: [],
   updatedAt: e.receivedAt,
 });

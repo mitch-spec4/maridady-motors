@@ -5,7 +5,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronLeft, ChevronRight, Search, SlidersHorizontal, X } from "lucide-react";
 import { bodyTypes, priceRanges } from "@/data/vehicles";
-import { conditionOptions, fuelOptions, locationOptions, transmissionOptions, type VehicleCardData } from "@/lib/stock/types";
+import { conditionOptions, driveOptions, fuelOptions, locationOptions, transmissionOptions, type VehicleCardData } from "@/lib/stock/types";
 import { parseQuery, scoreCard } from "@/lib/search/match";
 import { cn } from "@/lib/format";
 import { VehicleCard } from "./VehicleCard";
@@ -44,6 +44,7 @@ type Filters = {
   colour: string;
   feature: string;
   transmission: string;
+  drive: string;
   fuel: string;
   condition: string;
   body: string;
@@ -53,7 +54,7 @@ type Filters = {
   page: number;
 };
 
-const filterKeys = ["q", "make", "model", "price", "year", "mileage", "engine", "colour", "feature", "transmission", "fuel", "condition", "body", "status", "location"] as const;
+const filterKeys = ["q", "make", "model", "price", "year", "mileage", "engine", "colour", "feature", "transmission", "drive", "fuel", "condition", "body", "status", "location"] as const;
 
 function readFilters(params: URLSearchParams): Filters {
   const get = (k: string) => params.get(k) ?? "";
@@ -68,6 +69,7 @@ function readFilters(params: URLSearchParams): Filters {
     colour: get("colour"),
     feature: get("feature"),
     transmission: get("transmission"),
+    drive: get("drive"),
     fuel: get("fuel"),
     condition: get("condition"),
     body: get("body"),
@@ -100,6 +102,7 @@ export function applyFilters(list: VehicleCardData[], f: Filters) {
     if (f.colour && v.colour.toLowerCase() !== f.colour.toLowerCase()) return false;
     if (f.feature && !v.features?.includes(f.feature)) return false;
     if (f.transmission && v.transmission !== f.transmission) return false;
+    if (f.drive && v.drive !== f.drive) return false;
     if (f.fuel && v.fuel !== f.fuel) return false;
     if (f.body && v.body !== f.body) return false;
     if (f.location && !v.location?.toLowerCase().includes(f.location.toLowerCase())) return false;
@@ -168,6 +171,7 @@ export function InventoryBrowser({ vehicles }: { vehicles: VehicleCardData[] }) 
     [vehicles, filters.make],
   );
   const presentTransmissions = transmissionOptions.filter((t) => vehicles.some((v) => v.transmission === t));
+  const presentDrives = driveOptions.filter((d) => vehicles.some((v) => v.drive === d));
   const features = useMemo(() => {
     const n = new Map<string, number>();
     for (const v of vehicles) for (const x of v.features ?? []) n.set(x, (n.get(x) ?? 0) + 1);
@@ -285,6 +289,7 @@ export function InventoryBrowser({ vehicles }: { vehicles: VehicleCardData[] }) 
         options={presentTransmissions}
         onChange={(transmission) => update({ transmission })}
       />
+      {presentDrives.length > 0 && <Chips label="Drive type" value={filters.drive} options={presentDrives} onChange={(drive) => update({ drive })} />}
       <Chips label="Condition" value={filters.condition} options={presentConditions} onChange={(condition) => update({ condition })} />
       <Chips label="Fuel type" value={filters.fuel} options={presentFuels} onChange={(fuel) => update({ fuel })} />
       {activeCount > 0 && (
@@ -562,6 +567,7 @@ const filterLabels: Record<(typeof filterKeys)[number], string> = {
   colour: "Colour",
   feature: "Feature",
   transmission: "Transmission",
+  drive: "Drive",
   fuel: "Fuel",
   condition: "Condition",
   body: "Body",

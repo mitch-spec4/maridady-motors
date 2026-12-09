@@ -28,6 +28,7 @@ const views = [
   ["applications", "Dealer applications"],
   ["dealers", "Dealers"],
   ["sellers", "Private sellers"],
+  ["buyers", "Buyers"],
   ["suspended", "Suspended"],
   ["demo", "Demo accounts"],
 ] as const;
@@ -42,6 +43,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/users
     applications: (u) => Boolean(u.dealerRequested) && u.type !== "dealer",
     dealers: (u) => u.type === "dealer",
     sellers: (u) => u.type === "seller",
+    buyers: (u) => u.type === "buyer",
     suspended: (u) => Boolean(u.suspended),
     demo: (u) => Boolean(u.demo),
   };
@@ -70,13 +72,23 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/users
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div>
                     <p className="font-semibold">
-                      {u.name} <span className="text-xs font-normal uppercase tracking-[0.15em] text-mist">· {u.type === "dealer" ? `Dealer — ${u.company}` : u.dealerRequested ? `Private seller · dealer application: ${u.company}` : "Private seller"}</span>
+                      {u.name} <span className="text-xs font-normal uppercase tracking-[0.15em] text-mist">· {u.type === "dealer" ? `Dealer — ${u.company}` : u.dealerRequested ? `Private seller · dealer application: ${u.company}` : u.type === "buyer" ? "Buyer" : "Private seller"}</span>
                       {u.suspended && <span className="ml-2 rounded-md border border-red-300/40 px-2 py-0.5 text-[0.625rem] font-semibold uppercase tracking-[0.15em] text-red-200">Suspended</span>}
                       {u.demo && <span className="ml-2 rounded-md border border-amber-300/40 px-2 py-0.5 text-[0.625rem] font-semibold uppercase tracking-[0.15em] text-amber-200">Demo</span>}
                     </p>
                     <p className="mt-1 text-sm text-silver">
                       {u.email} · {u.phone}
                     </p>
+                    {(u.dealerKind || u.country || u.comment) && (
+                      <p className="mt-1 text-xs text-silver">Application: {[u.dealerKind, u.country, u.comment].filter(Boolean).join(" · ")}</p>
+                    )}
+                    {u.verification && Object.values(u.verification).some(Boolean) && (
+                      <p className="mt-1 flex flex-wrap gap-x-3 text-xs text-silver">
+                        {u.verification.refereeName && <span>Referee: {[u.verification.refereeName, u.verification.refereePhone, u.verification.refereeEmail].filter(Boolean).join(", ")}</span>}
+                        {u.verification.idDoc && <a href={`/admin/documents/${u.verification.idDoc}`} target="_blank" rel="noopener noreferrer" className="underline">Government ID (private)</a>}
+                        {u.verification.logbookDoc && <a href={`/admin/documents/${u.verification.logbookDoc}`} target="_blank" rel="noopener noreferrer" className="underline">Logbook (private)</a>}
+                      </p>
+                    )}
                     <p className="mt-1 text-xs text-mist">
                       Joined {formatDate(u.createdAt)} · {own.length} listing{own.length === 1 ? "" : "s"} ({own.filter((v) => v.status === "pending").length} pending)
                     </p>

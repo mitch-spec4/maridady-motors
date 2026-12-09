@@ -15,6 +15,7 @@ import { useContact } from "@/components/site/ContactProvider";
 import { telHref, whatsappLink } from "@/lib/contact";
 import { modelsByMake } from "@/data/makes";
 import { toastClass } from "@/components/ui/ErrorToast";
+import { DocumentField } from "./DocumentField";
 
 type Props = {
   kind: FormKind;
@@ -28,6 +29,8 @@ type Props = {
   context?: { vehicle?: string };
   /** Lets the visitor attach up to six photographs (used by the sale-on-behalf form). */
   photos?: boolean;
+  /** Private documents (ID, logbook, bill of lading) that only staff can open. */
+  documents?: { name: string; label: string }[];
 };
 
 type Values = Record<string, string>;
@@ -50,7 +53,7 @@ function datePicker(el: HTMLInputElement, open: boolean) {
   if (open) el.showPicker?.();
 }
 
-export function EnquiryForm({ kind, subject, fields, submitLabel = "Submit enquiry", tone = "dark", className, context, photos = false }: Props) {
+export function EnquiryForm({ kind, subject, fields, submitLabel = "Submit enquiry", tone = "dark", className, context, photos = false, documents }: Props) {
   const contact = useContact();
   const uid = useId();
   const mode = useFormsMode();
@@ -69,6 +72,7 @@ export function EnquiryForm({ kind, subject, fields, submitLabel = "Submit enqui
   const [photoUrls, setPhotoUrls] = useState<string[]>([]);
   const [uploading, setUploading] = useState(0);
   const [photoError, setPhotoError] = useState("");
+  const [docIds, setDocIds] = useState<Record<string, string>>({});
 
   async function onPhotos(files: FileList | null) {
     if (!files?.length) return;
@@ -127,6 +131,7 @@ export function EnquiryForm({ kind, subject, fields, submitLabel = "Submit enqui
           fields: Object.fromEntries(fields.map((f) => [f.name, sanitize(values[f.name], f.type === "textarea")])),
           context,
           photos: photos ? photoUrls : undefined,
+          documents: documents && Object.entries(docIds).filter(([, id]) => id).map(([name, id]) => ({ name, id })),
           website: honeypot,
           startedAt: startedAt.current,
         }),
@@ -153,6 +158,7 @@ export function EnquiryForm({ kind, subject, fields, submitLabel = "Submit enqui
   function reset() {
     setValues(initial);
     setPhotoUrls([]);
+    setDocIds({});
     setErrors({});
     setTouched({});
     setStatus({ state: "idle" });
@@ -397,7 +403,7 @@ export function EnquiryForm({ kind, subject, fields, submitLabel = "Submit enqui
             {photos && (
               <div className="mt-5">
                 <p className={cn("mb-2 text-xs font-semibold", light ? "text-ink" : "text-silver")}>
-                  Photographs <span className={cn("font-normal", light ? "text-graphite" : "text-mist")}>(optional, up to 6)</span>
+                  Photographs <span className={cn("font-normal", light ? "text-graphite" : "text-mist")}>(optional, up to 6{kind === "sale" ? ": front, back, both sides, dashboard and interior" : ""})</span>
                 </p>
                 <div className="flex flex-wrap gap-3">
                   {photoUrls.map((u) => (
@@ -417,6 +423,14 @@ export function EnquiryForm({ kind, subject, fields, submitLabel = "Submit enqui
                   )}
                 </div>
                 {photoError && <p role="alert" className="mt-2 text-xs text-red-300">{photoError}</p>}
+              </div>
+            )}
+            {documents && (
+              <div className="mt-5 grid gap-5 sm:grid-cols-2">
+                {documents.map((d) => (
+                  <DocumentField key={d.name} name={d.name} label={d.label} light={light} onChange={(id) => setDocIds((c) => ({ ...c, [d.name]: id }))} onBusy={(b) => setUploading((n) => n + (b ? 1 : -1))} />
+                ))}
+                <p className={cn("text-xs sm:col-span-2", light ? "text-graphite" : "text-mist")}>Documents are stored privately: only Maridady staff can open them, and they are deleted automatically.</p>
               </div>
             )}
             <button

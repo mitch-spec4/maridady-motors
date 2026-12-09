@@ -6,6 +6,7 @@ import { allMakes } from "@/data/makes";
 import {
   bodyOptions,
   conditionOptions,
+  driveOptions,
   dutyOptions,
   featureOptions,
   fuelOptions,
@@ -211,10 +212,14 @@ export function ListingForm({ mode, action, initial, submitLabel }: Props) {
           {select("condition", "Condition", conditionOptions, true, initial?.condition)}
           {select("duty", "Duty", dutyOptions, false, initial?.duty)}
           {select("interior", "Interior", interiorOptions, false, initial?.interior)}
+          {select("drive", "Drive type", driveOptions, false, initial?.drive ?? undefined)}
           {field("colour", "Colour", false, {}, initial?.colour)}
           {field("seats", "Seats", false, { inputMode: "numeric" }, initial?.seats)}
           {field("location", "Location", false, { placeholder: "e.g. Nairobi, On Ship", list: "locations" }, initial?.location)}
         </div>
+        <label className="mt-5 flex items-center gap-3 text-sm text-silver">
+          <input type="checkbox" name="negotiable" defaultChecked={state.values ? state.values.negotiable === "on" : (initial?.negotiable ?? false)} className="size-4 accent-white" /> The price is negotiable
+        </label>
         <div className="mt-5">
           {label("Description", "description")}
           <textarea

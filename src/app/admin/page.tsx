@@ -190,6 +190,17 @@ async function AdminContent({ searchParams }: { searchParams: PageProps<"/admin"
                       ))}
                     </div>
                   )}
+                  {lead.documents && lead.documents.length > 0 && (
+                    <ul className="mt-5 flex flex-wrap gap-3 text-sm">
+                      {lead.documents.map((d) => (
+                        <li key={d.id}>
+                          <a href={`/admin/documents/${d.id}`} target="_blank" rel="noopener noreferrer" className="inline-block rounded-md border border-white/15 px-3 py-1.5 underline-offset-4 hover:underline">
+                            {d.label} (private)
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                   {e.vehicle && (
                     <Link href={`/vehicles/${e.vehicle.slug}`} className="mt-5 inline-block text-sm underline underline-offset-4">
                       View vehicle page

@@ -7,6 +7,8 @@ import type { VehicleCardData } from "@/lib/stock/types";
 import { PageHero } from "@/components/ui/PageHero";
 import { Notice } from "@/components/ui/Notice";
 import { InventoryBrowser, PAGE_SIZE } from "@/components/vehicles/InventoryBrowser";
+import { PopularCars } from "@/components/vehicles/PopularCars";
+import { StockFaq } from "@/components/vehicles/StockFaq";
 import { VehicleCard } from "@/components/vehicles/VehicleCard";
 import { isLaunched } from "@/lib/forms/config";
 
@@ -51,6 +53,8 @@ export default async function VehiclesPage() {
           <InventoryBrowser vehicles={cards} />
         </Suspense>
       </section>
+      <PopularCars />
+      <StockFaq />
     </>
   );
 }

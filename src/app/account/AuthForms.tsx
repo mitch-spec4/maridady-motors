@@ -6,6 +6,8 @@ import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/format";
 import { loginAction, registerAction, type AuthState } from "./actions";
 import { ErrorToast } from "@/components/ui/ErrorToast";
+import { DocumentField } from "@/components/forms/DocumentField";
+import { countries, dealerKinds } from "@/lib/forms/definitions";
 
 const input =
   "h-12 w-full rounded-md border border-white/10 bg-ink px-4 text-sm text-white placeholder:text-mist focus:border-white/50 focus:outline-none aria-[invalid=true]:border-red-400";
@@ -105,8 +107,9 @@ function RegisterForm() {
       )}
       <fieldset>
         <legend className="mb-2 text-xs font-semibold text-silver">I am a</legend>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-3 gap-3">
           {[
+            ["buyer", "Buyer"],
             ["seller", "Private seller"],
             ["dealer", "Dealer (needs approval)"],
           ].map(([value, text]) => (
@@ -125,9 +128,28 @@ function RegisterForm() {
         <p className="-mt-2 text-xs text-mist">You start as a private seller. Once our team approves your dealer application, your listings show your business name and phone number.</p>
       )}
       {type === "dealer" && (
-        <Field id="reg-company" label="Dealer name" error={e.company}>
-          <input {...a11y("reg-company", e.company)} name="company" autoComplete="organization" defaultValue={v.company} className={input} />
-        </Field>
+        <>
+          <Field id="reg-company" label="Dealer name" error={e.company}>
+            <input {...a11y("reg-company", e.company)} name="company" autoComplete="organization" defaultValue={v.company} className={input} />
+          </Field>
+          <div className="grid gap-5 sm:grid-cols-2">
+            <Field id="reg-kind" label="Dealer type (optional)" error={e.dealerKind}>
+              <select {...a11y("reg-kind", e.dealerKind)} name="dealerKind" defaultValue={v.dealerKind ?? ""} className={cn(input, "appearance-none")}>
+                <option value="">Select…</option>
+                {dealerKinds.map((k) => <option key={k}>{k}</option>)}
+              </select>
+            </Field>
+            <Field id="reg-country" label="Country (optional)" error={e.country}>
+              <select {...a11y("reg-country", e.country)} name="country" defaultValue={v.country ?? "Kenya"} className={cn(input, "appearance-none")}>
+                <option value="">Select…</option>
+                {countries.map((c) => <option key={c}>{c}</option>)}
+              </select>
+            </Field>
+          </div>
+          <Field id="reg-comment" label="Comment (optional)" error={e.comment}>
+            <textarea {...a11y("reg-comment", e.comment)} name="comment" rows={3} maxLength={500} defaultValue={v.comment} className={cn(input, "h-auto py-3")} />
+          </Field>
+        </>
       )}
       <div className="grid gap-5 sm:grid-cols-2">
         <Field id="reg-email" label="Email address" error={e.email}>
@@ -137,6 +159,27 @@ function RegisterForm() {
           <input {...a11y("reg-phone", e.phone)} name="phone" type="tel" autoComplete="tel" placeholder="07XX XXX XXX" required defaultValue={v.phone} className={input} />
         </Field>
       </div>
+      {type === "seller" && (
+        <fieldset className="space-y-5 rounded-md border border-white/10 p-4">
+          <legend className="px-1 text-xs font-semibold text-silver">Seller verification (optional, speeds up approval of your listings)</legend>
+          <div className="grid gap-5 sm:grid-cols-2">
+            <Field id="reg-ref-name" label="Referee name" error={e.refereeName}>
+              <input {...a11y("reg-ref-name", e.refereeName)} name="refereeName" defaultValue={v.refereeName} className={input} />
+            </Field>
+            <Field id="reg-ref-phone" label="Referee phone" error={e.refereePhone}>
+              <input {...a11y("reg-ref-phone", e.refereePhone)} name="refereePhone" type="tel" defaultValue={v.refereePhone} className={input} />
+            </Field>
+          </div>
+          <Field id="reg-ref-email" label="Referee email" error={e.refereeEmail}>
+            <input {...a11y("reg-ref-email", e.refereeEmail)} name="refereeEmail" type="email" defaultValue={v.refereeEmail} className={input} />
+          </Field>
+          <div className="grid gap-5 sm:grid-cols-2">
+            <DocumentField name="idDoc" label="Government ID" />
+            <DocumentField name="logbookDoc" label="Logbook" />
+          </div>
+          <p className="text-xs text-mist">Documents are stored privately: only Maridady staff can open them, and they are deleted automatically after the retention period.</p>
+        </fieldset>
+      )}
       <div className="grid gap-5 sm:grid-cols-2">
         <Field id="reg-password" label="Password (10+ characters)" error={e.password}>
           <input {...a11y("reg-password", e.password)} name="password" type="password" autoComplete="new-password" required className={input} />

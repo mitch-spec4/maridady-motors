@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { PopularCars } from "@/components/vehicles/PopularCars";
 import Link from "next/link";
 import { ArrowLeftRight, ArrowRight, ArrowUpRight, Banknote, Globe2, Handshake, KeyRound, MapPin, Quote, Search, Star } from "lucide-react";
 import { bodyTypes, priceRanges, scenes } from "@/data/vehicles";
@@ -310,6 +311,8 @@ export default async function HomePage() {
         </div>
       </section>
       )}
+
+      <PopularCars />
 
       {/* RECENTLY ADDED */}
       {recent.length > 0 && (

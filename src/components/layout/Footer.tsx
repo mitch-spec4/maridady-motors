@@ -7,9 +7,12 @@ import { NewsletterForm } from "./NewsletterForm";
 import { telHref, whatsappLink } from "@/lib/contact";
 import { getContact } from "@/lib/content";
 import { isLaunched } from "@/lib/forms/config";
+import { mission, values, vision } from "@/data/ethos";
 
 const services = [
   { label: "All Vehicles", href: "/vehicles" },
+  { label: "New cars", href: "/vehicles?condition=New" },
+  { label: "Used cars", href: "/vehicles?condition=Foreign%20used" },
   { label: "Import on Behalf", href: "/import-on-behalf" },
   { label: "Sale on Behalf", href: "/sale-on-behalf" },
   { label: "Trade-in", href: "/trade-in" },
@@ -105,6 +108,17 @@ export async function Footer() {
             </Link>{" "}
             to post vehicles{launched ? " for the Maridady Motors team to check and publish." : " for the owner of this concept site to review."}
           </p>
+        </div>
+
+        <div className="grid gap-8 border-t hairline py-10 text-sm md:grid-cols-3">
+          <p><span className="eyebrow block text-mist">Our vision</span><span className="mt-2 block text-silver">{vision}</span></p>
+          <p><span className="eyebrow block text-mist">Our mission</span><span className="mt-2 block text-silver">{mission}</span></p>
+          <div>
+            <Link href="/about#values" className="eyebrow block text-mist hover:text-white">Our values</Link>
+            <ol className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-silver">
+              {values.map((v, i) => <li key={v.title}>{i + 1}. {v.title}</li>)}
+            </ol>
+          </div>
         </div>
 
         <div className="flex flex-col gap-4 border-t hairline py-8 text-xs leading-relaxed text-mist md:flex-row md:items-start md:justify-between">

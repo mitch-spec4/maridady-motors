@@ -1,5 +1,12 @@
 import type { FieldConfig, FormKind } from "./types";
 import { allMakes } from "@/data/makes";
+import { opportunities, opportunityName } from "@/data/investments";
+import { locationOptions } from "@/lib/stock/types";
+
+/** The original site's lists of source countries. */
+export const countries = ["Kenya", "Japan", "UK", "South Africa", "Thailand", "Dubai", "Australia", "Singapore", "Other"];
+export const dealerKinds = ["Private dealer", "Importer", "Exporter"];
+const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
 const name: FieldConfig = { name: "name", label: "Full name", required: true, half: true, autoComplete: "name" };
 const phone: FieldConfig = {
@@ -81,6 +88,11 @@ export const importFields: FieldConfig[] = [
     half: true,
   },
   { name: "fuel", label: "Fuel type", type: "select", options: ["Petrol", "Diesel", "Hybrid", "Electric", "No preference"], half: true },
+  { name: "mileage", label: "Maximum mileage (km)", type: "number", half: true, min: 0, max: 1000000 },
+  { name: "colour", label: "Colour", half: true, placeholder: "e.g. Pearl white" },
+  { name: "interior", label: "Interior", type: "select", options: ["Cloth", "Leather", "No preference"], half: true },
+  { name: "interiorColour", label: "Interior colour", half: true, placeholder: "e.g. Black" },
+  { name: "urgency", label: "How soon you need it", type: "select", options: ["As soon as possible", "Within a month", "Within three months", "Just researching"], half: true },
   {
     name: "notes",
     label: "Specification and notes",
@@ -97,17 +109,34 @@ export const saleFields: FieldConfig[] = [
   { name: "model", label: "Model", required: true, half: true },
   { name: "year", label: "Year of manufacture", type: "year", required: true, half: true, min: 1990, max: 2027 },
   { name: "mileage", label: "Mileage (km)", type: "number", required: true, half: true, min: 0, max: 1000000 },
+  { name: "month", label: "Month of manufacture", type: "select", options: months, half: true },
+  { name: "origin", label: "Country of origin", type: "select", options: countries, half: true },
   { name: "transmission", label: "Transmission", type: "select", options: ["Automatic", "Manual"], half: true },
-  { name: "fuel", label: "Fuel type", type: "select", options: ["Petrol", "Diesel", "Hybrid", "Electric"], half: true },
+  { name: "fuel", label: "Fuel type", type: "select", options: ["Petrol", "Diesel", "Hybrid", "Diesel-hybrid", "Electric", "Other"], half: true },
+  { name: "drive", label: "Drive type", type: "select", options: ["2WD", "4WD", "AWD", "FWD", "RWD"], half: true },
+  { name: "interior", label: "Interior", type: "select", options: ["Cloth", "Leather", "Other"], half: true },
+  { name: "colour", label: "Colour", half: true },
+  { name: "duty", label: "Duty", type: "select", options: ["Duty paid", "Duty not paid", "Duty exempted", "Not specified"], half: true },
+  { name: "currency", label: "Price in", type: "select", options: ["KES", "USD"], half: true, defaultValue: "KES" },
   {
     name: "price",
-    label: "Asking price (KES)",
+    label: "Asking price",
     type: "number",
     half: true,
-    min: 50000,
+    min: 500,
     hint: "Leave blank if you would like guidance on pricing.",
   },
-  { name: "location", label: "Vehicle location", half: true, placeholder: "e.g. Westlands, Nairobi" },
+  { name: "priceType", label: "Price is", type: "select", options: ["Negotiable", "Fixed", "Price on enquiry"], half: true },
+  { name: "landed", label: "Landed price", type: "number", half: true, min: 500, hint: "Cars on ship or to import: the price once cleared in Kenya." },
+  { name: "stock", label: "Where the car is", type: "select", options: ["In Kenya", "On ship", "To import", "Brand new"], half: true, defaultValue: "In Kenya" },
+  { name: "location", label: "Vehicle location (town)", half: true, placeholder: "e.g. Westlands, Nairobi" },
+  { name: "viewing", label: "Viewing", type: "select", options: ["At a showroom", "By appointment"], half: true },
+  { name: "viewingDays", label: "Viewing days", half: true, placeholder: "e.g. Monday to Saturday" },
+  { name: "ship", label: "Ship name", half: true, hint: "Cars on ship only." },
+  { name: "eta", label: "Departure (ETD) and arrival (ETA)", half: true, placeholder: "e.g. ETD 2 Jan, ETA 28 Jan" },
+  { name: "registration", label: "Registration or chassis number", half: true, autoComplete: "off", hint: "Kept private: only used to verify the car." },
+  { name: "video", label: "Video link", half: true, placeholder: "YouTube or Google Drive link" },
+  { name: "features", label: "Extra features", type: "textarea", placeholder: "e.g. bull bar, thumb-start ignition, spoilers, side steps, roof rack, fog lamps, spotlights, winch, bulletproofing…" },
   {
     name: "condition",
     label: "Condition and history",
@@ -195,7 +224,7 @@ export function financeFields(vehicle = "", price = ""): FieldConfig[] {
       type: "select",
       required: true,
       half: true,
-      options: ["Bank asset finance", "Flexi-Pay (tailor-made plan)", "Not sure, advise me"],
+      options: ["Bank asset finance", "SACCO purchase", "Hire purchase (50% deposit)", "Flexi-Pay (tailor-made plan)", "Not sure, advise me"],
       defaultValue: "Bank asset finance",
     },
     { name: "vehicle", label: "Vehicle", required: true, placeholder: "A car from our stock, or the car you want", defaultValue: vehicle || undefined },
@@ -412,7 +441,9 @@ export const reservationFields: FieldConfig[] = [
 export const alertFields: FieldConfig[] = [
   { ...name, half: false },
   { ...email, hint: "Matching cars are emailed to this address." },
-  { ...phone, required: false, hint: "Optional: our team can also call or text you." },
+  { ...phone, required: false, hint: "Needed for SMS alerts." },
+  { name: "channel", label: "Alert me by", type: "select", half: true, options: ["Email", "Email and SMS"], defaultValue: "Email" },
+  { name: "location", label: "Area", type: "select", half: true, options: ["Any location", ...locationOptions], defaultValue: "Any location" },
   { name: "make", label: "Make", type: "select", half: true, options: ["Any make", ...allMakes], defaultValue: "Any make" },
   { name: "model", label: "Model", half: true, placeholder: "Any model" },
   {
@@ -423,6 +454,7 @@ export const alertFields: FieldConfig[] = [
     options: ["Any body style", "SUV", "Saloon", "Hatchback", "Wagon", "Van", "Pickup"],
     defaultValue: "Any body style",
   },
+  { name: "minPrice", label: "Minimum price (KES)", type: "number", half: true, min: 100000, max: 100000000 },
   { name: "maxPrice", label: "Maximum price (KES)", type: "number", half: true, min: 100000, max: 100000000 },
   { name: "minYear", label: "Year from", type: "year", half: true, min: 1995, max: 2027 },
   {
@@ -435,7 +467,8 @@ export const alertFields: FieldConfig[] = [
   },
 ];
 
-export function investmentFields(programme = ""): FieldConfig[] {
+export function investmentFields(programme = "", vehicle = ""): FieldConfig[] {
+  const importToSell = programme.startsWith("Importers");
   return [
     name,
     phone,
@@ -449,23 +482,42 @@ export function investmentFields(programme = ""): FieldConfig[] {
       options: ["Importers Club (import to sell)", "Smart Cab (import to lease)", "Not sure yet"],
       defaultValue: programme || undefined,
     },
+    ...(importToSell
+      ? [{ name: "vehicle", label: "Vehicle", type: "select", half: true, options: [...opportunities.map(opportunityName), "Advise me"], defaultValue: vehicle || undefined } as FieldConfig]
+      : []),
     { name: "amount", label: "Amount to invest (KES)", type: "number", required: true, half: true, min: 50000, max: 100000000 },
+    ...(importToSell
+      ? ([
+          { name: "tat", label: "Preferred turnaround time", type: "select", half: true, options: ["60 days", "90 days", "120 days", "150 days", "180 days"] },
+          {
+            name: "payout",
+            label: "How you want your profit",
+            type: "select",
+            half: true,
+            options: ["Full profit when the car is sold", "Pro-rated every month", "Pro-rated every two months", "Pro-rated every three months", "Pro-rated every four months"],
+          },
+          { name: "payVia", label: "Pay my profit via", type: "select", half: true, options: ["M-Pesa", "Bank", "Cheque collection"] },
+          { name: "slots", label: "Vehicle slots", type: "select", half: true, options: ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"], defaultValue: "1" },
+        ] as FieldConfig[])
+      : []),
     {
       name: "period",
       label: "Investment period",
       type: "select",
       half: true,
-      options: ["3 months", "6 months", "12 months", "24 months", "Not sure yet"],
+      options: ["3 months", "6 months", "12 months", "24 months", "36 months", "48 months", "Keep importing until I give notice", "Not sure yet"],
     },
-    { name: "residence", label: "Country of residence", required: true, half: true, defaultValue: "Kenya" },
+    { name: "residence", label: "Country you live in", type: "select", required: true, half: true, options: countries, defaultValue: "Kenya" },
     { name: "kinName", label: "Next of kin: name", half: true },
     { name: "kinPhone", label: "Next of kin: phone", type: "tel", half: true },
+    { name: "kinRelation", label: "Next of kin: relationship", type: "select", half: true, options: ["Spouse", "Brother", "Sister", "Mother", "Father", "Child", "Other"] },
+    { name: "before", label: "Have you invested with us before?", type: "select", half: true, options: ["No", "Yes"] },
     {
       name: "message",
       label: "Questions or notes",
       type: "textarea",
       placeholder: "Your questions about returns, the cars, payment cycles…",
-      hint: "Please do not send ID copies or bank details here; the investment team collects them securely.",
+      hint: "Please do not type bank details here. Attach your ID and passport photo below: only the investment team can open them.",
     },
   ];
 }
@@ -556,6 +608,8 @@ export const carrierFields: FieldConfig[] = [
   name,
   phone,
   { ...email, half: false },
+  { name: "client", label: "I am", type: "select", half: true, options: ["The vehicle owner", "An agent or clearing agent"], defaultValue: "The vehicle owner" },
+  { name: "receiveFrom", label: "Receive the vehicle from", half: true, placeholder: "Name and phone of the person releasing it" },
   { name: "from", label: "Pick up from", required: true, half: true, placeholder: "e.g. Mombasa port, or an address" },
   { name: "to", label: "Deliver to", required: true, half: true, placeholder: "e.g. Ridgeways, Nairobi" },
   { name: "agent", label: "Agent or contact at pick-up", half: true, placeholder: "Name and phone, if any" },
@@ -574,6 +628,7 @@ export const carrierFields: FieldConfig[] = [
   { name: "value", label: "Vehicle value (KES)", type: "number", half: true, min: 0, max: 100000000, hint: "For insurance in transit." },
   { name: "date", label: "Pick-up date", type: "date", required: true, half: true },
   { name: "time", label: "Pick-up time", type: "select", options: timeSlots, half: true },
+  { name: "stops", label: "Other pick-up or drop-off stops", type: "textarea", placeholder: "One per line: place, date and time" },
   { name: "notes", label: "Notes", type: "textarea", placeholder: "Access, keys, documents…" },
 ];
 
@@ -588,7 +643,7 @@ export const carReviewFields: FieldConfig[] = [
     type: "select",
     required: true,
     half: true,
-    options: ["A car from Maridady stock", "An imported car", "A car through Importers Club", "Something else"],
+    options: ["A car from Maridady stock", "An imported car", "A car through Importers Club", "A shop product", "Something else"],
   },
   {
     name: "rating",
@@ -613,13 +668,26 @@ export const shopOrderFields: FieldConfig[] = [
   name,
   phone,
   { ...email, half: false },
-  { name: "item", label: "Product(s) you would like", required: true, placeholder: "e.g. Rubber floor mats for a Toyota Fielder" },
+  { name: "item", label: "Product(s) you would like", type: "textarea", required: true, placeholder: "e.g. Rubber floor mats for a Toyota Fielder" },
   { name: "quantity", label: "Quantity", type: "number", required: true, half: true, min: 1, max: 100, defaultValue: "1" },
   { name: "delivery", label: "Collection or delivery", type: "select", required: true, half: true, options: ["Collect at our Kiambu Road office", "Deliver within Nairobi", "Courier outside Nairobi"] },
   { name: "vehicle", label: "Your car (make, model, year)", half: true, hint: "So we confirm the part fits." },
   { name: "location", label: "Delivery location", half: true, placeholder: "Town or estate" },
   { name: "message", label: "Anything else", type: "textarea" },
 ];
+
+/** Private documents each form accepts (see DocumentField). Only staff can open them. */
+export const documentSlots: Partial<Record<FormKind, { name: string; label: string }[]>> = {
+  investment: [
+    { name: "passport", label: "Passport photo" },
+    { name: "idFront", label: "ID: front" },
+    { name: "idBack", label: "ID: back" },
+  ],
+  sale: [
+    { name: "logbook", label: "Logbook copy" },
+    { name: "lading", label: "Bill of lading (cars on ship)" },
+  ],
+};
 
 export const formDefinitions: Record<FormKind, { label: string; fields: FieldConfig[] }> = {
   contact: { label: "Contact message", fields: contactFields },
@@ -637,7 +705,8 @@ export const formDefinitions: Record<FormKind, { label: string; fields: FieldCon
   offer: { label: "Offer on a vehicle", fields: offerFields() },
   reservation: { label: "Reservation request", fields: reservationFields },
   alert: { label: "Car alert", fields: alertFields },
-  investment: { label: "Investment registration", fields: investmentFields() },
+  // The Importers Club version has every field; Smart Cab leaves the import-to-sell ones out.
+  investment: { label: "Investment registration", fields: investmentFields("Importers Club (import to sell)") },
   sacco: { label: "SACCO account opening", fields: saccoFields },
   training: { label: "Driving Academy booking", fields: trainingFields },
   referral: { label: "Referral", fields: referralFields },

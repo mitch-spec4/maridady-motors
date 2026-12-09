@@ -94,6 +94,7 @@ export async function deleteLeadAction(fd: FormData) {
   // Requests from before the CRM have no lead record, so their photos are listed on the enquiry itself.
   const photos = lead?.photos ?? (isValidPathname(pathname) ? (await listEnquiries(1000)).find((e) => e.pathname === pathname)?.photos : undefined) ?? [];
   for (const p of photos) await remove(p.replace(/^\/media\//, "")).catch(() => undefined);
+  for (const d of lead?.documents ?? []) await remove(`documents/${d.id}`).catch(() => undefined);
   if (isValidPathname(pathname)) await deleteEnquiry(pathname);
   await deleteLead(id);
   await audit(admin, "Deleted lead", id);

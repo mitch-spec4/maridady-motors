@@ -3,7 +3,8 @@ import { createHash, randomBytes } from "node:crypto";
 import { AlreadyExistsError, getJson, listPaths, putJson, readAllJson, remove } from "@/lib/storage";
 import { deleteStock, readAllStock } from "@/lib/stock/store";
 
-export type AccountType = "seller" | "dealer";
+/** Buyers save cars and track requests; private sellers and dealers also list cars (buyers can too, if they wish). */
+export type AccountType = "buyer" | "seller" | "dealer";
 
 export type User = {
   id: string;
@@ -16,6 +17,12 @@ export type User = {
   dealerRequested?: boolean;
   /** Where the dealer trades from, shown on their profile and listings. */
   location?: string;
+  /** Dealer application details from sign-up (the original site's dealer form). */
+  dealerKind?: string;
+  country?: string;
+  comment?: string;
+  /** Private seller verification from sign-up: referee and private document ids (opened by staff at /admin/documents/<id>). */
+  verification?: { refereeName?: string; refereePhone?: string; refereeEmail?: string; idDoc?: string; logbookDoc?: string };
   /** Suspended accounts cannot sign in and their listings stay hidden from the public. */
   suspended?: boolean;
   /** Demo dealer account: removed by Admin → Demo content. */
@@ -73,6 +80,7 @@ export async function eraseUserAndData(id: string) {
   if (!user) return false;
   for (const v of (await readAllStock()).filter((x) => x.ownerId === id)) await deleteStock(v.slug);
   for (const p of [...(await listPaths(`uploads/${id}/`)), ...(await listPaths(`notifications/${id}/`))]) await remove(p);
+  for (const doc of [user.verification?.idDoc, user.verification?.logbookDoc]) if (doc) await remove(`documents/${doc}`).catch(() => undefined);
   await remove(`user-emails/${emailKey(user.email)}.json`);
   await remove(`users/${id}.json`);
   return true;

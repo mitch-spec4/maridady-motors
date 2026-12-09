@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
@@ -27,7 +28,7 @@ import { Notice } from "@/components/ui/Notice";
 import { formatDate } from "@/lib/format";
 import { estimateMonthly } from "@/lib/finance";
 import { telHref, whatsappLink } from "@/lib/contact";
-import { getContact, getSettings } from "@/lib/content";
+import { getContact, getDeliveries, getSettings } from "@/lib/content";
 
 export async function generateStaticParams() {
   // Do not read private, runtime-managed Blob storage during the build.
@@ -68,6 +69,7 @@ export default async function VehiclePage({ params }: PageProps<"/vehicles/[slug
     ["Year", String(v.year)],
     ["Mileage", v.mileage !== null ? formatKm(v.mileage) : "Not stated"],
     ["Transmission", v.transmission],
+    ["Drive type", v.drive ?? "Not stated"],
     ["Fuel type", v.fuel],
     ["Body type", v.body],
     ["Engine size", v.engineCc ? `${formatNumber(v.engineCc)} cc` : "Not stated"],
@@ -150,6 +152,7 @@ export default async function VehiclePage({ params }: PageProps<"/vehicles/[slug
             <p className="text-xs text-mist">{v.importOffer ? "Total landing cost (as listed)" : "Listed price"}</p>
             <p className="mt-2 text-4xl font-semibold tracking-tight">
               {v.price !== null ? formatKES(v.price) : "Price on request"}
+              {v.negotiable && v.price !== null && <span className="ml-3 align-middle text-sm font-semibold text-brand-orange-light">Negotiable</span>}
             </p>
             {v.previousPrice && (
               <p className="mt-2 text-sm text-mist">
@@ -330,6 +333,7 @@ export default async function VehiclePage({ params }: PageProps<"/vehicles/[slug
           </ul>
         </div>
       </section>
+      <LatestDeliveries />
       <RecentTracker slug={v.slug} />
       <div className="pt-20">
         <RecentlyViewed exclude={v.slug} />
@@ -347,5 +351,31 @@ function QuickSpec({ label, value }: { label: string; value: string }) {
       <dt className="text-[0.6875rem] text-mist">{label}</dt>
       <dd className="mt-1 truncate font-semibold">{value}</dd>
     </div>
+  );
+}
+
+/** The original car pages end with a carousel of recent handovers. */
+async function LatestDeliveries() {
+  const items = (await getDeliveries()).slice(0, 8);
+  if (!items.length) return null;
+  return (
+    <section aria-labelledby="deliveries-heading" className="container-luxe pt-20">
+      <div className="flex flex-wrap items-end justify-between gap-6">
+        <h2 id="deliveries-heading" className="font-display text-4xl sm:text-5xl">Latest deliveries</h2>
+        <Link href="/reviews" className="text-sm font-semibold text-silver hover:text-white">Client reviews →</Link>
+      </div>
+      <ul className="mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-4 [scrollbar-width:thin]">
+        {items.map((d) => (
+          <li key={d.id} className="w-60 shrink-0 snap-start">
+            <figure>
+              <div className="relative aspect-square overflow-hidden rounded-lg bg-carbon">
+                <Image src={d.image} alt={`${d.title}: a Maridady Motors client at the handover`} fill sizes="15rem" className="object-cover" />
+              </div>
+              <figcaption className="mt-3 text-sm font-semibold">{d.title}</figcaption>
+            </figure>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
