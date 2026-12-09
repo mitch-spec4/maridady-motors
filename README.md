@@ -124,6 +124,8 @@ All forms (contact, vehicle enquiry, import, sale on behalf with photos, trade-i
 | `MPESA_CONSUMER_KEY`, `MPESA_CONSUMER_SECRET`, `MPESA_SHORTCODE`, `MPESA_PASSKEY` | Daraja credentials. Without them payments run in simulation; with them, in the Safaricom sandbox |
 | `MPESA_ENV` | `production` switches to live payments (the business's own credentials and Safaricom approval required) |
 | `CRON_SECRET` | Enables the nightly backup (`vercel.json`) |
+| `AT_USERNAME`, `AT_API_KEY`, `AT_SENDER_ID` | Africa's Talking SMS for "Email and SMS" car alerts (secret key; sender ID optional). Without them no SMS is sent and the alerts page says so. `AT_USERNAME=sandbox` uses their sandbox |
+| `NEXT_PUBLIC_ZOHO_SALESIQ_WIDGET` | Zoho SalesIQ live chat widget code (public, from Zoho SalesIQ → Brands → Installation). Unset: no chat and no Zoho in the security policy |
 
 Changing any variable needs a redeploy. Forms wording is decided at build time, so `FORMS_DELIVERY` must be changed
 together with a redeploy.

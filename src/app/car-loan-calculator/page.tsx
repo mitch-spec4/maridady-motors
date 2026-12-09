@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { Suspense } from "react";
-import { CalendarClock, FileText, Percent, Sparkles } from "lucide-react";
+import { CalendarClock, FileText, Percent } from "lucide-react";
 import { scenes } from "@/data/vehicles";
 
 import { PageHero } from "@/components/ui/PageHero";
@@ -63,6 +63,34 @@ const highlights = [
   { icon: FileText, title: "Up to 100% finance", body: "For employed applicants, depending on net salary; up to 80% for business people." },
 ];
 
+/** The original site's four financing routes, with the same actions. */
+const plans = [
+  {
+    id: "bank",
+    title: "Bank finance",
+    body: "For salaried people, businesses and the self-employed, through our network of financiers. A deposit of 10–30% of the car, then up to 60 months of monthly instalments.",
+    actions: [["Get a quote", "#apply"], ["Loan calculator", "#calculator"], ["Book appointment", "/book-appointment?topic=Bank%20finance"]],
+  },
+  {
+    id: "sacco",
+    title: "SACCO purchase",
+    body: "Save towards your car with the Maridady Motors SACCO. Members can get financing for up to 50% of the car's value and pay the difference over up to 24 months.",
+    actions: [["Join our SACCO", "/sacco"], ["Loan calculator", "#calculator"], ["Book appointment", "/book-appointment?topic=SACCO"]],
+  },
+  {
+    id: "hire-purchase",
+    title: "Hire purchase",
+    body: "With a minimum deposit of 50% of the car's value, drive out your choice car from Maridady Motors. Upgrading later is easy with a trade-in.",
+    actions: [["Get a quote", "#apply"], ["Loan calculator", "#calculator"], ["Book appointment", "/book-appointment?topic=Viewing%20or%20test%20drive"]],
+  },
+  {
+    id: "flexi-pay",
+    title: "Flexi purchase (Flexi-Pay)",
+    body: "When none of the formal financing models suits you, we sit down with you and build a tailor-made plan around your needs, for example a bonus or lump sum you expect in six months.",
+    actions: [["Get a quote", "#apply"], ["Contact us", "/contact"], ["Book appointment", "/book-appointment?topic=Something%20else"]],
+  },
+];
+
 export default async function LoanPage({ searchParams }: PageProps<"/car-loan-calculator">) {
   const contact = await getContact();
   return (
@@ -101,7 +129,32 @@ export default async function LoanPage({ searchParams }: PageProps<"/car-loan-ca
         </ul>
       </section>
 
-      <section id="calculator" className="scroll-mt-24 py-20 sm:py-28">
+      <section id="plans" aria-labelledby="plans-title" className="scroll-mt-24 py-20 sm:py-28">
+        <div className="container-luxe">
+          <h2 id="plans-title" className="font-display text-4xl sm:text-5xl">Our financing plans</h2>
+          <p className="mt-4 max-w-2xl text-silver">Own your car without waiting until you have the full amount: take up one of our financing routes and pay for the car as you use it.</p>
+          <nav aria-label="Financing plans" className="mt-8 flex flex-wrap gap-2 text-sm">
+            {plans.map((p) => (
+              <a key={p.id} href={`#${p.id}`} className="rounded-full border border-white/15 px-4 py-2 font-semibold hover:border-white">{p.title}</a>
+            ))}
+          </nav>
+          <div className="mt-10 grid gap-5 md:grid-cols-2">
+            {plans.map((p) => (
+              <article key={p.id} id={p.id} className="scroll-mt-28 rounded-lg border border-white/10 bg-charcoal p-7">
+                <h3 className="font-display text-2xl">{p.title}</h3>
+                <p className="mt-3 text-sm leading-relaxed text-silver">{p.body}</p>
+                <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold">
+                  {p.actions.map(([label, href]) => (
+                    <a key={label} href={href} className="underline underline-offset-4 hover:text-brand-orange-light">{label}</a>
+                  ))}
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section id="calculator" className="scroll-mt-24 border-t hairline py-20 sm:py-28">
         <div className="container-luxe">
           <LoanCalculator start={(await getSettings()).estimate} />
         </div>
@@ -128,14 +181,6 @@ export default async function LoanPage({ searchParams }: PageProps<"/car-loan-ca
               title="Get a finance quote"
               intro="We arrange financing for salaried individuals, businesses and the self-employed through a network of financiers. Tell us about the car and your plan, and the team will come back with options."
             />
-            <div className="mt-10 rounded-lg border border-white/10 bg-ink p-7">
-              <Sparkles aria-hidden className="size-5 text-brand-orange-light" strokeWidth={1.5} />
-              <h3 className="mt-5 font-display text-2xl">Flexi-Pay</h3>
-              <p className="mt-3 text-sm leading-relaxed text-mist">
-                When none of the formal financing models suits you, Flexi-Pay is a tailor-made plan built around your
-                needs, for example a bonus or lump sum you expect in six months.
-              </p>
-            </div>
           </div>
           <Suspense fallback={<FormSkeleton rows={10} />}>
             <FinanceForm searchParams={searchParams} />

@@ -7,6 +7,7 @@ import { formatKES } from "@/lib/format";
 import { siteUrl } from "@/lib/site";
 import { vehicleTitle, type Vehicle } from "@/lib/stock/types";
 import { getContact } from "@/lib/content";
+import { sendSms } from "@/lib/sms";
 
 /**
  * Car alerts (the old site's "Email and SMS Alerts"): a visitor describes the car they want and is emailed when a
@@ -22,7 +23,12 @@ export type CarAlert = {
   body?: string;
   fuel?: string;
   maxPrice?: number;
+  minPrice?: number;
   minYear?: number;
+  /** One of the stock locations (Nairobi, On Ship, …). */
+  location?: string;
+  /** Also text the phone number (needs the SMS provider; see lib/sms.ts). */
+  sms?: boolean;
   createdAt: string;
   /** Listings already emailed, so nobody gets the same car twice. */
   sent: string[];
@@ -57,18 +63,24 @@ export function alertFromFields(f: Record<string, string>): CarAlert {
     body: any(f.body) ? undefined : f.body,
     fuel: any(f.fuel) ? undefined : f.fuel,
     maxPrice: num(f.maxPrice),
+    minPrice: num(f.minPrice),
+    location: any(f.location) ? undefined : f.location,
+    sms: Boolean(f.phone) && /sms/i.test(f.channel ?? ""),
     minYear: num(f.minYear),
     createdAt: new Date().toISOString(),
     sent: [],
   };
 }
 
-export function matches(a: CarAlert, v: Pick<Vehicle, "make" | "model" | "body" | "fuel" | "price" | "year">) {
+export function matches(a: CarAlert, v: Pick<Vehicle, "make" | "model" | "body" | "fuel" | "price" | "year" | "location">) {
   if (a.make && a.make.toLowerCase() !== v.make.toLowerCase()) return false;
   if (a.model && !v.model.toLowerCase().includes(a.model.toLowerCase())) return false;
   if (a.body && a.body !== v.body) return false;
   if (a.fuel && a.fuel !== v.fuel) return false;
   if (a.maxPrice && (v.price === null || v.price > a.maxPrice)) return false;
+  if (a.minPrice && (v.price === null || v.price < a.minPrice)) return false;
+  // Same rule as the catalogue's location filter: "Westlands, Nairobi" is in Nairobi.
+  if (a.location && !v.location?.toLowerCase().includes(a.location.toLowerCase())) return false;
   if (a.minYear && v.year < a.minYear) return false;
   return true;
 }
@@ -79,7 +91,9 @@ export const describe = (a: CarAlert) =>
     a.model,
     a.body,
     a.fuel,
+    a.location,
     a.minYear ? `${a.minYear} or newer` : undefined,
+    a.minPrice ? `from ${formatKES(a.minPrice)}` : undefined,
     a.maxPrice ? `up to ${formatKES(a.maxPrice)}` : undefined,
   ]
     .filter(Boolean)
@@ -130,6 +144,7 @@ export async function notifyAlerts(v: Vehicle) {
         subject: `New at Maridady Motors: ${vehicleTitle(v)}`,
         text: `Hello ${a.name.split(/\s+/)[0]},\n\nA car matching your alert (${describe(a)}) has just been listed:\n\n${line(v)}` + (await footer(a)),
       });
+      if (a.sms && a.phone) await sendSms(a.phone, `Maridady Motors: ${vehicleTitle(v)}${v.price ? `, ${formatKES(v.price)}` : ""} matches your alert. ${siteUrl}/vehicles/${v.slug}`);
       n++;
     }
     return n;

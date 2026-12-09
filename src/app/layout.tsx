@@ -11,6 +11,7 @@ import { EnquiryLauncher } from "@/components/enquiry/EnquiryLauncher";
 import { ScrollProgress } from "@/components/ui/ScrollProgress";
 import { FormsConfigProvider } from "@/components/forms/FormsConfig";
 import { ContactProvider } from "@/components/site/ContactProvider";
+import { LiveChat } from "@/components/site/LiveChat";
 import { getContact } from "@/lib/content";
 import { getDeliveryMode, isLaunched } from "@/lib/forms/config";
 import { allowIndexing, business, siteUrl } from "@/lib/site";
@@ -95,6 +96,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </SiteContact>
           </FormsConfigProvider>
         </MotionProvider>
+        <LiveChat />
       </body>
     </html>
   );

@@ -50,6 +50,7 @@ function normalise(r: Raw): Vehicle {
     condition: r.condition,
     duty: r.duty === "paid" ? "Duty paid" : r.duty,
     interior: r.interior ? cap(r.interior) : null,
+    drive: r.notes.map((n) => /^Drive type: (\w+)/.exec(n)?.[1]).find(Boolean) ?? null,
     features: r.features,
     notes: r.notes,
     importOffer: r.notes.some((n) => /total landing cost/i.test(n)),

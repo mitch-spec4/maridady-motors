@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
-import { formDefinitions } from "@/lib/forms/definitions";
+import { documentSlots, formDefinitions } from "@/lib/forms/definitions";
 import { validateFields } from "@/lib/forms/validate";
 import { getDeliveryMode, getEmailConfig, getRetentionDays } from "@/lib/forms/config";
 import { clientIp, rateLimit } from "@/lib/forms/ratelimit";
@@ -24,7 +24,9 @@ const MAX_BODY = 32 * 1024;
 const vehicleRequired = new Set<FormKind>(["offer", "reservation"]);
 const vehicleOptional = new Set<FormKind>(["finance", "tradein", "appointment"]);
 const photoKinds = new Set<FormKind>(["sale", "tradein"]);
+// (Car reviews take photos too: they are stored with the review, below.)
 const MIN_FILL_MS = 1500;
+const requestPhoto = /^\/media\/uploads\/requests\/[a-f0-9]{32}\.(?:jpg|png|webp)$/;
 const LIMIT = { count: 5, windowMs: 10 * 60 * 1000 };
 
 /**
@@ -95,8 +97,9 @@ export async function POST(req: NextRequest) {
     const id = randomBytes(5).toString("hex").toUpperCase();
     const parts = clean.name.split(/\s+/);
     const shown = parts.length > 1 ? `${parts[0]} ${parts[parts.length - 1][0].toUpperCase()}.` : parts[0];
+    const photos = kind === "carreview" && Array.isArray(body.photos) ? [...new Set(body.photos.filter((p): p is string => typeof p === "string" && requestPhoto.test(p)))].slice(0, 6) : [];
     try {
-      await putReview({ id, name: shown, email: clean.email.toLowerCase(), rating: Number(clean.rating[0]), about: clean.about, text: clean.message, status: "pending", createdAt: new Date().toISOString() });
+      await putReview({ id, name: shown, email: clean.email.toLowerCase(), rating: Number(clean.rating[0]), about: clean.about, text: clean.message, status: "pending", createdAt: new Date().toISOString(), ...(photos.length ? { photos } : {}) });
     } catch (err) {
       console.error("Review could not be stored", err instanceof Error ? err.message : "unknown");
       return fail(503, "storage_unavailable", "We could not save your review. Please try again later.");
@@ -133,8 +136,7 @@ export async function POST(req: NextRequest) {
     return fail(503, "not_configured", "Enquiries are temporarily unavailable. Please contact Maridady Motors directly.");
   }
 
-  const photoPattern = /^\/media\/uploads\/requests\/[a-f0-9]{32}\.(?:jpg|png|webp)$/;
-  const photos = photoKinds.has(kind) && Array.isArray(body.photos) ? [...new Set(body.photos.filter((p): p is string => typeof p === "string" && photoPattern.test(p)))].slice(0, 6) : [];
+  const photos = photoKinds.has(kind) && Array.isArray(body.photos) ? [...new Set(body.photos.filter((p): p is string => typeof p === "string" && requestPhoto.test(p)))].slice(0, 6) : [];
 
   const record: StoredEnquiry = {
     id: randomBytes(5).toString("hex").toUpperCase(),
@@ -149,6 +151,12 @@ export async function POST(req: NextRequest) {
     vehicle,
     ...(photos.length ? { photos } : {}),
   };
+  const slots = documentSlots[kind] ?? [];
+  const documents = (Array.isArray(body.documents) ? body.documents : []).flatMap((d) => {
+    const slot = slots.find((s) => s.name === d?.name);
+    return slot && typeof d.id === "string" && /^[a-f0-9]{32}\.(?:jpg|pdf)$/.test(d.id) ? [{ label: slot.label, id: d.id }] : [];
+  });
+  if (documents.length) record.documents = documents.slice(0, slots.length);
 
   record.email = await sendEnquiryEmail(record);
 

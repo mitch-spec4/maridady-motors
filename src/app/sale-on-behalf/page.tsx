@@ -9,7 +9,7 @@ import { ButtonLink } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Notice";
 import { Reveal } from "@/components/ui/Reveal";
 import { EnquiryForm } from "@/components/forms/EnquiryForm";
-import { saleFields } from "@/lib/forms/definitions";
+import { documentSlots, saleFields } from "@/lib/forms/definitions";
 import { telHref, whatsappLink } from "@/lib/contact";
 import { getContact } from "@/lib/content";
 
@@ -122,7 +122,7 @@ export default async function SalePage() {
               .
             </p>
           </div>
-          <EnquiryForm kind="sale" tone="light" subject="Sale on behalf — vehicle submission" fields={saleFields} submitLabel="Submit vehicle details" photos />
+          <EnquiryForm kind="sale" tone="light" subject="Sale on behalf — vehicle submission" fields={saleFields} submitLabel="Submit vehicle details" photos documents={documentSlots.sale} />
         </div>
       </section>
 

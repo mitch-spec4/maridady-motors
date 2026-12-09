@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { Star } from "lucide-react";
 import { getApprovedReviews } from "@/lib/reviews";
 import { reviewFields } from "@/lib/forms/definitions";
@@ -67,6 +68,15 @@ export default async function ReviewsPage() {
                       ))}
                     </p>
                     <p className="mt-3 whitespace-pre-wrap leading-relaxed text-silver">{r.text}</p>
+                    {r.photos && r.photos.length > 0 && (
+                      <div className="mt-4 flex flex-wrap gap-2">
+                        {r.photos.map((p) => (
+                          <a key={p} href={p} target="_blank" rel="noopener noreferrer" className="relative block size-20 overflow-hidden rounded-md bg-carbon">
+                            <Image src={p} alt={`Photo from ${r.name}'s review`} fill sizes="80px" className="object-cover" />
+                          </a>
+                        ))}
+                      </div>
+                    )}
                     <p className="mt-4 text-xs text-mist">
                       {r.name} · {r.about} · {formatDate(r.createdAt)}
                     </p>

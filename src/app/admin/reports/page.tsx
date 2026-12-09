@@ -113,7 +113,7 @@ async function Content() {
 
         <Card title="Members &amp; audience">
           <Row k="Member accounts" v={users.length} />
-          <Row k="Dealers / private sellers" v={`${users.filter((u) => u.type === "dealer").length} / ${users.filter((u) => u.type === "seller").length}`} />
+          <Row k="Dealers / private sellers / buyers" v={`${users.filter((u) => u.type === "dealer").length} / ${users.filter((u) => u.type === "seller").length} / ${users.filter((u) => u.type === "buyer").length}`} />
           <Row k="With an active plan" v={users.filter((u) => u.plan && u.plan.until > new Date().toISOString()).length} />
           <Row k="Newsletter: confirmed / pending" v={`${subs.filter((s) => s.status === "confirmed").length} / ${subs.filter((s) => s.status === "pending").length}`} />
           <Row k="Campaigns sent" v={campaigns.filter((c) => c.sentAt).length} />

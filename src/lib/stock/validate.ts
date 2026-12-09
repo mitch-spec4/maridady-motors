@@ -2,6 +2,7 @@ import { sanitize } from "@/lib/forms/validate";
 import {
   bodyOptions,
   conditionOptions,
+  driveOptions,
   dutyOptions,
   featureOptions,
   fuelOptions,
@@ -29,6 +30,8 @@ export type ListingFields = Pick<
   | "condition"
   | "duty"
   | "interior"
+  | "drive"
+  | "negotiable"
   | "features"
   | "description"
   | "location"
@@ -110,6 +113,7 @@ export function parseListing(fd: FormData, opts: { admin: boolean; ownerKey: str
   const condition = choice("condition", "a condition", conditionOptions, true);
   const duty = choice("duty", "the duty status", dutyOptions, false);
   const interior = choice("interior", "an interior type", interiorOptions, false);
+  const drive = choice("drive", "a drive type", driveOptions, false);
   const description = text("description", "the description", 4000, false, true);
   const location = text("location", "the location", 80);
 
@@ -161,6 +165,8 @@ export function parseListing(fd: FormData, opts: { admin: boolean; ownerKey: str
     condition,
     duty,
     interior,
+    drive,
+    negotiable: fd.get("negotiable") === "on" || undefined,
     features,
     description: description || undefined,
     location: location || undefined,

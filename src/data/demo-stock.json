@@ -479,6 +479,7 @@
   "condition": "Foreign used",
   "duty": "Duty not paid",
   "interior": "Full leather",
+  "drive": "4WD",
   "features": [
    "4WD",
    "AM/FM Radio",
@@ -543,6 +544,7 @@
   "condition": "Foreign used",
   "duty": "Duty not paid",
   "interior": "Half leather",
+  "drive": "4WD",
   "features": [
    "4WD",
    "AM/FM Radio",
@@ -607,6 +609,7 @@
   "condition": "Foreign used",
   "duty": "Duty paid",
   "interior": "Full leather",
+  "drive": "4WD",
   "features": [
    "4WD",
    "360 Degree Cameras",
@@ -672,6 +675,7 @@
   "condition": "Foreign used",
   "duty": "Duty paid",
   "interior": "Full leather",
+  "drive": "4WD",
   "features": [
    "4WD",
    "360 Degree Cameras",
@@ -738,6 +742,7 @@
   "condition": "Foreign used",
   "duty": "Duty paid",
   "interior": "Full leather",
+  "drive": "4WD",
   "features": [
    "4WD",
    "AM/FM Radio",
@@ -803,6 +808,7 @@
   "condition": "Foreign used",
   "duty": "Duty paid",
   "interior": "Full leather",
+  "drive": "4WD",
   "features": [
    "4WD",
    "AM/FM Radio",
@@ -869,6 +875,7 @@
   "condition": "Foreign used",
   "duty": "Duty paid",
   "interior": "Full leather",
+  "drive": "4WD",
   "features": [
    "4WD",
    "AM/FM Radio",
@@ -935,6 +942,7 @@
   "condition": "Foreign used",
   "duty": "Duty paid",
   "interior": "Half leather",
+  "drive": "4WD",
   "features": [
    "4WD",
    "AM/FM Radio",
@@ -1000,6 +1008,7 @@
   "condition": "Locally used",
   "duty": "Duty paid",
   "interior": "Full leather",
+  "drive": "4WD",
   "features": [
    "4WD",
    "360 Degree Cameras",
@@ -2050,6 +2059,7 @@
   "condition": "Foreign used",
   "duty": "Duty paid",
   "interior": "Cloth",
+  "drive": "4WD",
   "features": [
    "4WD",
    "AM/FM Radio",
@@ -2742,6 +2752,7 @@
   "condition": "Locally used",
   "duty": "Duty paid",
   "interior": "Full leather",
+  "drive": "4WD",
   "features": [
    "4WD",
    "AM/FM Radio",
@@ -2810,6 +2821,7 @@
   "condition": "Locally used",
   "duty": "Duty paid",
   "interior": "Full leather",
+  "drive": "4WD",
   "features": [
    "4WD",
    "360 Degree Cameras",
@@ -3111,6 +3123,7 @@
   "condition": "Foreign used",
   "duty": "Duty paid",
   "interior": "Cloth",
+  "drive": "4WD",
   "features": [
    "4WD",
    "AM/FM Radio",
@@ -3575,6 +3588,7 @@
   "condition": "Foreign used",
   "duty": "Duty paid",
   "interior": "Cloth",
+  "drive": "4WD",
   "features": [
    "4WD",
    "AM/FM Radio",
@@ -3636,6 +3650,7 @@
   "condition": "Foreign used",
   "duty": "Duty paid",
   "interior": "Cloth",
+  "drive": "4WD",
   "features": [
    "4WD",
    "AM/FM Radio",
@@ -3697,6 +3712,7 @@
   "condition": "Locally used",
   "duty": "Duty paid",
   "interior": "Full leather",
+  "drive": "4WD",
   "features": [
    "4WD",
    "AM/FM Radio",
@@ -5261,6 +5277,7 @@
   "condition": "Foreign used",
   "duty": "Duty paid",
   "interior": "Cloth",
+  "drive": "4WD",
   "features": [
    "4WD",
    "AM/FM Radio",
@@ -5325,6 +5342,7 @@
   "condition": "Foreign used",
   "duty": "Duty paid",
   "interior": "Half leather",
+  "drive": "4WD",
   "features": [
    "4WD",
    "AM/FM Radio",
@@ -5388,6 +5406,7 @@
   "condition": "Foreign used",
   "duty": "Duty paid",
   "interior": "Half leather",
+  "drive": "4WD",
   "features": [
    "4WD",
    "AM/FM Radio",
@@ -5450,6 +5469,7 @@
   "condition": "Foreign used",
   "duty": "Duty paid",
   "interior": "Full leather",
+  "drive": "4WD",
   "features": [
    "4WD",
    "AM/FM Radio",
@@ -5519,6 +5539,7 @@
   "condition": "Foreign used",
   "duty": "Duty paid",
   "interior": "Full leather",
+  "drive": "4WD",
   "features": [
    "4WD",
    "AM/FM Radio",
@@ -5584,6 +5605,7 @@
   "condition": "Foreign used",
   "duty": "Duty paid",
   "interior": "Half leather",
+  "drive": "4WD",
   "features": [
    "4WD",
    "360 Degree Cameras",
@@ -5655,6 +5677,7 @@
   "condition": "Foreign used",
   "duty": "Duty paid",
   "interior": "Half leather",
+  "drive": "4WD",
   "features": [
    "4WD",
    "AM/FM Radio",
@@ -5722,6 +5745,7 @@
   "condition": "Foreign used",
   "duty": "Duty paid",
   "interior": "Cloth",
+  "drive": "4WD",
   "features": [
    "4WD",
    "AM/FM Radio",
@@ -5785,6 +5809,7 @@
   "condition": "Foreign used",
   "duty": "Duty paid",
   "interior": "Cloth",
+  "drive": "4WD",
   "features": [
    "4WD",
    "AM/FM Radio",
@@ -6170,6 +6195,7 @@
   "condition": "Foreign used",
   "duty": "Duty paid",
   "interior": "Full leather",
+  "drive": "4WD",
   "features": [
    "4WD",
    "AM/FM Radio",
@@ -6235,6 +6261,7 @@
   "condition": "Foreign used",
   "duty": "Duty paid",
   "interior": "Half leather",
+  "drive": "4WD",
   "features": [
    "4WD",
    "AM/FM Radio",
@@ -6895,6 +6922,7 @@
   "condition": "Locally used",
   "duty": "Duty paid",
   "interior": "Full leather",
+  "drive": "4WD",
   "features": [
    "4WD",
    "360 Degree Cameras",
@@ -6963,6 +6991,7 @@
   "condition": "Locally used",
   "duty": "Duty paid",
   "interior": "Full leather",
+  "drive": "4WD",
   "features": [
    "4WD",
    "360 Degree Cameras",
@@ -7030,6 +7059,7 @@
   "condition": "Foreign used",
   "duty": "Duty paid",
   "interior": "Full leather",
+  "drive": "4WD",
   "features": [
    "4WD",
    "AM/FM Radio",
@@ -7224,6 +7254,7 @@
   "condition": "Foreign used",
   "duty": "Duty not paid",
   "interior": "Half leather",
+  "drive": "4WD",
   "features": [
    "4WD",
    "AM/FM Radio",
@@ -7290,6 +7321,7 @@
   "condition": "Locally used",
   "duty": "Duty paid",
   "interior": "Cloth",
+  "drive": "4WD",
   "features": [
    "4WD",
    "AM/FM Radio",
@@ -7352,6 +7384,7 @@
   "condition": "Foreign used",
   "duty": "Duty not paid",
   "interior": "Half leather",
+  "drive": "4WD",
   "features": [
    "4WD",
    "AM/FM Radio",
@@ -7414,6 +7447,7 @@
   "condition": "Locally used",
   "duty": "Duty paid",
   "interior": "Half leather",
+  "drive": "4WD",
   "features": [
    "4WD",
    "AM/FM Radio",
@@ -7477,6 +7511,7 @@
   "condition": "Foreign used",
   "duty": "Duty paid",
   "interior": "Half leather",
+  "drive": "4WD",
   "features": [
    "4WD",
    "AM/FM Radio",
@@ -7540,6 +7575,7 @@
   "condition": "Foreign used",
   "duty": "Duty paid",
   "interior": "Half leather",
+  "drive": "4WD",
   "features": [
    "4WD",
    "AM/FM Radio",
@@ -7601,6 +7637,7 @@
   "condition": "Foreign used",
   "duty": "Duty not paid",
   "interior": "Half leather",
+  "drive": "4WD",
   "features": [
    "4WD",
    "AM/FM Radio",
@@ -7667,6 +7704,7 @@
   "condition": "Foreign used",
   "duty": "Duty paid",
   "interior": "Full leather",
+  "drive": "4WD",
   "features": [
    "4WD",
    "AM/FM Radio",
@@ -7741,6 +7779,7 @@
   "condition": "Locally used",
   "duty": "Duty paid",
   "interior": "Half leather",
+  "drive": "4WD",
   "features": [
    "4WD",
    "AM/FM Radio",
@@ -7928,6 +7967,7 @@
   "condition": "Foreign used",
   "duty": "Duty paid",
   "interior": "Full leather",
+  "drive": "4WD",
   "features": [
    "4WD",
    "AM/FM Radio",
@@ -7995,6 +8035,7 @@
   "condition": "Foreign used",
   "duty": "Duty paid",
   "interior": "Full leather",
+  "drive": "4WD",
   "features": [
    "4WD",
    "360 Degree Cameras",
@@ -8071,6 +8112,7 @@
   "condition": "Foreign used",
   "duty": "Duty paid",
   "interior": "Full leather",
+  "drive": "4WD",
   "features": [
    "4WD",
    "360 Degree Cameras",

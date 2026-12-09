@@ -145,7 +145,7 @@ export async function putBytes(pathname: string, bytes: Uint8Array, contentType:
   await fs.writeFile(file, bytes);
 }
 
-const types: Record<string, string> = { jpg: "image/jpeg", png: "image/png", webp: "image/webp" };
+const types: Record<string, string> = { jpg: "image/jpeg", png: "image/png", webp: "image/webp", pdf: "application/pdf" };
 
 export async function getBytes(pathname: string): Promise<{ body: BodyInit; contentType: string } | null> {
   safe(pathname);

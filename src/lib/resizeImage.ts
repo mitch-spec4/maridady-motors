@@ -19,3 +19,13 @@ export async function uploadPhoto(blob: Blob, scope?: "request"): Promise<string
   if (!res.ok || !data?.url) throw new Error(data?.error ?? "Upload failed.");
   return data.url;
 }
+
+/** Uploads an ID, logbook or bill of lading to private storage (photos are shrunk first) and returns its id. */
+export async function uploadDocument(file: File): Promise<string> {
+  const pdf = file.type === "application/pdf";
+  const body = pdf ? file : await resizeImage(file);
+  const res = await fetch("/api/documents", { method: "POST", headers: { "Content-Type": pdf ? "application/pdf" : "image/jpeg" }, body });
+  const data = (await res.json().catch(() => null)) as { id?: string; error?: string } | null;
+  if (!res.ok || !data?.id) throw new Error(data?.error ?? "Upload failed.");
+  return data.id;
+}

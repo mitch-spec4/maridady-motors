@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { listReviews } from "@/lib/reviews";
 import { formatDate } from "@/lib/format";
 import { AdminFrame, Empty, btnClass } from "../AdminFrame";
@@ -30,6 +31,15 @@ async function Content() {
                   <span className="text-mist">{"★".repeat(5 - r.rating)}</span> <span className="ml-2 text-xs font-normal text-mist">{r.status === "approved" ? "Published" : "Waiting for approval"}</span>
                 </p>
                 <p className="mt-2 whitespace-pre-wrap break-words text-sm text-silver">{r.text}</p>
+                {r.photos && r.photos.length > 0 && (
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    {r.photos.map((p) => (
+                      <a key={p} href={p} target="_blank" rel="noopener noreferrer" className="relative block size-20 overflow-hidden rounded-md bg-carbon">
+                        <Image src={p} alt={`Photo from ${r.name}'s review`} fill sizes="80px" className="object-cover" />
+                      </a>
+                    ))}
+                  </div>
+                )}
                 <p className="mt-2 text-xs text-mist">
                   {r.name} · {r.email} · {r.about} · {formatDate(r.createdAt)}
                 </p>

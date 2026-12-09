@@ -18,6 +18,8 @@ export type StoredEnquiry = {
   vehicle?: { slug: string; title: string; url: string };
   /** Photographs attached to a sale-on-behalf request (addresses under /media/uploads/requests/). */
   photos?: string[];
+  /** Private documents (ids under documents/), opened by staff through /admin/documents/<id>. */
+  documents?: { label: string; id: string }[];
 };
 
 export type StoredItem = StoredEnquiry & { pathname: string };
