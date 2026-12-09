@@ -142,7 +142,7 @@ async function api(kind, fields, extra = {}) {
     await main.getByLabel(/Year of manufacture/).fill('2016');
     await main.getByLabel(/Mileage/).fill('80000');
     await main.getByLabel(/Condition and history/).fill('Single owner, full service history, no accidents.');
-    await main.locator('input[type=file]').setInputFiles([path.join(IMG, 'p0.jpg'), path.join(IMG, 'p1.jpg')]);
+    await main.locator('input[type=file][multiple]').setInputFiles([path.join(IMG, 'p0.jpg'), path.join(IMG, 'p1.jpg')]);
     await main.locator('img[alt=""]').nth(0).waitFor({ timeout: 20000 });
     await p.waitForFunction(() => document.querySelectorAll('main form img').length >= 2, null, { timeout: 20000 });
     await p.waitForTimeout(1600); // the server rejects forms submitted faster than a person could fill them
