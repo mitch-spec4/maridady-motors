@@ -120,7 +120,7 @@ export default async function VehiclePage({ params }: PageProps<"/vehicles/[slug
 
       <section className="container-luxe grid gap-12 py-10 lg:grid-cols-[1.45fr_1fr] lg:gap-14">
         <div>
-          <VehicleGallery images={v.images} name={title} credit={isRepresentative(v) || v.demo ? v.photoCredit : undefined} demo={v.demo} />
+          <VehicleGallery images={v.images} name={title} credits={isRepresentative(v) || v.demo ? (v.photoCredits ?? (v.photoCredit && [v.photoCredit])) : undefined} demo={v.demo} />
         </div>
 
         <div className="lg:sticky lg:top-28 lg:self-start">

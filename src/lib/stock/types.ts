@@ -93,6 +93,8 @@ export type Vehicle = {
    * dealership's own photos are added). Always labelled "Representative photo" with the photographer's credit.
    */
   photoCredit?: PhotoCredit;
+  /** One credit per photo, in the same order as images, when the photos come from different photographers. */
+  photoCredits?: PhotoCredit[];
 };
 
 export type PhotoCredit = { author: string; license: string; licenseUrl: string; source: string };

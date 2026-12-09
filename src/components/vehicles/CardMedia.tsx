@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+import { loaderFor } from "@/lib/photoLoader";
 
 type Props = { src: string; src2?: string; alt: string; sizes: string; priority?: boolean };
 
@@ -28,6 +29,7 @@ export function CardMedia({ src, src2, alt, sizes, priority }: Props) {
     <div ref={ref} className="absolute inset-0">
       <Image
         src={src}
+        loader={loaderFor(src)}
         alt={alt}
         fill
         priority={priority}
@@ -37,6 +39,7 @@ export function CardMedia({ src, src2, alt, sizes, priority }: Props) {
       {src2 && armed && (
         <Image
           src={src2}
+          loader={loaderFor(src2)}
           alt=""
           aria-hidden
           fill

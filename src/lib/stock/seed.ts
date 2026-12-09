@@ -5,7 +5,9 @@ import { PLACEHOLDER_IMAGE } from "./validate";
 import type { BodyType, FuelType, PhotoCredit, Transmission, Vehicle } from "./types";
 
 /** Freely licensed photos of each model (Wikimedia Commons), used until a listing's own photos are added. */
-const modelPhotos = representative as Record<string, PhotoCredit & { file: string }>;
+type ModelPhoto = PhotoCredit & { file: string };
+const modelPhotos = representative as Record<string, ModelPhoto & { more?: ModelPhoto[] }>;
+const gallery = (m: ModelPhoto & { more?: ModelPhoto[] }) => [m, ...(m.more ?? [])];
 const creditFor = (p: PhotoCredit): PhotoCredit => ({ author: p.author, license: p.license, licenseUrl: p.licenseUrl, source: p.source });
 
 /**
@@ -58,8 +60,10 @@ function normalise(r: Raw): Vehicle {
     images:
       r.photoCount > 0
         ? Array.from({ length: r.photoCount }, (_, i) => `/images/stock/${r.id}/${i}.jpg`)
-        : [modelPhotos[`${r.make}|${r.model}`]?.file ?? PLACEHOLDER_IMAGE],
-    ...(r.photoCount === 0 && modelPhotos[`${r.make}|${r.model}`] ? { photoCredit: creditFor(modelPhotos[`${r.make}|${r.model}`]) } : {}),
+        : modelPhotos[`${r.make}|${r.model}`] ? gallery(modelPhotos[`${r.make}|${r.model}`]).map((p) => p.file) : [PLACEHOLDER_IMAGE],
+    ...(r.photoCount === 0 && modelPhotos[`${r.make}|${r.model}`]
+      ? { photoCredit: creditFor(modelPhotos[`${r.make}|${r.model}`]), photoCredits: gallery(modelPhotos[`${r.make}|${r.model}`]).map(creditFor) }
+      : {}),
     status: "published",
     source: "maridady",
     listedAt,

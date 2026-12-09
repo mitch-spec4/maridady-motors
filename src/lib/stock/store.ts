@@ -1,6 +1,6 @@
 import "server-only";
 import { backend, getJson, putJson, readAllJson, remove } from "@/lib/storage";
-import { seedVehicles } from "./seed";
+import { demoVehicles, seedVehicles } from "./seed";
 import type { Vehicle } from "./types";
 
 const PREFIX = "stock/";
@@ -8,6 +8,15 @@ const PREFIX = "stock/";
 /** Snapshot listings imported before locations were recorded take the original site's location. */
 const snapshotLocation = new Map(seedVehicles.map((v) => [v.slug, v.location]));
 const withLocation = (v: Vehicle): Vehicle => (v.location || !snapshotLocation.get(v.slug) ? v : { ...v, location: snapshotLocation.get(v.slug) });
+const builtIn = new Map([...seedVehicles, ...demoVehicles].map((v) => [v.slug, v]));
+/** Stored copies keep the photos they were imported with; while those are unchanged, show the built-in set, which may have grown since. */
+const withPhotos = (v: Vehicle): Vehicle => {
+  const b = builtIn.get(v.slug);
+  return b && b.images.length > v.images.length && v.images.every((src, i) => src === b.images[i])
+    ? { ...v, images: b.images, photoCredit: b.photoCredit, photoCredits: b.photoCredits }
+    : v;
+};
+const fresh = (v: Vehicle) => withLocation(withPhotos(v));
 const MARKER = "meta/stock-initialised.json";
 /** Written by Admin → Demo content → Remove; a later snapshot import then leaves the demo cars out. */
 export const DEMO_REMOVED = "meta/demo-removed.json";
@@ -30,7 +39,7 @@ export async function isInitialised() {
  */
 export async function readAllStock(opts?: { withDemo?: boolean }): Promise<Vehicle[]> {
   if (!(await isInitialised())) return seedVehicles;
-  const all = (await readAllJson<Vehicle>(PREFIX, 2000)).map(withLocation);
+  const all = (await readAllJson<Vehicle>(PREFIX, 2000)).map(fresh);
   return opts?.withDemo || !demoHidden() ? all : all.filter((v) => !v.demo);
 }
 
@@ -38,7 +47,7 @@ export async function readStock(slug: string): Promise<Vehicle | null> {
   if (!slugPattern.test(slug)) return null;
   if (!(await isInitialised())) return seedVehicles.find((v) => v.slug === slug) ?? null;
   const v = await getJson<Vehicle>(`${PREFIX}${slug}.json`);
-  return v && !(v.demo && demoHidden()) ? withLocation(v) : null;
+  return v && !(v.demo && demoHidden()) ? fresh(v) : null;
 }
 
 /** DEMO_INVENTORY=off hides demo cars everywhere, including ones already copied into storage. */

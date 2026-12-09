@@ -33,6 +33,8 @@ const csp = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Optimised images stay cached for 31 days, so repeat views never wait for (or pay for) a new transformation.
+  images: { minimumCacheTTL: 2678400 },
   cacheComponents: true,
   async redirects() {
     return [
