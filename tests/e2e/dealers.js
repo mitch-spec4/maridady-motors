@@ -13,6 +13,8 @@ const step = async (name, fn) => { try { await fn(); } catch (e) { check(name, f
 const readDir = (d) => (fs.existsSync(path.join(DATA, d)) ? fs.readdirSync(path.join(DATA, d)).filter((f) => f.endsWith('.json')).map((f) => JSON.parse(fs.readFileSync(path.join(DATA, d, f), 'utf8'))) : []);
 const demo = JSON.parse(fs.readFileSync('src/data/demo-stock.json', 'utf8'));
 const RIDGEWAYS = 'd3d0000000000001';
+// Car pages stream behind loading.tsx, so a missing car can arrive as the not-found page with status 200.
+const notFoundPage = async (r) => r.status() === 404 || /NEXT_HTTP_ERROR_FALLBACK;404/.test(await r.text());
 const LAKESIDE = 'd3d0000000000007';
 
 (async () => {
@@ -99,8 +101,8 @@ const LAKESIDE = 'd3d0000000000007';
     check('lead recorded against the dealer (from the listing, not the request)', r1.ok && lead && lead.dealerId === RIDGEWAYS && !lead.demo, JSON.stringify(r1));
     check('a double submission is not stored twice', r2.ok && r2.id === r1.id && readDir('leads').filter((l) => l.name === 'Test Buyer').length === 1);
     check('dealer gets an in-site notification', readDir(`notifications/${RIDGEWAYS}`).some((n) => /enquiry/i.test(n.text)));
-    const forged = await (await V.c.request.post(base + '/api/enquiries', { data: { kind: 'vehicle', context: { vehicle: car.slug }, dealerId: LAKESIDE, ownerId: LAKESIDE, startedAt: Date.now() - 6000, fields: { name: 'Forger', phone: '0711000333', request: 'Request more information', message: 'Trying to route this elsewhere.' } } })).json();
-    check('a request cannot choose the dealer', readDir('leads').find((l) => l.id === forged.id)?.dealerId === RIDGEWAYS);
+    const forged = await (await V.c.request.post(base + '/api/enquiries', { data: { kind: 'vehicle', context: { vehicle: car.slug }, dealerId: LAKESIDE, ownerId: LAKESIDE, startedAt: Date.now() - 6000, fields: { name: 'Forger', phone: '0711000333', email: 'forger@test.local', request: 'Request more information', message: 'Trying to route this elsewhere.' } } })).json();
+    check('a request cannot choose the dealer', readDir('leads').find((l) => l.id === forged.id)?.dealerId === RIDGEWAYS, JSON.stringify(forged));
   });
 
   await step('dealer dashboard', async () => {
@@ -116,20 +118,20 @@ const LAKESIDE = 'd3d0000000000007';
     check('dealer never sees another dealer\'s enquiries', others.every((l) => !text.includes(l.id)));
     const row = D.p.locator('#enquiries li', { hasText: realLeadId });
     await row.getByRole('button', { name: 'Mark contacted' }).click();
-    await D.p.waitForLoadState('networkidle');
+    await row.getByRole('button', { name: 'Mark contacted' }).waitFor({ state: 'detached' });
     check('dealer can update the enquiry status', readDir('leads').find((l) => l.id === realLeadId)?.status === 'contacted');
     const mine = readDir('stock').filter((v) => v.ownerId === RIDGEWAYS);
     check('dashboard counts their listings', new RegExp(`Live\\s*${mine.filter((v) => v.status === 'published').length}\\b`).test(text.replace(/\n/g, ' ')) || text.includes(String(mine.length)));
     // unpublish and publish again
     await D.p.goto(base + `/account?q=${encodeURIComponent(car.model)}#listings`, { waitUntil: 'networkidle' });
-    const li = D.p.locator('#listings li', { has: D.p.locator(`a[href="/vehicles/${car.slug}"]`) }).first();
+    const li = D.p.locator('main li', { has: D.p.locator(`a[href="/account/listings/${car.slug}/edit"]`) }).first();
     await li.getByRole('button', { name: 'Unpublish' }).click();
-    await D.p.waitForLoadState('networkidle');
+    await li.getByRole('button', { name: 'Publish again' }).waitFor();
     check('dealer can unpublish their car', readDir('stock').find((v) => v.slug === car.slug).status === 'hidden');
     const gone = await V.c.request.get(base + `/vehicles/${car.slug}`);
-    check('an unpublished car is no longer public', gone.status() === 404);
-    await D.p.locator('#listings li', { has: D.p.locator(`a[href="/vehicles/${car.slug}"]`) }).first().getByRole('button', { name: 'Publish again' }).click();
-    await D.p.waitForLoadState('networkidle');
+    check('an unpublished car is no longer public', await notFoundPage(gone));
+    await D.p.locator('main li', { has: D.p.locator(`a[href="/account/listings/${car.slug}/edit"]`) }).first().getByRole('button', { name: 'Publish again' }).click();
+    await li.getByRole('button', { name: 'Unpublish' }).waitFor();
     check('dealer can publish it again without review', readDir('stock').find((v) => v.slug === car.slug).status === 'published');
     const admin = await D.c.request.get(base + '/admin/demo', { maxRedirects: 0 });
     check('a dealer cannot open the admin', admin.status() !== 200 || !/Remove demo content/.test(await admin.text()));
@@ -183,6 +185,7 @@ const LAKESIDE = 'd3d0000000000007';
     await V.p.waitForTimeout(3500);
     await V.p.locator('input[name=name]').fill('Shop Tester');
     await V.p.locator('input[name=phone]').fill('0711000444');
+    await V.p.locator('input[name=email]').fill('shop@test.local');
     await V.p.locator('select[name=delivery]').selectOption({ index: 1 });
     await V.p.getByRole('button', { name: 'Send order' }).click();
     await V.p.getByRole('heading', { name: /thank|received|sent/i }).first().waitFor();
@@ -206,7 +209,8 @@ const LAKESIDE = 'd3d0000000000007';
     check('demo enquiries removed, real visitor enquiries kept', leads.every((l) => !l.demo) && leads.some((l) => l.id === realLeadId) && leads.some((l) => l.kind === 'shop'));
     await V.p.goto(base + '/dealers', { waitUntil: 'networkidle' });
     check('demo dealers leave the directory', !/Ridgeways Prestige Autos/.test(await V.p.locator('main').innerText()));
-    check('demo car pages are gone', (await V.c.request.get(base + `/vehicles/${demo[0].slug}`)).status() === 404);
+    const gonePage = await V.c.request.get(base + `/vehicles/${demo[0].slug}`);
+    check('demo car pages are gone', await notFoundPage(gonePage), demo[0].slug);
     check('removal is remembered for later snapshot imports', fs.existsSync(path.join(DATA, 'meta', 'demo-removed.json')));
   });
 

@@ -46,6 +46,22 @@ export const primaryNav: NavItem[] = [
   { label: "Contact", href: "/contact" },
 ];
 
+/** The original site's menu, in its order (after Home). */
+export const investmentNav: NavItem[] = [
+  { label: "Import To Sell", href: "/importers-club", description: "Importers Club: invest in imports and earn on every resale" },
+  { label: "Import To Lease", href: "/smart-cab", description: "Smart Cab: import a car that works for you" },
+];
+
+export const mainNav: NavItem[] = [
+  { label: "About Us", href: "/about" },
+  { label: "Stock List", href: "/vehicles" },
+  { label: "Direct Importation", href: "/import-on-behalf" },
+  { label: "Financing Plans", href: "/car-loan-calculator" },
+  { label: "SACCO", href: "/sacco" },
+  { label: "Driving School", href: "/driving-school" },
+  { label: "Shop", href: "/shop" },
+];
+
 export const serviceNav: NavItem[] = [
   { label: "Import on Behalf", href: "/import-on-behalf", description: "Have a car imported for you" },
   { label: "Sale on Behalf", href: "/sale-on-behalf", description: "Have your car sold for you" },

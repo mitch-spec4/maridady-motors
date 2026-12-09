@@ -1,6 +1,6 @@
 "use server";
 
-import { updateTag } from "next/cache";
+import { refresh, updateTag } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { DUMMY_HASH, hashPassword, passwordError, verifyPassword } from "@/lib/accounts/password";
@@ -149,7 +149,8 @@ export async function updateDealerLeadAction(fd: FormData) {
   if (lead && lead.dealerId === user.id && (["contacted", "in_progress", "completed", "lost"] as string[]).includes(status)) {
     await saveLead({ ...lead, status, timeline: [...lead.timeline, event(user.company || user.name, "status", `Dealer marked it ${statusLabel[status].toLowerCase()}`)] });
   }
-  redirect("/account#enquiries");
+  // A redirect to the same page would only move to #enquiries and keep the old status on screen.
+  refresh();
 }
 
 export async function markNotificationsReadAction() {

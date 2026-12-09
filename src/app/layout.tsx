@@ -82,7 +82,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <Suspense fallback={<HeaderFallback />}>
             <Header />
           </Suspense>
-          <main id="main" className="flex-1">
+          <main id="main" className="flex-1 xl:pt-11">
             {children}
           </main>
           <Footer />

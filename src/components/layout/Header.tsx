@@ -4,8 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ChevronDown, Menu, MessageSquareText, Phone, Search, X } from "lucide-react";
-import { business, dealerNav, primaryNav, serviceNav, type NavItem } from "@/lib/site";
+import { ChevronDown, Mail, Menu, MessageSquareText, Phone, Search, X } from "lucide-react";
+import { business, dealerNav, investmentNav, mainNav, primaryNav, serviceNav, type NavItem } from "@/lib/site";
 import { cn } from "@/lib/format";
 import { Logo } from "./Logo";
 import { useSearch } from "@/components/search/SearchProvider";
@@ -13,12 +13,31 @@ import { useEnquiry } from "@/components/enquiry/EnquiryProvider";
 import { SavedLink } from "./SavedLink";
 import { ThemeToggle } from "./ThemeToggle";
 import { useContact } from "@/components/site/ContactProvider";
-import { telHref } from "@/lib/contact";
+import { telHref, whatsappLink } from "@/lib/contact";
+import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
 import { useFormsMode } from "@/components/forms/FormsConfig";
 
 function isActive(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
 }
+
+// Pages the original menu has no place for go under Services and More.
+const listed = new Set([...investmentNav, ...mainNav].map((i) => i.href));
+const moreServices = serviceNav.filter((i) => !listed.has(i.href));
+const moreLinks = [...dealerNav, ...primaryNav.filter((i) => !listed.has(i.href))];
+const mobileNav: NavItem[] = [
+  { label: "Home", href: "/" },
+  ...investmentNav,
+  ...mainNav,
+  ...moreServices,
+  ...moreLinks,
+  { label: "Sell A Car", href: "/sell" },
+  { label: "Comments/Complaints", href: "/contact#message" },
+  { label: "Saved vehicles", href: "/saved" },
+];
+const topLink = "flex shrink-0 items-center gap-1.5 whitespace-nowrap transition-colors hover:text-white";
+const redButton =
+  "h-10 shrink-0 items-center whitespace-nowrap rounded-md bg-brand-orange px-3 text-[0.8125rem] font-semibold text-ink transition-colors hover:bg-brand-orange-light sm:px-4";
 
 // Signed-in members carry a readable marker cookie (no identity in it), so the header can say "Account" instead of "Log in".
 const noSubscription = () => () => {};
@@ -76,7 +95,7 @@ export function Header() {
     setMenuOpen(false);
     openEnquiry();
   };
-  const accountLabel = member ? "Account" : "Log in";
+  const accountLabel = member ? "Account" : "Login";
 
   return (
     <header
@@ -86,68 +105,39 @@ export function Header() {
         hidden && !menuOpen && "-translate-y-full",
       )}
     >
-      {/* Subtle concept disclosure, removed at go-live */}
-      {!launched && (
-        <div
-          className={cn(
-            "overflow-hidden border-b border-white/5 bg-ink text-center text-[0.6875rem] tracking-wide text-mist transition-all duration-300",
-            solid ? "max-h-0 opacity-0" : "max-h-12 opacity-100",
-          )}
-        >
-          <p className="container-luxe py-2">
-            Concept redesign · Preview for {business.legalName}
-          </p>
-        </div>
-      )}
-
+      {/* Contact bar, as on the original site. Folds away once the page scrolls. */}
       <div
         className={cn(
-          "transition-colors duration-300",
-          solid ? "border-b border-white/10 bg-ink/90 backdrop-blur-xl" : "bg-transparent",
+          "on-photo overflow-hidden border-b border-white/10 bg-[#0e0b08] text-xs text-silver transition-all duration-300",
+          solid ? "max-h-0 opacity-0" : "max-h-10 opacity-100",
         )}
       >
-        <div className="container-luxe flex h-[4.5rem] items-center justify-between gap-3 lg:h-20 lg:gap-6">
+        <div className="container-luxe flex h-9 items-center gap-4 sm:gap-5">
+          <a href={telHref(contact.phone)} className={topLink}>
+            <Phone aria-hidden className="size-3.5" /> {contact.phone}
+          </a>
+          <a href={`mailto:${contact.email}`} className={cn(topLink, "max-sm:hidden")}>
+            <Mail aria-hidden className="size-3.5" /> {contact.email}
+          </a>
+          <a href={whatsappLink(contact, "Hello Maridady Motors, I would like to make an enquiry.")} target="_blank" rel="noopener noreferrer" className={topLink}>
+            <WhatsAppIcon className="size-3.5" /> WhatsApp
+          </a>
+          {contact.social.map((sn) => (
+            <a key={sn.href} href={sn.href} target="_blank" rel="noopener noreferrer" className={cn(topLink, "max-lg:hidden")}>
+              {sn.label}
+            </a>
+          ))}
+          {!launched && <span className="ml-auto whitespace-nowrap text-mist max-xl:hidden">Concept redesign · Preview for {business.legalName}</span>}
+        </div>
+      </div>
+
+      <div className={cn("border-b border-white/10 transition-colors duration-300", scrolled ? "bg-ink/95 backdrop-blur-xl" : "bg-ink")}>
+        <div className="container-luxe flex h-16 items-center justify-between gap-3 lg:h-[4.5rem] lg:gap-6">
           <Link href="/" aria-label="Maridady Motors — home" className="shrink-0">
             <Logo compact />
           </Link>
 
-          <nav aria-label="Main" className="hidden min-[1320px]:block">
-            <ul className="flex items-center gap-1">
-              {primaryNav.slice(0, 2).map((item) => (
-                <li key={item.href}>
-                  <NavLink href={item.href} active={isActive(pathname, item.href)}>
-                    {item.label}
-                  </NavLink>
-                </li>
-              ))}
-              <li>
-                <NavMenu label="Services" items={serviceNav} pathname={pathname} />
-              </li>
-              {dealerNav.map((item) => (
-                <li key={item.href}>
-                  <NavLink href={item.href} active={isActive(pathname, item.href)}>
-                    {item.label}
-                  </NavLink>
-                </li>
-              ))}
-              {primaryNav.slice(2).map((item) => (
-                <li key={item.href}>
-                  <NavLink href={item.href} active={isActive(pathname, item.href)}>
-                    {item.label}
-                  </NavLink>
-                </li>
-              ))}
-            </ul>
-          </nav>
-
           <div className="flex shrink-0 items-center gap-2">
-            <a
-              href={telHref(contact.phone)}
-              className="hidden shrink-0 items-center gap-2 whitespace-nowrap rounded-md px-3 py-2 text-[0.8125rem] font-medium text-silver transition-colors hover:text-white 2xl:flex"
-            >
-              <Phone aria-hidden className="size-3.5" />
-              {contact.phone}
-            </a>
             <button
               type="button"
               onClick={openSearch}
@@ -161,41 +151,53 @@ export function Header() {
               <ThemeToggle />
               <SavedLink />
             </span>
-            <Link
-              href="/account"
-              aria-current={isActive(pathname, "/account") ? "page" : undefined}
-              className="flex h-11 items-center whitespace-nowrap rounded-md px-2 text-[0.8125rem] font-medium text-silver transition-colors hover:text-white sm:px-3"
-            >
+            <Link href="/contact#message" className={cn(redButton, "hidden lg:flex")}>
+              Comments/Complaints
+            </Link>
+            <Link href="/account" aria-current={isActive(pathname, "/account") ? "page" : undefined} className={cn(redButton, "flex")}>
               {accountLabel}
             </Link>
-            {!member && (
-              <Link
-                href="/account?tab=register"
-                className="hidden h-11 items-center whitespace-nowrap rounded-md border border-white/20 px-4 text-[0.8125rem] font-semibold text-white transition-colors hover:border-white hover:bg-white hover:text-ink md:flex"
-              >
-                Sign up
-              </Link>
-            )}
-            <button
-              type="button"
-              onClick={() => openEnquiry()}
-              className="flex h-11 items-center gap-2 whitespace-nowrap rounded-md bg-brand-orange px-4 text-[0.8125rem] font-semibold text-ink transition-colors hover:bg-brand-orange-light sm:px-5"
-            >
-              <MessageSquareText aria-hidden className="hidden size-4 sm:block" />
-              Enquire
-            </button>
+            <Link href="/sell" className={cn(redButton, "hidden sm:flex")}>
+              Sell A Car
+            </Link>
             <button
               type="button"
               onClick={() => setMenuOpen((o) => !o)}
               aria-expanded={menuOpen}
               aria-controls="mobile-menu"
               aria-label={menuOpen ? "Close menu" : "Open menu"}
-              className="grid size-11 place-items-center rounded-md text-white transition-colors hover:bg-white/5 min-[1320px]:hidden"
+              className="grid size-11 place-items-center rounded-md text-white transition-colors hover:bg-white/5 xl:hidden"
             >
               {menuOpen ? <X aria-hidden className="size-5" /> : <Menu aria-hidden className="size-5" />}
             </button>
           </div>
         </div>
+
+        <nav aria-label="Main" className="hidden border-t border-white/10 xl:block">
+          <ul className="container-luxe flex h-11 items-center justify-center gap-0.5">
+            <li>
+              <NavLink href="/" active={pathname === "/"}>
+                Home
+              </NavLink>
+            </li>
+            <li>
+              <NavMenu label="Investment" items={investmentNav} pathname={pathname} />
+            </li>
+            {mainNav.map((item) => (
+              <li key={item.href}>
+                <NavLink href={item.href} active={isActive(pathname, item.href)}>
+                  {item.label}
+                </NavLink>
+              </li>
+            ))}
+            <li>
+              <NavMenu label="Services" items={moreServices} pathname={pathname} />
+            </li>
+            <li>
+              <NavMenu label="More" items={moreLinks} pathname={pathname} />
+            </li>
+          </ul>
+        </nav>
       </div>
 
       <AnimatePresence>
@@ -206,7 +208,7 @@ export function Header() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.35 }}
-            className="fixed inset-x-0 bottom-0 top-[4.5rem] overflow-y-auto bg-ink min-[1320px]:hidden lg:top-20"
+            className="fixed inset-x-0 bottom-0 top-16 overflow-y-auto bg-ink lg:top-[4.5rem] xl:hidden"
           >
             <nav aria-label="Mobile" className="container-luxe flex min-h-full flex-col py-8">
               <button
@@ -236,7 +238,7 @@ export function Header() {
                 )}
               </div>
               <ul className="divide-y divide-white/10 border-y border-white/10">
-                {[{ label: "Home", href: "/" }, ...primaryNav.slice(0, 2), ...serviceNav, ...dealerNav, ...primaryNav.slice(2), { label: "Saved vehicles", href: "/saved" }].map(
+                {mobileNav.map(
                   (item, i) => (
                     <motion.li
                       key={item.href}
@@ -254,7 +256,7 @@ export function Header() {
                       >
                         {item.label}
                         <span aria-hidden className="text-xs font-sans text-mist">
-                          0{i + 1}
+                          {String(i + 1).padStart(2, "0")}
                         </span>
                       </Link>
                     </motion.li>
@@ -376,21 +378,15 @@ function NavLink({ href, active, children }: { href: string; active: boolean; ch
  * where the full header needs the current path to highlight the active link.
  */
 export function HeaderFallback() {
-  const launched = useFormsMode() === "live";
   return (
-    <header className="fixed inset-x-0 top-0 z-50">
-      {!launched && (
-        <div className="overflow-hidden border-b border-white/5 bg-ink text-center text-[0.6875rem] tracking-wide text-mist">
-          <p className="container-luxe py-2">
-            Concept redesign · Preview for {business.legalName}
-          </p>
-        </div>
-      )}
-      <div className="container-luxe flex h-[4.5rem] items-center lg:h-20">
+    <header className="fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-ink">
+      <div className="on-photo h-9 bg-[#0e0b08]" />
+      <div className="container-luxe flex h-16 items-center lg:h-[4.5rem]">
         <Link href="/" aria-label="Maridady Motors — home">
-          <Logo />
+          <Logo compact />
         </Link>
       </div>
+      <div className="hidden h-11 border-t border-white/10 xl:block" />
     </header>
   );
 }
