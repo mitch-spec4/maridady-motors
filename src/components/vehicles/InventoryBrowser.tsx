@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, useTransition } from "react";
+import { Fragment, useEffect, useMemo, useState, useTransition } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronLeft, ChevronRight, Search, SlidersHorizontal, X } from "lucide-react";
@@ -625,11 +625,17 @@ function Pagination({
       <PageButton disabled={page === 1} onClick={() => onChange(page - 1)} label="Previous page">
         <ChevronLeft aria-hidden className="size-4" />
       </PageButton>
-      {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
-        <PageButton key={p} onClick={() => onChange(p)} active={p === page} label={`Page ${p}`}>
-          {p}
-        </PageButton>
-      ))}
+      {/* First, last and the pages either side of the current one, so the row fits on a phone. */}
+      {Array.from({ length: totalPages }, (_, i) => i + 1)
+        .filter((p) => p === 1 || p === totalPages || Math.abs(p - page) <= 1)
+        .map((p, i, shown) => (
+          <Fragment key={p}>
+            {i > 0 && p - shown[i - 1] > 1 && <span aria-hidden className="text-mist">…</span>}
+            <PageButton onClick={() => onChange(p)} active={p === page} label={`Page ${p}`}>
+              {p}
+            </PageButton>
+          </Fragment>
+        ))}
       <PageButton disabled={page === totalPages} onClick={() => onChange(page + 1)} label="Next page">
         <ChevronRight aria-hidden className="size-4" />
       </PageButton>
