@@ -123,7 +123,7 @@ export default async function HomePage() {
               />
               <button
                 type="submit"
-                className="flex h-16 items-center justify-center gap-2 rounded-md bg-brand-orange px-8 text-sm font-semibold text-ink transition-colors hover:bg-brand-orange-light"
+                className="flex h-16 items-center justify-center gap-2 rounded-md bg-brand-orange px-8 text-sm font-semibold text-[#fff] transition-colors hover:bg-brand-orange-light"
               >
                 <Search aria-hidden className="size-4" /> Search
               </button>
@@ -486,7 +486,7 @@ export default async function HomePage() {
           <div className="flex flex-wrap gap-3">
             <OpenEnquiry
               options={{ heading: "Tell us what you're looking for", message: "I'm looking for: \nBudget: \nPreferred year: " }}
-              className="inline-flex items-center gap-3 rounded-md bg-brand-orange px-7 py-4 text-[0.8125rem] font-semibold text-ink transition-colors hover:bg-brand-orange-light"
+              className="inline-flex items-center gap-3 rounded-md bg-brand-orange px-7 py-4 text-[0.8125rem] font-semibold text-[#fff] transition-colors hover:bg-brand-orange-light"
             >
               Make an enquiry
             </OpenEnquiry>
@@ -592,7 +592,7 @@ export default async function HomePage() {
                   href={whatsappLink(contact, "Hello Maridady Motors, I would like to make an enquiry.")}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-md bg-brand-orange px-6 py-3.5 text-sm font-semibold text-ink hover:bg-brand-orange-light"
+                  className="inline-flex items-center gap-2 rounded-md bg-brand-orange px-6 py-3.5 text-sm font-semibold text-[#fff] hover:bg-brand-orange-light"
                 >
                   <WhatsAppIcon className="size-4" /> WhatsApp us
                 </a>

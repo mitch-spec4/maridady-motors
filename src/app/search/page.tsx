@@ -46,7 +46,7 @@ function Shell({ q, children }: { q: string; children?: React.ReactNode }) {
           autoComplete="off"
           className="h-16 w-full rounded-md border border-white/15 bg-charcoal pl-14 pr-32 text-base text-white placeholder:text-mist focus:border-white/40 focus:outline-none"
         />
-        <button className="absolute right-2 top-1/2 h-12 -translate-y-1/2 rounded-md bg-brand-orange px-6 text-sm font-semibold text-ink hover:bg-brand-orange-light">Search</button>
+        <button className="absolute right-2 top-1/2 h-12 -translate-y-1/2 rounded-md bg-brand-orange px-6 text-sm font-semibold text-[#fff] hover:bg-brand-orange-light">Search</button>
       </form>
       {children}
     </>

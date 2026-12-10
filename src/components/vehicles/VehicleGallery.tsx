@@ -7,9 +7,11 @@ import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronLeft, ChevronRight, Expand, X } from "lucide-react";
 import { cn } from "@/lib/format";
+import { loaderFor } from "@/lib/photoLoader";
 
-export function VehicleGallery({ images, name, credit, demo }: { images: string[]; name: string; credit?: PhotoCredit; demo?: boolean }) {
+export function VehicleGallery({ images, name, credits, demo }: { images: string[]; name: string; credits?: PhotoCredit[]; demo?: boolean }) {
   const [index, setIndex] = useState(0);
+  const credit = credits?.[index] ?? credits?.[0];
   const [open, setOpen] = useState(false);
   const count = images.length;
 
@@ -67,6 +69,7 @@ export function VehicleGallery({ images, name, credit, demo }: { images: string[
           >
             <Image
               src={images[index]}
+              loader={loaderFor(images[index])}
               alt={`${name} — photograph ${index + 1} of ${count}`}
               fill
               priority={index === 0}
@@ -111,7 +114,7 @@ export function VehicleGallery({ images, name, credit, demo }: { images: string[
                   i === index ? "border-white opacity-100" : "border-transparent opacity-50 hover:opacity-90",
                 )}
               >
-                <Image src={src} alt="" fill sizes="160px" className="object-cover" />
+                <Image src={src} loader={loaderFor(src)} alt="" fill sizes="160px" className="object-cover" />
               </button>
             </li>
           ))}
@@ -121,11 +124,11 @@ export function VehicleGallery({ images, name, credit, demo }: { images: string[
         <p className="mt-3 text-xs leading-relaxed text-mist">
           {demo ? (
             <>
-              <span className="font-semibold text-amber-200">Demo listing</span> for presentation; the photos show this model. Photos:{" "}
+              <span className="font-semibold text-amber-200">Demo listing</span> for presentation; the photos show this model. Photo:{" "}
             </>
           ) : (
             <>
-              <span className="font-semibold text-amber-200">Representative photo</span> of this model, not the actual vehicle. Ask the team for
+              <span className="font-semibold text-amber-200">Representative photos</span> of this model, not the actual vehicle. Ask the team for
               photos of this car. Photo:{" "}
             </>
           )}
@@ -180,6 +183,7 @@ export function VehicleGallery({ images, name, credit, demo }: { images: string[
               >
                 <Image
                   src={images[index]}
+                  loader={loaderFor(images[index])}
                   alt={`${name} — photograph ${index + 1} of ${count}`}
                   fill
                   sizes="100vw"

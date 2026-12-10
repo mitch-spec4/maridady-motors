@@ -37,7 +37,7 @@ const mobileNav: NavItem[] = [
 ];
 const topLink = "flex shrink-0 items-center gap-1.5 whitespace-nowrap transition-colors hover:text-white";
 const redButton =
-  "h-10 shrink-0 items-center whitespace-nowrap rounded-md bg-brand-orange px-3 text-[0.8125rem] font-semibold text-ink transition-colors hover:bg-brand-orange-light sm:px-4";
+  "h-10 shrink-0 items-center whitespace-nowrap rounded-md bg-brand-orange px-3 text-[0.8125rem] font-semibold text-[#fff] transition-colors hover:bg-brand-orange-light sm:px-4";
 
 // Signed-in members carry a readable marker cookie (no identity in it), so the header can say "Account" instead of "Log in".
 const noSubscription = () => () => {};
@@ -173,7 +173,7 @@ export function Header() {
           </div>
         </div>
 
-        <nav aria-label="Main" className="hidden border-t border-white/10 xl:block">
+        <nav aria-label="Main" className="on-navy hidden bg-navy xl:block">
           <ul className="container-luxe flex h-11 items-center justify-center gap-0.5">
             <li>
               <NavLink href="/" active={pathname === "/"}>
@@ -273,7 +273,7 @@ export function Header() {
                 <button
                   type="button"
                   onClick={enquire}
-                  className="flex items-center justify-center gap-2 rounded-md bg-brand-orange px-5 py-3.5 text-sm font-semibold text-ink"
+                  className="flex items-center justify-center gap-2 rounded-md bg-brand-orange px-5 py-3.5 text-sm font-semibold text-[#fff]"
                 >
                   <MessageSquareText aria-hidden className="size-4" /> Enquire
                 </button>
@@ -321,8 +321,8 @@ function NavMenu({ label, items, pathname }: { label: string; items: NavItem[]; 
         aria-controls={id}
         onClick={() => setOpen((o) => !o)}
         className={cn(
-          "flex items-center gap-1.5 whitespace-nowrap rounded-md px-3 py-2 text-[0.8125rem] font-medium transition-colors",
-          active || open ? "text-white" : "text-silver hover:text-white",
+          "flex items-center gap-1.5 whitespace-nowrap px-3 py-2.5 text-[0.8125rem] font-medium text-white transition-colors",
+          active ? "bg-brand-orange" : open ? "bg-white/10" : "hover:bg-white/10",
         )}
       >
         {label}
@@ -361,14 +361,11 @@ function NavLink({ href, active, children }: { href: string; active: boolean; ch
       href={href}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "relative whitespace-nowrap rounded-md px-3 py-2 text-[0.8125rem] font-medium transition-colors",
-        active ? "text-white" : "text-silver hover:text-white",
+        "whitespace-nowrap px-3 py-2.5 text-[0.8125rem] font-medium text-white transition-colors",
+        active ? "bg-brand-orange" : "hover:bg-white/10",
       )}
     >
       {children}
-      {active && (
-        <motion.span layoutId="nav-underline" aria-hidden className="absolute inset-x-3 -bottom-0.5 h-px bg-brand-orange" />
-      )}
     </Link>
   );
 }
@@ -386,7 +383,7 @@ export function HeaderFallback() {
           <Logo compact />
         </Link>
       </div>
-      <div className="hidden h-11 border-t border-white/10 xl:block" />
+      <div className="on-navy hidden h-11 bg-navy xl:block" />
     </header>
   );
 }

@@ -42,7 +42,7 @@ export function TrackForm({ initialRef, initialEmail }: { initialRef: string; in
           {state.error}
         </p>
       )}
-      <button disabled={pending} className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-brand-orange px-6 py-3.5 text-sm font-semibold text-ink hover:bg-brand-orange-light disabled:opacity-70">
+      <button disabled={pending} className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-brand-orange px-6 py-3.5 text-sm font-semibold text-[#fff] hover:bg-brand-orange-light disabled:opacity-70">
         {pending && <Loader2 aria-hidden className="size-4 animate-spin" />}
         Track request
       </button>

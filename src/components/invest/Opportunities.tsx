@@ -42,7 +42,7 @@ export function Opportunities() {
                 ))}
               </dl>
               <div className="mt-6 flex flex-wrap gap-3 text-sm font-semibold">
-                <Link href={`/importers-club/${o.slug}#register`} className="rounded-md bg-brand-orange px-4 py-2 text-ink hover:bg-brand-orange-light">Click to register</Link>
+                <Link href={`/importers-club/${o.slug}#register`} className="rounded-md bg-brand-orange px-4 py-2 text-[#fff] hover:bg-brand-orange-light">Click to register</Link>
                 <Link href={`/importers-club/${o.slug}`} className="rounded-md border border-white/20 px-4 py-2 hover:border-white">View details</Link>
               </div>
             </li>

@@ -343,7 +343,7 @@ export function InventoryBrowser({ vehicles }: { vehicles: VehicleCardData[] }) 
             />
             <button
               type="submit"
-              className="absolute right-1.5 top-1/2 h-10 -translate-y-1/2 rounded-md bg-brand-orange px-5 text-xs font-semibold text-ink transition-colors hover:bg-brand-orange-light"
+              className="absolute right-1.5 top-1/2 h-10 -translate-y-1/2 rounded-md bg-brand-orange px-5 text-xs font-semibold text-[#fff] transition-colors hover:bg-brand-orange-light"
             >
               Search
             </button>
@@ -416,7 +416,7 @@ export function InventoryBrowser({ vehicles }: { vehicles: VehicleCardData[] }) 
               <button
                 type="button"
                 onClick={clearAll}
-                className="mt-8 rounded-md bg-brand-orange px-6 py-3 text-sm font-semibold text-ink hover:bg-brand-orange-light"
+                className="mt-8 rounded-md bg-brand-orange px-6 py-3 text-sm font-semibold text-[#fff] hover:bg-brand-orange-light"
               >
                 Clear all filters
               </button>

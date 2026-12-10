@@ -39,7 +39,7 @@ export function LoginForm() {
       <button
         type="submit"
         disabled={pending}
-        className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-brand-orange px-6 py-3.5 text-sm font-semibold text-ink transition-colors hover:bg-brand-orange-light disabled:opacity-70"
+        className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-brand-orange px-6 py-3.5 text-sm font-semibold text-[#fff] transition-colors hover:bg-brand-orange-light disabled:opacity-70"
       >
         {pending && <Loader2 aria-hidden className="size-4 animate-spin" />}
         Sign in

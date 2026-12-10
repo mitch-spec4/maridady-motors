@@ -85,7 +85,7 @@ export function PayPanel({ items, phone, slug, mode, cta, done }: { items: Item[
         </label>
       </div>
       <p className="text-xs text-mist">{items.find((i) => i.id === productId)?.description}</p>
-      <button disabled={busy} className="inline-flex items-center gap-2 rounded-md bg-brand-orange px-5 py-2.5 text-sm font-semibold text-ink hover:bg-brand-orange-light disabled:opacity-70">
+      <button disabled={busy} className="inline-flex items-center gap-2 rounded-md bg-brand-orange px-5 py-2.5 text-sm font-semibold text-[#fff] hover:bg-brand-orange-light disabled:opacity-70">
         {busy ? <Loader2 aria-hidden className="size-4 animate-spin" /> : <Smartphone aria-hidden className="size-4" />}
         {phase.name === "waiting" ? "Waiting for your payment…" : cta}
       </button>

@@ -16,7 +16,7 @@ export function CsvImport() {
       </p>
       <form action={action} className="mt-4 flex flex-wrap items-center gap-3">
         <input type="file" name="file" accept=".csv,text/csv" required aria-label="CSV file" className="text-sm text-silver file:mr-3 file:rounded-md file:border-0 file:bg-white file:px-4 file:py-2 file:text-sm file:font-semibold file:text-ink" />
-        <button disabled={pending} className="inline-flex items-center gap-2 rounded-md bg-brand-orange px-5 py-2.5 text-sm font-semibold text-ink hover:bg-brand-orange-light disabled:opacity-60">
+        <button disabled={pending} className="inline-flex items-center gap-2 rounded-md bg-brand-orange px-5 py-2.5 text-sm font-semibold text-[#fff] hover:bg-brand-orange-light disabled:opacity-60">
           {pending ? <Loader2 aria-hidden className="size-4 animate-spin" /> : <Upload aria-hidden className="size-4" />} Import
         </button>
       </form>

@@ -30,6 +30,8 @@ const LAKESIDE = 'd3d0000000000007';
     check('100 to 160 demo vehicles', demo.length >= 100 && demo.length <= 160, String(demo.length));
     check('every photo is used once only', new Set(photos).size === photos.length);
     check('every photo file exists', photos.every((p) => fs.existsSync(path.join('public', p))));
+    check('every photo has 320 and 640 px versions', photos.every((p) => ['-320', '-640'].every((s) => fs.existsSync(path.join('public', p.replace(/\.webp$/, s + '.webp'))))));
+    check('one credit per photo where photographers differ', demo.every((v) => !v.photoCredits || v.photoCredits.length === v.images.length));
     check('at most 11 photos per vehicle, at least one', demo.every((v) => v.images.length >= 1 && v.images.length <= 11));
     check('every demo car is credited, marked demo and owned by a demo account', demo.every((v) => v.demo && v.photoCredit?.author && v.photoCredit?.license && /^d3d0/.test(v.ownerId)));
     check('spread across all seven demo dealers', new Set(demo.filter((v) => v.source === 'dealer').map((v) => v.ownerId)).size === 7);
