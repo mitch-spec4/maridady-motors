@@ -126,7 +126,7 @@ export function SettingsForm({ initial }: { initial: SiteSettings }) {
         </section>
       </Fragment>
 
-      <button disabled={pending} className="inline-flex items-center gap-2 rounded-md bg-brand-orange px-7 py-3.5 text-sm font-semibold text-ink hover:bg-brand-orange-light disabled:opacity-60">
+      <button disabled={pending} className="inline-flex items-center gap-2 rounded-md bg-brand-orange px-7 py-3.5 text-sm font-semibold text-[#fff] hover:bg-brand-orange-light disabled:opacity-60">
         {pending && <Loader2 aria-hidden className="size-4 animate-spin" />} Save changes
       </button>
     </form>

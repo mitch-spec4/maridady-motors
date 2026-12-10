@@ -44,7 +44,7 @@ export function TrackView({ lead, email, action, pending }: { lead: PublicLead; 
             </p>
           ) : (
             <div className="mt-4 flex flex-wrap gap-3">
-              <button name="intent" value="accept" disabled={pending} className="rounded-md bg-brand-orange px-5 py-2.5 text-sm font-semibold text-ink hover:bg-brand-orange-light disabled:opacity-60">
+              <button name="intent" value="accept" disabled={pending} className="rounded-md bg-brand-orange px-5 py-2.5 text-sm font-semibold text-[#fff] hover:bg-brand-orange-light disabled:opacity-60">
                 Accept quote
               </button>
               <button name="intent" value="decline" disabled={pending} className="rounded-md border border-white/25 px-5 py-2.5 text-sm font-semibold hover:border-white disabled:opacity-60">

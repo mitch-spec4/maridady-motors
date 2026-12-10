@@ -6,7 +6,7 @@ import { requestResetAction, resetPasswordAction, type ResetState } from "./acti
 import { ErrorToast } from "@/components/ui/ErrorToast";
 
 const input = "h-12 w-full rounded-md border border-white/10 bg-ink px-4 text-sm text-white focus:border-white/50 focus:outline-none";
-const button = "inline-flex w-full items-center justify-center gap-2 rounded-md bg-brand-orange px-6 py-4 text-sm font-semibold text-ink hover:bg-brand-orange-light disabled:opacity-70";
+const button = "inline-flex w-full items-center justify-center gap-2 rounded-md bg-brand-orange px-6 py-4 text-sm font-semibold text-[#fff] hover:bg-brand-orange-light disabled:opacity-70";
 
 function Message({ state }: { state: ResetState }) {
   if (state.error)

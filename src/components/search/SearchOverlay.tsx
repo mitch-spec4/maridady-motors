@@ -260,7 +260,7 @@ function SearchPanel({ onClose }: { onClose: () => void }) {
                     <div className="p-8 text-center">
                       <p className="font-display text-3xl">Nothing found for “{data.query}”</p>
                       <p className="mx-auto mt-3 max-w-sm text-sm text-mist">Try a make or model, or tell us what you want and we will search overseas for it.</p>
-                      <button type="button" onClick={() => go("/import-on-behalf#import-enquiry")} className="mt-6 rounded-md bg-brand-orange px-6 py-3 text-sm font-semibold text-ink hover:bg-brand-orange-light">
+                      <button type="button" onClick={() => go("/import-on-behalf#import-enquiry")} className="mt-6 rounded-md bg-brand-orange px-6 py-3 text-sm font-semibold text-[#fff] hover:bg-brand-orange-light">
                         Request a vehicle
                       </button>
                     </div>

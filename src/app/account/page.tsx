@@ -434,7 +434,7 @@ function ListingRow({ v, pay, feeDue, back }: { v: Vehicle; back: string; feeDue
         </div>
         <div className="flex flex-wrap items-center gap-3 text-sm">
           {feeDue && (
-            <Link href={`/account/listings/${v.slug}/pay`} className="rounded-md bg-brand-orange px-4 py-2 text-xs font-semibold text-ink hover:bg-brand-orange-light">
+            <Link href={`/account/listings/${v.slug}/pay`} className="rounded-md bg-brand-orange px-4 py-2 text-xs font-semibold text-[#fff] hover:bg-brand-orange-light">
               Pay listing fee
             </Link>
           )}

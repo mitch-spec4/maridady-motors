@@ -35,7 +35,7 @@ export async function Footer() {
   const contact = await getContact();
   const launched = isLaunched();
   return (
-    <footer className="border-t hairline bg-ink">
+    <footer className="on-navy bg-midnight">
       <div className="container-luxe">
         <div className="grid gap-14 py-20 lg:grid-cols-12 lg:gap-8">
           <div className="lg:col-span-3">
@@ -48,7 +48,7 @@ export async function Footer() {
                 href={whatsappLink(contact, "Hello Maridady Motors, I would like to make an enquiry.")}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-md bg-brand-orange px-5 py-3 text-[0.8125rem] font-semibold text-ink transition-colors hover:bg-brand-orange-light"
+                className="inline-flex items-center gap-2 rounded-md bg-brand-orange px-5 py-3 text-[0.8125rem] font-semibold text-[#fff] transition-colors hover:bg-brand-orange-light"
               >
                 <WhatsAppIcon className="size-4" /> WhatsApp
               </a>

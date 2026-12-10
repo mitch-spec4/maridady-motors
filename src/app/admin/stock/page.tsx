@@ -75,7 +75,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/stock
             <a href="/admin/stock/export" className="inline-flex items-center gap-2 rounded-md border border-white/20 px-5 py-3.5 text-sm font-semibold hover:border-white">
               <Download aria-hidden className="size-4" /> Export CSV
             </a>
-            <Link href="/admin/stock/new" className="inline-flex items-center gap-2 rounded-md bg-brand-orange px-6 py-3.5 text-sm font-semibold text-ink hover:bg-brand-orange-light">
+            <Link href="/admin/stock/new" className="inline-flex items-center gap-2 rounded-md bg-brand-orange px-6 py-3.5 text-sm font-semibold text-[#fff] hover:bg-brand-orange-light">
               <Plus aria-hidden className="size-4" /> Add a vehicle
             </Link>
           </div>
@@ -106,7 +106,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/stock
             once to turn them into editable stock: you can then change prices, mark vehicles sold, add new ones and approve member listings.
           </p>
           <form action={importSnapshotAction} className="mt-5">
-            <button className="rounded-md bg-brand-orange px-6 py-3 text-sm font-semibold text-ink hover:bg-brand-orange-light">Import {all.length} listings</button>
+            <button className="rounded-md bg-brand-orange px-6 py-3 text-sm font-semibold text-[#fff] hover:bg-brand-orange-light">Import {all.length} listings</button>
           </form>
         </div>
       )}
@@ -127,7 +127,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/stock
             </option>
           ))}
         </select>
-        <button className="rounded-md bg-brand-orange px-5 py-2.5 text-sm font-semibold text-ink hover:bg-brand-orange-light">Search</button>
+        <button className="rounded-md bg-brand-orange px-5 py-2.5 text-sm font-semibold text-[#fff] hover:bg-brand-orange-light">Search</button>
       </form>
 
       <nav aria-label="Filter by status" className="mt-6 flex flex-wrap gap-2">

@@ -188,7 +188,7 @@ export default async function VehiclePage({ params }: PageProps<"/vehicles/[slug
                 href={whatsappLink(contact, waMessage)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 rounded-md bg-brand-orange px-6 py-4 text-sm font-semibold text-ink transition-colors hover:bg-brand-orange-light"
+                className="inline-flex items-center justify-center gap-2 rounded-md bg-brand-orange px-6 py-4 text-sm font-semibold text-[#fff] transition-colors hover:bg-brand-orange-light"
               >
                 <WhatsAppIcon className="size-4" /> Enquire on WhatsApp
               </a>

@@ -44,7 +44,7 @@ async function Body({ searchParams }: { searchParams: PageProps<"/newsletter/uns
       <form action={unsubscribeAction} className="mt-8">
         <input type="hidden" name="e" value={email} />
         <input type="hidden" name="t" value={token} />
-        <button className="rounded-md bg-brand-orange px-8 py-4 text-sm font-semibold text-ink hover:bg-brand-orange-light">Unsubscribe</button>
+        <button className="rounded-md bg-brand-orange px-8 py-4 text-sm font-semibold text-[#fff] hover:bg-brand-orange-light">Unsubscribe</button>
       </form>
     </>
   );

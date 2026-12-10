@@ -1,9 +1,10 @@
 @import "tailwindcss";
 
 @theme {
-  --color-ink: #101010;
-  --color-charcoal: #1b1b1b;
-  --color-carbon: #242424;
+  /* Dark mode uses the navy of maridadymotors.com's dark sections. */
+  --color-ink: #050b20;
+  --color-charcoal: #0b1430;
+  --color-carbon: #16214a;
   --color-silver: #c4c4c4;
   --color-mist: #858585;
   /* Darker variant of the muted grey for small text on white (WCAG AA). */
@@ -14,6 +15,10 @@
      green for live, available and success. */
   --color-brand-orange: #b21d3b;
   --color-brand-orange-light: #e5536d;
+  /* maridadymotors.com navy: menu bar and secondary buttons; midnight for the footer. */
+  --color-navy: #253a79;
+  --color-navy-dark: #22326e;
+  --color-midnight: #050b20;
   --color-brand-green: #1c9e49;
   --color-emerald-100: #d6f2e0;
   --color-emerald-200: #9fdcb7;
@@ -172,13 +177,27 @@ html.light .on-photo {
   color-scheme: dark;
 }
 
+/* Light mode matches maridadymotors.com: white pages, #f3f3f3 panels, black headings, #666 body text. */
+/* The menu bar and footer stay navy with white text in both modes, as on maridadymotors.com. */
+.on-navy {
+  --color-ink: #050b20;
+  --color-charcoal: #0b1430;
+  --color-carbon: #16214a;
+  --color-white: #ffffff;
+  --color-silver: #d4d8e2;
+  --color-mist: #9aa3b5;
+  --color-graphite: #5e5e5e;
+  --color-paper: #f4f4f2;
+  color-scheme: dark;
+}
+
 html.light {
-  --color-ink: #f7f7f5;
+  --color-ink: #ffffff;
   --color-charcoal: #ffffff;
-  --color-carbon: #ebebe8;
-  --color-white: #121212;
-  --color-silver: #3f3f3f;
-  --color-mist: #6b6b6b;
+  --color-carbon: #f3f3f3;
+  --color-white: #000000;
+  --color-silver: #666666;
+  --color-mist: #6c757d;
   --color-graphite: #a8a8a8;
   --color-paper: #1b1b1b;
   color-scheme: light;

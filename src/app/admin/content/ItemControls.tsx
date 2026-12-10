@@ -40,4 +40,4 @@ export function ItemControls({ kind, id, first, last, name }: { kind: "team" | "
 export const inputClass = "mt-2 h-11 w-full rounded-md border border-white/10 bg-ink px-3 text-sm text-white placeholder:text-mist focus:border-white/50 focus:outline-none";
 export const areaClass = "mt-2 w-full rounded-md border border-white/10 bg-ink px-3 py-3 text-sm leading-relaxed text-white placeholder:text-mist focus:border-white/50 focus:outline-none";
 export const labelClass = "block text-xs font-semibold text-silver";
-export const saveClass = "inline-flex items-center justify-center rounded-md bg-brand-orange px-6 py-3 text-sm font-semibold text-ink hover:bg-brand-orange-light";
+export const saveClass = "inline-flex items-center justify-center rounded-md bg-brand-orange px-6 py-3 text-sm font-semibold text-[#fff] hover:bg-brand-orange-light";

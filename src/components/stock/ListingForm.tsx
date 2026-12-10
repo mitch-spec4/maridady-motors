@@ -293,7 +293,7 @@ export function ListingForm({ mode, action, initial, submitLabel }: Props) {
       <button
         type="submit"
         disabled={pending || uploading > 0}
-        className="inline-flex items-center justify-center gap-2 rounded-md bg-brand-orange px-8 py-4 text-sm font-semibold text-ink transition-colors hover:bg-brand-orange-light disabled:cursor-wait disabled:opacity-70"
+        className="inline-flex items-center justify-center gap-2 rounded-md bg-brand-orange px-8 py-4 text-sm font-semibold text-[#fff] transition-colors hover:bg-brand-orange-light disabled:cursor-wait disabled:opacity-70"
       >
         {(pending || uploading > 0) && <Loader2 aria-hidden className="size-4 animate-spin" />}
         {uploading > 0 ? "Waiting for photos…" : pending ? "Saving…" : submitLabel}

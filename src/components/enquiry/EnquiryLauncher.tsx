@@ -16,7 +16,7 @@ export function EnquiryLauncher() {
     <button
       type="button"
       onClick={() => openEnquiry()}
-      className={`fixed bottom-5 right-5 z-40 items-center gap-2.5 rounded-md bg-brand-orange px-5 py-4 text-sm font-semibold text-ink transition-colors duration-200 hover:bg-brand-orange-light ${onVehicle ? "hidden md:flex" : "flex"}`}
+      className={`fixed bottom-5 right-5 z-40 items-center gap-2.5 rounded-md bg-brand-orange px-5 py-4 text-sm font-semibold text-[#fff] transition-colors duration-200 hover:bg-brand-orange-light ${onVehicle ? "hidden md:flex" : "flex"}`}
     >
       <MessageSquareText aria-hidden className="size-4" />
       <span className="hidden sm:inline">Enquire</span>

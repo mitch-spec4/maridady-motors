@@ -87,7 +87,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/subsc
         <input name="subject" required minLength={5} maxLength={120} placeholder="Subject" aria-label="Subject" className="h-11 w-full rounded-md border border-white/10 bg-ink px-3 text-sm text-white" />
         <textarea name="body" required minLength={20} maxLength={10000} rows={7} placeholder="Message (plain text)" aria-label="Message" className="w-full rounded-md border border-white/10 bg-ink px-3 py-3 text-sm text-white" />
         <div className="flex flex-wrap items-center gap-3">
-          <button name="intent" value="save" className="rounded-md bg-brand-orange px-5 py-2.5 text-sm font-semibold text-ink hover:bg-brand-orange-light">
+          <button name="intent" value="save" className="rounded-md bg-brand-orange px-5 py-2.5 text-sm font-semibold text-[#fff] hover:bg-brand-orange-light">
             Save draft
           </button>
           <input name="testTo" type="email" placeholder="Send a test to…" aria-label="Test email address" className="h-11 w-56 rounded-md border border-white/10 bg-ink px-3 text-sm text-white" />
@@ -121,7 +121,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/subsc
                 <label className="flex items-center gap-2 text-silver">
                   <input type="checkbox" name="confirm" className="size-4 accent-white" /> Send to {n("confirmed")} confirmed subscriber{n("confirmed") === 1 ? "" : "s"} now
                 </label>
-                <button className="rounded-md bg-brand-orange px-5 py-2.5 text-sm font-semibold text-ink hover:bg-brand-orange-light">Send campaign</button>
+                <button className="rounded-md bg-brand-orange px-5 py-2.5 text-sm font-semibold text-[#fff] hover:bg-brand-orange-light">Send campaign</button>
               </form>
             )}
           </li>

@@ -46,7 +46,7 @@ export function SavedList({ cards }: { cards: VehicleCardData[] }) {
         <button
           type="button"
           onClick={() => openEnquiry({ message, heading: `Enquire about ${mine.length} saved ${mine.length === 1 ? "vehicle" : "vehicles"}` })}
-          className="inline-flex items-center gap-2 rounded-md bg-brand-orange px-6 py-3.5 text-sm font-semibold text-ink hover:bg-brand-orange-light"
+          className="inline-flex items-center gap-2 rounded-md bg-brand-orange px-6 py-3.5 text-sm font-semibold text-[#fff] hover:bg-brand-orange-light"
         >
           <MessageSquareText aria-hidden className="size-4" /> Enquire about {mine.length === 1 ? "this vehicle" : `these ${mine.length}`}
         </button>

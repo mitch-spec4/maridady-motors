@@ -184,7 +184,7 @@ export function EnquiryForm({ kind, subject, fields, submitLabel = "Submit enqui
   );
   const primaryBtn = cn(
     "inline-flex items-center justify-center gap-2 rounded-md px-5 py-3 text-sm font-semibold transition-colors",
-    light ? "bg-ink text-white hover:bg-charcoal" : "bg-brand-orange text-ink hover:bg-brand-orange-light",
+    light ? "bg-ink text-white hover:bg-charcoal" : "bg-brand-orange text-[#fff] hover:bg-brand-orange-light",
   );
 
   return (
@@ -438,7 +438,7 @@ export function EnquiryForm({ kind, subject, fields, submitLabel = "Submit enqui
               disabled={sending || uploading > 0}
               className={cn(
                 "mt-8 inline-flex w-full items-center justify-center gap-2 rounded-md px-7 py-4 text-sm font-semibold transition-colors disabled:cursor-wait disabled:opacity-70 sm:w-auto",
-                light ? "bg-ink text-white hover:bg-charcoal" : "bg-brand-orange text-ink hover:bg-brand-orange-light",
+                light ? "bg-ink text-white hover:bg-charcoal" : "bg-brand-orange text-[#fff] hover:bg-brand-orange-light",
               )}
             >
               {sending && <Loader2 aria-hidden className="size-4 animate-spin" />}
